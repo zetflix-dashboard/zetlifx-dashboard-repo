@@ -9,7 +9,7 @@
           "instanceId": "advertising",
           "chartId": "C18",
           "x": 0,
-          "y": 6,
+          "y": 1,
           "w": 6,
           "h": 5
         },
@@ -32,17 +32,6 @@
           "y": 0,
           "w": 12,
           "h": 1
-        },
-        {
-          "instanceId": "6c4a7286-edd0-492c-adef-52886fd497ec",
-          "chartId": "C15",
-          "localFilters": {
-            "access": "Пробный период"
-          },
-          "x": 0,
-          "y": 1,
-          "w": 5,
-          "h": 5
         },
         {
           "instanceId": "d41af47b-67fd-48f0-8413-e22e777a55b1",
