@@ -17,11 +17,15 @@ import {
   LegendComponent,
   AriaComponent,
   VisualMapComponent,
+  MarkLineComponent,
+  DataZoomComponent,
 } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import { ChartRegistry } from './ChartRegistry.js';
 import { datasets } from '../data/datasets.js';
 import { datasetQueryParams, validateLocalFilters } from '../filters/LocalFilters.js';
+import { validateViewState } from './ViewState.js';
+import { hierarchyRows } from './analyticsContract.js';
 import { validateRows } from './contract.js';
 import { buildOption, chartTheme, renderIndicator, renderTable } from './templates.js';
 echarts.use([
@@ -39,17 +43,28 @@ echarts.use([
   LegendComponent,
   AriaComponent,
   VisualMapComponent,
+  MarkLineComponent,
+  DataZoomComponent,
   CanvasRenderer,
 ]);
 export class ChartManager {
-  constructor(data, filters) {
+  constructor(data, filters, { registry = ChartRegistry, catalog = datasets } = {}) {
+    this.registry = registry;
+    this.catalog = catalog;
     this.data = data;
     this.filters = filters;
     this.sessions = new Map();
     this.unsubscribe = filters.subscribe(() => this.refreshAll());
   }
-  mount(instanceId, chartId, container, localFilters = {}) {
-    const definition = ChartRegistry.get(chartId);
+  mount(
+    instanceId,
+    chartId,
+    container,
+    localFilters = {},
+    viewState = {},
+    onViewChange = () => {},
+  ) {
+    const definition = this.registry.get(chartId);
     if (!definition) throw new Error('Неизвестный график');
     const node = document.createElement('div');
     node.className = 'widget-chart';
@@ -59,14 +74,16 @@ export class ChartManager {
     container.append(node, overlay);
     const session = {
       definition,
-      localFilters: validateLocalFilters(definition, localFilters),
+      localFilters: validateLocalFilters(definition, localFilters, this.catalog),
       node,
       overlay,
       chart: null,
       request: 0,
       tableSort: {},
+      view: validateViewState(definition, viewState),
+      onViewChange,
       focusSource: null,
-      table: definition.template === 'table',
+      table: ['table', 'pivot'].includes(definition.template),
     };
     session.observer = new ResizeObserver(() => session.chart?.resize());
     session.observer.observe(node);
@@ -77,7 +94,15 @@ export class ChartManager {
     session.chart?.dispose();
     session.chart = null;
     session.node.replaceChildren();
+    const enhanced = Boolean(
+      session.definition.stack ||
+        session.definition.bubble ||
+        session.definition.tableOptions ||
+        session.definition.pivot ||
+        session.definition.dependency,
+    );
     session.node.classList.toggle('table-view', session.table);
+    session.node.classList.toggle('analytics-view', enhanced);
     session.node.classList.toggle(
       'indicator-view',
       !session.table && session.definition.template === 'indicator',
@@ -87,11 +112,70 @@ export class ChartManager {
       !session.table && session.definition.template === 'sankey',
     );
     if (session.table) {
-      renderTable(session.node, session.definition, session.rows, session.tableSort);
+      renderTable(
+        session.node,
+        session.definition,
+        session.rows,
+        session.definition.tableOptions || session.definition.pivot
+          ? session.view
+          : session.tableSort,
+        () => this.saveView(session),
+        this.catalog,
+      );
     } else if (session.definition.template === 'indicator') {
-      renderIndicator(session.node, session.definition, session.rows);
+      renderIndicator(session.node, session.definition, session.rows, this.catalog);
     } else {
       let plot = session.node;
+      if (enhanced) {
+        const controls = document.createElement('div');
+        controls.className = 'analytics-controls';
+        const action = (label, run) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = label;
+          b.addEventListener('click', run);
+          controls.append(b);
+          return b;
+        };
+        const d = session.definition;
+        if (d.stack && (d.stack.modes || []).length > 1)
+          for (const mode of d.stack.modes) {
+            const b = action(mode === 'absolute' ? 'Значения' : 'Проценты', () => {
+              session.view.mode = mode;
+              this.saveView(session);
+              this.draw(session);
+            });
+            b.setAttribute(
+              'aria-pressed',
+              String(mode === (session.view.mode || d.stack.defaultMode || d.stack.modes[0])),
+            );
+          }
+        if (d.dependency) {
+          const setDepth = (depth) => {
+            session.view.treeDepth = depth;
+            delete session.view.expanded;
+            this.saveView(session);
+            this.draw(session);
+          };
+          action('Раскрыть всё', () => setDepth(20));
+          action('Свернуть всё', () => setDepth(0));
+        }
+        if (d.bubble?.zoom || d.dependency)
+          action('Сбросить масштаб', () => {
+            delete session.view.zoom;
+            this.saveView(session);
+            this.draw(session);
+          });
+        if (d.dependency)
+          action('Вписать дерево', () => {
+            delete session.view.zoom;
+            this.saveView(session);
+            this.draw(session);
+          });
+        plot = document.createElement('div');
+        plot.className = 'analytics-plot';
+        session.node.append(controls, plot);
+      }
       if (session.definition.template === 'sankey') {
         const controls = document.createElement('div');
         controls.className = 'sankey-filters';
@@ -117,11 +201,11 @@ export class ChartManager {
         const sourceTitle = document.createElement('span');
         sourceTitle.textContent =
           session.definition.sourceTitle ||
-          datasets[session.definition.dataset].fields[session.definition.dimension].label;
+          this.catalog[session.definition.dataset].fields[session.definition.dimension].label;
         const targetTitle = document.createElement('span');
         targetTitle.textContent =
           session.definition.targetTitle ||
-          datasets[session.definition.dataset].fields[session.definition.target].label;
+          this.catalog[session.definition.dataset].fields[session.definition.target].label;
         stageLabels.append(sourceTitle, targetTitle);
         plot = document.createElement('div');
         plot.className = 'sankey-plot';
@@ -135,21 +219,97 @@ export class ChartManager {
           matchMedia('(prefers-reduced-motion: reduce)').matches,
           chartTheme(),
           session.focusSource,
+          session.view,
+          this.catalog,
         ),
       );
+      if (enhanced) {
+        if (
+          session.definition.stack ||
+          session.definition.bubble?.color === 'category' ||
+          session.definition.bubble?.color === 'sign'
+        ) {
+          const select = document.createElement('select');
+          select.setAttribute('aria-label', 'Выделить категорию');
+          const all = document.createElement('option');
+          all.value = '';
+          all.textContent = 'Все категории';
+          select.append(all);
+          const names = session.chart
+            .getOption()
+            .series.filter((series) => series.id !== 'analytics-lines')
+            .map((series) => series.name);
+          for (const name of names) {
+            const option = document.createElement('option');
+            option.value = name;
+            option.textContent = name;
+            select.append(option);
+          }
+          select.addEventListener('change', () => {
+            session.chart.dispatchAction({ type: 'downplay' });
+            if (select.value)
+              session.chart.dispatchAction({ type: 'highlight', seriesName: select.value });
+          });
+          session.node.querySelector('.analytics-controls').append(select);
+        }
+        session.chart.on('legendselectchanged', (event) => {
+          session.view.legend = event.selected;
+          this.saveView(session);
+        });
+        session.chart.on('datazoom', () => {
+          const axes = session.chart.getOption().dataZoom;
+          session.view.zoom = {
+            start: axes[0].start,
+            end: axes[0].end,
+            startY: axes[1].start,
+            endY: axes[1].end,
+          };
+          this.saveView(session);
+        });
+        if (session.definition.dependency) {
+          session.chart.on('treeroam', () => {
+            const option = session.chart.getOption().series[0];
+            session.view.zoom = { zoom: option.zoom, center: option.center };
+            this.saveView(session);
+          });
+          session.chart.on('click', (event) => {
+            if (!event.data?.children?.length) return;
+            if (!session.view.expanded) {
+              const d = session.definition;
+              const model = hierarchyRows(
+                session.rows,
+                { id: d.dimension, parent: d.parent, maxDepth: 20 },
+                true,
+              );
+              session.view.expanded = [...model.nodes.values()]
+                .filter((n) => n.depth < (session.view.treeDepth ?? d.dependency.initialDepth ?? 2))
+                .map((n) => n.id);
+            }
+            const ids = new Set(session.view.expanded);
+            if (ids.has(event.data.id)) ids.delete(event.data.id);
+            else ids.add(event.data.id);
+            session.view.expanded = [...ids];
+            this.saveView(session);
+          });
+        }
+      }
     }
+  }
+  saveView(session) {
+    const { page, ...persistent } = session.view;
+    session.onViewChange(validateViewState(session.definition, persistent));
   }
   setLocalFilters(id, next) {
     const session = this.sessions.get(id);
     if (!session) return;
-    const normalized = validateLocalFilters(session.definition, next);
+    const normalized = validateLocalFilters(session.definition, next, this.catalog);
     if (JSON.stringify(normalized) === JSON.stringify(session.localFilters)) return;
     session.localFilters = normalized;
     void this.refreshOne(id);
   }
   toggleTable(id) {
     const s = this.sessions.get(id);
-    if (!s || s.definition.template === 'table') return false;
+    if (!s || ['table', 'pivot'].includes(s.definition.template)) return false;
     s.table = !s.table;
     if (s.rows?.length) this.draw(s);
     return s.table;
@@ -164,20 +324,21 @@ export class ChartManager {
     s.overlay.hidden = false;
     s.overlay.replaceChildren('Загрузка данных…');
     // Never leave stale values exposed while the period is changing.
-    s.chart?.clear();
-    s.node.querySelector('table')?.remove();
+    s.chart?.dispose();
+    s.chart = null;
+    s.node.replaceChildren();
     s.rows = null;
     try {
-      const dataset = datasets[s.definition.dataset];
+      const dataset = this.catalog[s.definition.dataset];
       const rows = await this.data.query(
         dataset.sources,
         dataset.sql,
-        datasetQueryParams(s.definition, this.filters.get(), s.localFilters),
+        datasetQueryParams(s.definition, this.filters.get(), s.localFilters, this.catalog),
         controller.signal,
         {
           definition: s.definition,
           force,
-          validate: (result) => validateRows(result, s.definition),
+          validate: (result) => validateRows(result, s.definition, this.catalog),
         },
       );
       if (this.sessions.get(id) !== s || request !== s.request) return;
@@ -219,6 +380,8 @@ export class ChartManager {
             matchMedia('(prefers-reduced-motion: reduce)').matches,
             chartTheme(),
             session.focusSource,
+            session.view,
+            this.catalog,
           ),
           { notMerge: true },
         );
@@ -227,7 +390,8 @@ export class ChartManager {
   }
   refreshAll() {
     for (const [id, session] of this.sessions) {
-      if (datasets[session.definition.dataset].filters.includes('period')) void this.refreshOne(id);
+      if (this.catalog[session.definition.dataset].filters.includes('period'))
+        void this.refreshOne(id);
     }
   }
   async reloadAll() {

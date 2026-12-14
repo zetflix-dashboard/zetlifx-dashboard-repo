@@ -1,12 +1,13 @@
 export const LAYOUT_VERSION = 1;
 export const STORAGE_KEY = 'zetflix.layout.overview.v1';
+import { validateViewState } from '../shared/charts/ViewState.js';
 import { validateLocalFilters } from '../shared/filters/LocalFilters.js';
 
 function inRange(value, min, max) {
   return Number.isInteger(value) && value >= min && value <= max;
 }
 
-export function validateLayout(raw, isKnownChart) {
+export function validateLayout(raw, isKnownChart, catalog) {
   if (
     !raw ||
     raw.version !== LAYOUT_VERSION ||
@@ -35,7 +36,8 @@ export function validateLayout(raw, isKnownChart) {
         !item.title.trim() ||
         item.title.length > 100 ||
         item.chartId !== undefined ||
-        item.localFilters !== undefined
+        item.localFilters !== undefined ||
+        item.viewState !== undefined
       )
         throw new Error('Некорректный блок заголовка');
     } else if (item.type !== undefined && item.type !== 'chart') {
@@ -63,16 +65,22 @@ export function validateLayout(raw, isKnownChart) {
         h: item.h,
       };
     const definition = isKnownChart(item.chartId);
-    if (item.localFilters !== undefined && (typeof definition !== 'object' || !definition))
+    if (
+      (item.localFilters !== undefined || item.viewState !== undefined) &&
+      (typeof definition !== 'object' || !definition)
+    )
       throw new Error('Нет схемы локального фильтра');
     const localFilters =
       typeof definition === 'object' && definition
-        ? validateLocalFilters(definition, item.localFilters || {})
+        ? validateLocalFilters(definition, item.localFilters || {}, catalog)
         : {};
     return {
       instanceId: item.instanceId,
       chartId: item.chartId,
       ...(Object.keys(localFilters).length ? { localFilters } : {}),
+      ...(item.viewState !== undefined
+        ? { viewState: validateViewState(definition, item.viewState) }
+        : {}),
       x: item.x,
       y: item.y,
       w: item.w,

@@ -1,8 +1,12 @@
+import { extensionFields, validateExtensions, validateExtensionRows } from './analyticsContract.js';
+import { pivotModel } from './pivotModel.js';
 import { datasets } from '../data/datasets.js';
 import { availableLocalFilters } from '../filters/LocalFilters.js';
 export const TEMPLATES = Object.freeze([
   'line',
   'bar',
+  'stackedBar',
+  'pivot',
   'combo',
   'scatter',
   'pie',
@@ -49,6 +53,11 @@ export function validateChart(raw, catalog = datasets) {
     'aggregation',
     'sourceTitle',
     'targetTitle',
+    'stack',
+    'bubble',
+    'tableOptions',
+    'pivot',
+    'dependency',
     ...Object.values(extraFields),
   ]);
   if (!/^C\d{2}$/.test(raw.id) || !text(raw.title, 90) || !text(raw.question, 300))
@@ -105,6 +114,8 @@ export function validateChart(raw, catalog = datasets) {
       throw new Error('Неизвестная агрегация индикатора');
     if (raw.aggregation === 'sum' && fields[raw.series[0].field].unit === 'percent')
       throw new Error('Нельзя суммировать процентные показатели');
+  } else if (raw.template === 'pivot') {
+    // Validated by the same strict extension schema below.
   } else if (raw.template === 'table') {
     if (
       raw.pointLabel !== undefined ||
@@ -119,7 +130,7 @@ export function validateChart(raw, catalog = datasets) {
               !validField(field) || !raw.columns.includes(field) || !isNumeric(fields[field].unit),
           ))) ||
       !raw.columns.length ||
-      raw.columns.length > 12 ||
+      raw.columns.length > 32 ||
       raw.columns.some((f) => !validField(f)) ||
       new Set(raw.columns).size !== raw.columns.length ||
       (raw.columnBars !== undefined &&
@@ -179,16 +190,20 @@ export function validateChart(raw, catalog = datasets) {
     if (extra && new Set([raw.dimension, raw[extra], raw.series[0].field]).size !== 3)
       throw new Error('Шаблон требует разные поля категорий и показателя');
   }
+  validateExtensions(raw, fields);
   return structuredClone(raw);
 }
 export function tableFields(definition) {
-  if (definition.template === 'table') return definition.columns;
+  if (definition.template === 'table')
+    return [...new Set([...definition.columns, ...extensionFields(definition)])];
+  if (definition.template === 'pivot') return extensionFields(definition);
   return [
     ...new Set(
       [
         definition.dimension,
         definition[extraFields[definition.template]],
         definition.pointLabel,
+        ...extensionFields(definition),
         ...definition.series.map((s) => s.field),
       ].filter(Boolean),
     ),
@@ -270,17 +285,48 @@ function validateStructure(rows, definition, fields) {
 }
 
 export function validateRows(rows, definition, catalog = datasets) {
-  if (!Array.isArray(rows) || rows.length > 5000)
-    throw new Error('Нужно агрегировать данные: лимит 5000 строк');
-  const columns = tableFields(definition);
+  const limit =
+    definition.template === 'table' && definition.tableOptions?.pageSize
+      ? 50000
+      : definition.bubble?.group
+        ? 20000
+        : 5000;
+  if (!Array.isArray(rows) || rows.length > limit)
+    throw new Error('Нужно агрегировать данные источником: лимит ' + limit + ' строк');
   const fields = catalog[definition.dataset].fields;
+  const columns = [
+    ...new Set([
+      ...tableFields(definition),
+      ...tableFields(definition).flatMap((f) =>
+        fields[f]?.ratio ? [fields[f].ratio.numerator, fields[f].ratio.denominator] : [],
+      ),
+    ]),
+  ];
   for (const row of rows)
     for (const field of columns) {
       if (!Object.hasOwn(row, field)) throw new Error('В результате отсутствует поле ' + field);
       const value = row[field];
+      const extended =
+        definition.stack ||
+        definition.bubble ||
+        definition.pivot ||
+        definition.tableOptions ||
+        definition.dependency;
+      if (
+        extended &&
+        value !== null &&
+        (isNumeric(fields[field].unit)
+          ? typeof value !== 'number' || !Number.isFinite(value)
+          : typeof value !== 'string')
+      )
+        throw new Error('Некорректный тип значения в ' + field);
+      if (typeof value === 'string' && value.length > 2000)
+        throw new Error('Слишком длинное значение');
       if (value !== null && isNumeric(fields[field].unit) && !Number.isFinite(Number(value)))
         throw new Error('Некорректное число в ' + field);
     }
   validateStructure(rows, definition, fields);
+  validateExtensionRows(rows, definition, fields);
+  if (definition.template === 'pivot') pivotModel(definition, rows, fields);
   return rows;
 }

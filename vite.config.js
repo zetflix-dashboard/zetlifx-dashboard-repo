@@ -36,5 +36,17 @@ export default defineConfig(({ mode }) => ({
     ],
   },
   server: { host: '127.0.0.1' },
-  build: { target: 'es2022' },
+  build: {
+    target: 'es2022',
+    ...(mode === 'test'
+      ? {
+          rollupOptions: {
+            input: {
+              main: resolve('index.html'),
+              analytics: resolve('tests/fixtures/analytics.html'),
+            },
+          },
+        }
+      : {}),
+  },
 }));

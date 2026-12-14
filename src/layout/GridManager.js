@@ -182,7 +182,7 @@ export class GridManager {
     table.type = 'button';
     table.setAttribute('aria-label', 'Показать таблицу: ' + title);
     table.setAttribute('aria-pressed', 'false');
-    table.hidden = definition.template === 'table';
+    table.hidden = ['table', 'pivot'].includes(definition.template);
     table.addEventListener('click', () => {
       const active = this.charts.toggleTable(widget.instanceId);
       table.textContent = active ? 'График' : 'Таблица';
@@ -236,8 +236,23 @@ export class GridManager {
       minW: definition.minSize.w,
       minH: definition.minSize.h,
     });
-    this.items.set(widget.instanceId, { item, chartId: widget.chartId, localFilters });
-    this.charts.mount(widget.instanceId, widget.chartId, plot, localFilters);
+    this.items.set(widget.instanceId, {
+      item,
+      chartId: widget.chartId,
+      localFilters,
+      viewState: widget.viewState,
+    });
+    this.charts.mount(
+      widget.instanceId,
+      widget.chartId,
+      plot,
+      localFilters,
+      widget.viewState,
+      (viewState) => {
+        this.items.get(widget.instanceId).viewState = viewState;
+        this.onChange(this.getLayout(), { instanceId: widget.instanceId, viewState });
+      },
+    );
     if (notify && !this.silent) this.onChange(this.getLayout());
   }
 
@@ -281,6 +296,7 @@ export class GridManager {
           ? { type: 'heading', title: item.title }
           : {
               chartId: item.chartId,
+              ...(item.viewState ? { viewState: item.viewState } : {}),
               ...(Object.keys(item.localFilters).length ? { localFilters: item.localFilters } : {}),
             }),
         x: node.x || 0,

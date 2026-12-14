@@ -16,7 +16,15 @@ export function formatValue(value, unit = 'number', short = false) {
   const n = Number(value);
   if (!Number.isFinite(n)) return '—';
   if (short) return compact.format(n) + (unit === 'percent' ? '%' : unit === 'rub' ? ' ₽' : '');
-  return unit === 'rub' ? money.format(n) : number.format(n) + (unit === 'percent' ? '%' : '');
+  const suffix = {
+    percent: '%',
+    users: ' чел.',
+    purchases: ' покупок',
+    hours: ' ч',
+    rubPerUser: ' ₽/чел.',
+    rubPerHour: ' ₽/ч',
+  };
+  return unit === 'rub' ? money.format(n) : number.format(n) + (suffix[unit] || '');
 }
 export const formatRubles = (v) => formatValue(v, 'rub');
 export const formatPercent = (v) => formatValue(v, 'percent');

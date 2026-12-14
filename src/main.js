@@ -25,6 +25,7 @@ import {
 } from './layout/SharedWorkspace.js';
 import { WorkspaceSync, repository } from './layout/WorkspaceSync.js';
 import { validateLocalFilters } from './shared/filters/LocalFilters.js';
+import { validateViewState } from './shared/charts/ViewState.js';
 import { validateLayout } from './layout/LayoutStorage.js';
 import { datasets } from './shared/data/datasets.js';
 import { initTheme } from './shared/ui/theme.js';
@@ -61,6 +62,14 @@ try {
 }
 const VIEW_FILTERS_KEY = 'zetflix.view-filters.v1';
 let personalFilters = {};
+const VIEW_STATE_KEY = 'zetflix.view-state.v1';
+let personalViews = {};
+try {
+  const v = JSON.parse(storage?.getItem(VIEW_STATE_KEY) || '{}');
+  if (v && typeof v === 'object' && !Array.isArray(v)) personalViews = v;
+} catch {
+  /* Personal preferences are optional. */
+}
 let selected;
 try {
   const value = JSON.parse(storage?.getItem(VIEW_FILTERS_KEY) || '{}');
@@ -141,7 +150,15 @@ const grid = new GridManager(
   charts,
   (layout, filter) => {
     if (!editing) {
-      if (filter) {
+      if (filter?.viewState) {
+        personalViews[store.state.activeId + '/' + filter.instanceId] = filter.viewState;
+        try {
+          storage?.setItem(VIEW_STATE_KEY, JSON.stringify(personalViews));
+        } catch {
+          /* Keep in memory. */
+        }
+      }
+      if (filter?.localFilters) {
         personalFilters[store.state.activeId + '/' + filter.instanceId] = filter.localFilters;
         try {
           storage?.setItem(VIEW_FILTERS_KEY, JSON.stringify(personalFilters));
@@ -245,9 +262,14 @@ function render() {
   const space = store.active();
   const widgets = (space?.widgets || []).map((widget) => {
     const local = personalFilters[space.id + '/' + widget.instanceId];
-    if (editing || !widget.chartId || !local) return widget;
+    const view = personalViews[space.id + '/' + widget.instanceId];
+    if (editing || !widget.chartId || (!local && !view)) return widget;
     try {
-      return { ...widget, localFilters: validateLocalFilters(known(widget.chartId), local) };
+      return {
+        ...widget,
+        ...(local ? { localFilters: validateLocalFilters(known(widget.chartId), local) } : {}),
+        ...(view ? { viewState: validateViewState(known(widget.chartId), view) } : {}),
+      };
     } catch {
       return widget;
     }
