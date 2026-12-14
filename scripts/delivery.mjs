@@ -43,12 +43,35 @@ export function pagesState(runs, sha) {
   return run.conclusion === 'success' ? 'success' : 'failure';
 }
 
+export function queueFailure(runs, pr, notBefore) {
+  const candidates = runs
+    .filter(
+      (run) =>
+        String(run.head_branch || '').includes('/pr-' + pr + '-') &&
+        Date.parse(run.created_at) >= notBefore - 1000 &&
+        ['Check dashboard', 'Scope changes'].includes(run.name),
+    )
+    .sort((a, b) => b.id - a.id);
+  if (!candidates.length) return null;
+  const sha = candidates[0].head_sha;
+  const checks = candidates
+    .filter((run) => run.head_sha === sha)
+    .map((run) => ({
+      name: run.name === 'Check dashboard' ? 'check' : 'scope',
+      conclusion: run.conclusion,
+      status: run.status,
+      startedAt: run.created_at,
+    }));
+  return checkState(checks) === 'failure' ? sha : null;
+}
+
 export async function deliver(
   { repo, pr, merge = false, timeoutMs = 1800000, pollMs = 15000 },
   io,
 ) {
   const start = io.now();
   let requestedHead;
+  let requestedAt;
   while (io.now() - start < timeoutMs) {
     const pull = await io.pull(repo, pr);
     if (pull.state === 'CLOSED') throw new Error('PR закрыт без слияния');
@@ -62,6 +85,15 @@ export async function deliver(
       }
       io.log('Слияние выполнено; ожидается Pages актуального merge SHA');
     } else {
+      if (requestedHead === pull.headRefOid && io.queueRuns) {
+        const failed = queueFailure(await io.queueRuns(repo), pr, requestedAt);
+        if (failed) {
+          await io.diagnose(repo, failed);
+          throw new Error(
+            'Проверки очереди слияния упали: исправьте интеграцию и повторите доставку',
+          );
+        }
+      }
       const state = checkState(pull.statusCheckRollup || []);
       if (state === 'failure') {
         await io.diagnose(repo, pull.headRefOid);
@@ -72,6 +104,7 @@ export async function deliver(
       if (state === 'success' && !merge) return { sha: pull.headRefOid, url: pull.url };
       if (state === 'success' && requestedHead !== pull.headRefOid) {
         // gh respects required merge queues; never use --admin or bypass checks.
+        requestedAt = io.now();
         await io.enqueue(repo, pr, pull.headRefOid);
         requestedHead = pull.headRefOid;
       }
@@ -120,6 +153,9 @@ export async function main(args = process.argv.slice(2)) {
         ),
       runs: async (r, sha) =>
         JSON.parse(gh(['api', `repos/${r}/actions/runs?head_sha=${sha}&per_page=100`]))
+          .workflow_runs,
+      queueRuns: async (r) =>
+        JSON.parse(gh(['api', `repos/${r}/actions/runs?event=merge_group&per_page=100`]))
           .workflow_runs,
       enqueue: async (r, n, sha) => {
         gh(['pr', 'merge', n, '--repo', r, '--auto', '--match-head-commit', sha]);

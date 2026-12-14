@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { checkState, pagesState, deliver } from '../scripts/delivery.mjs';
+import { checkState, pagesState, deliver, queueFailure } from '../scripts/delivery.mjs';
 const checks = (conclusion) => ['check', 'scope'].map((name) => ({ name, conclusion }));
 test('missing, skipped, neutral and stale checks cannot approve delivery', () => {
   for (const value of ['SKIPPED', 'NEUTRAL', 'IN_PROGRESS'])
@@ -110,4 +110,23 @@ test('a failed Pages deployment is diagnosed after merge and never reported as d
     /Pages не опубликован/,
   );
   assert.equal(diagnosed, true);
+});
+
+test('queue failures are diagnosed for the current PR and new candidate, not an old or unrelated run', () => {
+  const run = {
+    id: 1,
+    name: 'Check dashboard',
+    head_branch: 'gh-readonly-queue/main/pr-41-abc',
+    head_sha: 'bad',
+    created_at: '2026-01-02T00:00:00Z',
+    conclusion: 'failure',
+  };
+  const since = Date.parse(run.created_at);
+  assert.equal(queueFailure([run], '41', since), 'bad');
+  assert.equal(queueFailure([run], '42', since), null);
+  assert.equal(queueFailure([run], '41', since + 10000), null);
+  assert.equal(
+    queueFailure([run, { ...run, id: 2, head_sha: 'new', conclusion: 'success' }], '41', since),
+    null,
+  );
 });
