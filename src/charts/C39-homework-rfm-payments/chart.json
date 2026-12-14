@@ -1,0 +1,18 @@
+{
+  "id": "C39",
+  "title": "Динамика платежей RFM-групп",
+  "question": "Динамика платежей RFM-групп?",
+  "dataset": "homeworkRfmPayments",
+  "template": "stackedBar",
+  "dimension": "period",
+  "series": [
+    {
+      "field": "revenue"
+    }
+  ],
+  "localFilters": [],
+  "stack": {
+    "segment": "name",
+    "modes": ["absolute"]
+  }
+}

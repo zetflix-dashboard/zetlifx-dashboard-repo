@@ -1,0 +1,13 @@
+{
+  "id": "C53",
+  "title": "Прибыль клиентов за 12 месяцев",
+  "question": "Прибыль клиентов за 12 месяцев?",
+  "dataset": "homeworkClusterIndicators",
+  "template": "indicator",
+  "series": [
+    {
+      "field": "profit"
+    }
+  ],
+  "localFilters": ["region", "cluster"]
+}

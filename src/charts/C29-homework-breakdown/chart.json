@@ -1,0 +1,37 @@
+{
+  "id": "C29",
+  "title": "Детализация выручки и прибыли",
+  "question": "Детализация выручки и прибыли?",
+  "dataset": "homeworkBreakdown",
+  "template": "table",
+  "columns": [
+    "name",
+    "revenue",
+    "share",
+    "profit",
+    "margin",
+    "clients",
+    "orders",
+    "check_value",
+    "frequency"
+  ],
+  "totals": ["revenue", "profit", "margin", "clients", "orders", "check_value", "frequency"],
+  "localFilters": ["slice"],
+  "tableOptions": {
+    "pageSize": 100,
+    "totalKind": "kind",
+    "sticky": 1,
+    "columnVisibility": true,
+    "format": {
+      "revenue": {
+        "type": "bar"
+      },
+      "profit": {
+        "type": "sign"
+      },
+      "margin": {
+        "type": "heat"
+      }
+    }
+  }
+}

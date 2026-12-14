@@ -1,0 +1,13 @@
+{
+  "id": "C54",
+  "title": "Маржинальность клиентов за 12 месяцев",
+  "question": "Маржинальность клиентов за 12 месяцев?",
+  "dataset": "homeworkClusterIndicators",
+  "template": "indicator",
+  "series": [
+    {
+      "field": "margin"
+    }
+  ],
+  "localFilters": ["region", "cluster"]
+}

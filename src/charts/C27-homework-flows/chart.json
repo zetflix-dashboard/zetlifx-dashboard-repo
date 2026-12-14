@@ -1,0 +1,16 @@
+{
+  "id": "C27",
+  "title": "Внешний приток и отток подписок",
+  "question": "Внешний приток и отток подписок?",
+  "dataset": "homeworkFlows",
+  "template": "bar",
+  "dimension": "period",
+  "series": [
+    {
+      "field": "arrivals"
+    },
+    {
+      "field": "departures"
+    }
+  ]
+}

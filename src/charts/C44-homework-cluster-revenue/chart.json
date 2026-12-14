@@ -1,0 +1,18 @@
+{
+  "id": "C44",
+  "title": "Динамика выручки по кластерам",
+  "question": "Динамика выручки по кластерам?",
+  "dataset": "homeworkClusterRevenue",
+  "template": "stackedBar",
+  "dimension": "period",
+  "series": [
+    {
+      "field": "revenue"
+    }
+  ],
+  "localFilters": ["region", "cluster"],
+  "stack": {
+    "segment": "name",
+    "modes": ["absolute"]
+  }
+}

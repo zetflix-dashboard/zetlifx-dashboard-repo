@@ -1,0 +1,22 @@
+{
+  "id": "C05",
+  "title": "Пользователи PL1–PL4",
+  "question": "Пользователи PL1–PL4?",
+  "dataset": "homeworkSubscribers",
+  "template": "line",
+  "dimension": "period",
+  "series": [
+    {
+      "field": "pl1"
+    },
+    {
+      "field": "pl2"
+    },
+    {
+      "field": "pl3"
+    },
+    {
+      "field": "pl4"
+    }
+  ]
+}

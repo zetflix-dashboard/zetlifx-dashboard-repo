@@ -1,0 +1,15 @@
+{
+  "id": "C49",
+  "title": "Доля выручки — группы услуг × кластеры",
+  "question": "Доля выручки — группы услуг × кластеры?",
+  "dataset": "homeworkClusterServiceRevenue",
+  "template": "pivot",
+  "localFilters": ["region", "cluster"],
+  "pivot": {
+    "rows": ["category"],
+    "column": "cluster",
+    "measures": ["share"],
+    "modes": ["sourcePercent"],
+    "heat": "column"
+  }
+}

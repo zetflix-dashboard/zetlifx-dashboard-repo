@@ -1,0 +1,35 @@
+{
+  "id": "C55",
+  "title": "RFM и RFS рекламодателей",
+  "question": "RFM и RFS рекламодателей?",
+  "dataset": "homeworkAdvertisers",
+  "template": "table",
+  "columns": [
+    "id",
+    "name",
+    "industry",
+    "buyer_type",
+    "rfm",
+    "rfs",
+    "recency",
+    "active",
+    "revenue",
+    "impressions",
+    "activity",
+    "cv"
+  ],
+  "localFilters": ["industry", "buyerType"],
+  "tableOptions": {
+    "pageSize": 100,
+    "search": true,
+    "sticky": 2,
+    "format": {
+      "revenue": {
+        "type": "bar"
+      },
+      "activity": {
+        "type": "heat"
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "id": "C50",
+  "title": "Доля покупателей — группы услуг × кластеры",
+  "question": "Доля покупателей — группы услуг × кластеры?",
+  "dataset": "homeworkClusterServiceBuyers",
+  "template": "pivot",
+  "localFilters": ["region", "cluster"],
+  "pivot": {
+    "rows": ["category"],
+    "column": "cluster",
+    "measures": ["share"],
+    "modes": ["sourcePercent"],
+    "heat": "column"
+  }
+}

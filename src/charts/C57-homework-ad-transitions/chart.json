@@ -1,0 +1,15 @@
+{
+  "id": "C57",
+  "title": "Перетоки RFM и RFS рекламодателей",
+  "question": "Перетоки RFM и RFS рекламодателей?",
+  "dataset": "homeworkAdTransitions",
+  "template": "sankey",
+  "dimension": "source",
+  "target": "target",
+  "series": [
+    {
+      "field": "amount"
+    }
+  ],
+  "localFilters": ["industry", "buyerType", "model"]
+}

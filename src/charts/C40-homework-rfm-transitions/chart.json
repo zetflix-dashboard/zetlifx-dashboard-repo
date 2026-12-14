@@ -1,0 +1,15 @@
+{
+  "id": "C40",
+  "title": "Перетоки RFM-макрогрупп",
+  "question": "Перетоки RFM-макрогрупп?",
+  "dataset": "homeworkRfmTransitions",
+  "template": "sankey",
+  "dimension": "source",
+  "target": "target",
+  "series": [
+    {
+      "field": "amount"
+    }
+  ],
+  "localFilters": []
+}

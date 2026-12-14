@@ -1,0 +1,13 @@
+{
+  "id": "C51",
+  "title": "Клиенты на дату состояния",
+  "question": "Клиенты на дату состояния?",
+  "dataset": "homeworkClusterIndicators",
+  "template": "indicator",
+  "series": [
+    {
+      "field": "clients"
+    }
+  ],
+  "localFilters": ["region", "cluster"]
+}
