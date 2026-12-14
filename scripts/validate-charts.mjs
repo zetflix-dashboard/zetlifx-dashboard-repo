@@ -1,6 +1,12 @@
 import { readdirSync, readFileSync, lstatSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { datasets } from '../src/shared/data/datasets.js';
 import { validateChart } from '../src/shared/charts/contract.js';
+const sourceFiles = new Set(readdirSync('public/data'));
+for (const [id, dataset] of Object.entries(datasets)) {
+  if (dataset.sources.some((source) => !sourceFiles.has(source)))
+    throw new Error('Missing local Parquet source in view: ' + id);
+}
 const root = resolve('src/charts');
 const ids = new Set();
 const refs = new Set();

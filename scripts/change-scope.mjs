@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+const VIEW = /^src\/shared\/data\/views\/([a-z][A-Za-z0-9]*)\.sql$/;
 const FILE = /^src\/charts\/(C\d{2})-[a-z0-9][a-z0-9-]*\/(chart\.json|README\.md)$/;
 export function normalizeMode(raw) {
   if (typeof raw !== 'string') return null;
@@ -12,6 +13,8 @@ export function normalizeMode(raw) {
     .trim();
   const aliases = {
     chart: 'chart',
+    standard: 'chart',
+    'standard mode': 'chart',
     чарт: 'chart',
     график: 'chart',
     admin: 'admin',
@@ -37,11 +40,15 @@ export function parseScope(body = '') {
     .split(/[,;\s]+/u)
     .filter(Boolean)
     .map((v) => v.toUpperCase());
-  if (charts.some((v) => !/^C\d{2}$/.test(v)) || charts.length > (mode === 'chart' ? 1 : 0))
-    throw new Error('chart allows one C-ID; admin must leave charts empty');
+  if (
+    charts.some((v) => !/^C\d{2}$/.test(v)) ||
+    new Set(charts).size !== charts.length ||
+    (mode === 'admin' && charts.length)
+  )
+    throw new Error('Invalid or duplicate C-ID; admin must leave charts empty');
   return { mode, charts, explicit: true };
 }
-export function checkScope(paths, scope) {
+export function checkScope(paths, scope, references = {}) {
   const files = [...new Set(paths)];
   if (!files.length) throw new Error('No changed files');
   if (
@@ -58,20 +65,34 @@ export function checkScope(paths, scope) {
   if (scope.mode === 'admin' && scope.explicit)
     return { mode: 'admin', charts: [], changed: files.length };
   if (scope.mode !== 'chart') throw new Error('Explicit admin mode required');
-  const matches = files.map((p) => p.match(FILE));
-  if (matches.some((m) => !m))
-    throw new Error(
-      'chart may change only one chart.json and its README.md; shell, code, styles, tests and instructions require admin',
-    );
-  const directories = new Set(files.map((p) => p.split('/').slice(0, 3).join('/')));
-  const ids = [...new Set(matches.map((m) => m[1]))];
+  const ids = new Set();
+  const directories = new Map();
+  for (const path of files) {
+    const chart = path.match(FILE);
+    const view = path.match(VIEW);
+    if (!chart && !view)
+      throw new Error('chart may change only chart declarations, README and isolated SQL views');
+    if (chart) {
+      const directory = path.split('/').slice(0, 3).join('/');
+      if (directories.has(chart[1]) && directories.get(chart[1]) !== directory)
+        throw new Error('Duplicate C-ID directory');
+      directories.set(chart[1], directory);
+      ids.add(chart[1]);
+    } else {
+      const owners = references[view[1]];
+      if (!owners || !Array.isArray(owners.before) || !Array.isArray(owners.after))
+        throw new Error('View references must be checked against base and head');
+      const affected = new Set([...owners.before, ...owners.after]);
+      if (affected.size > 1) throw new Error('Shared SQL view is protected: ' + view[1]);
+      for (const id of affected) ids.add(id);
+    }
+  }
   if (
-    ids.length !== 1 ||
-    directories.size !== 1 ||
-    (scope.charts.length && scope.charts[0] !== ids[0])
+    scope.charts.length &&
+    (scope.charts.length !== ids.size || scope.charts.some((id) => !ids.has(id)))
   )
-    throw new Error('chart must change exactly one declared C-ID directory');
-  return { mode: 'chart', charts: ids, changed: files.length };
+    throw new Error('Declared C-IDs must match affected charts');
+  return { mode: 'chart', charts: [...ids].sort(), changed: files.length };
 }
 export function runCli() {
   const { GITHUB_EVENT_PATH, GITHUB_BASE_SHA, GITHUB_HEAD_SHA, QUEUED_PULL_REQUEST_PATH } =
@@ -111,8 +132,37 @@ export function runCli() {
   )
     .split('\0')
     .filter(Boolean);
-  const result = checkScope(paths, parseScope(pull.body));
-  const tree = execFileSync('git', ['ls-tree', '-r', '-z', GITHUB_HEAD_SHA, '--', 'src/charts'], {
+  const scope = parseScope(pull.body);
+  const references = Object.create(null);
+  if (scope.mode === 'chart') {
+    for (const path of paths) {
+      const view = path.match(VIEW);
+      if (view) references[view[1]] = { before: [], after: [] };
+    }
+    if (Object.keys(references).length) {
+      for (const [sha, side] of [
+        [GITHUB_BASE_SHA, 'before'],
+        [GITHUB_HEAD_SHA, 'after'],
+      ]) {
+        const chartFiles = execFileSync(
+          'git',
+          ['ls-tree', '-r', '--name-only', '-z', sha, '--', 'src/charts'],
+          { encoding: 'utf8' },
+        ).split('\0');
+        for (const path of chartFiles) {
+          const match = path.match(FILE);
+          if (!match || match[2] !== 'chart.json') continue;
+          const chart = JSON.parse(
+            execFileSync('git', ['show', sha + ':' + path], { encoding: 'utf8' }),
+          );
+          if (Object.hasOwn(references, chart.dataset))
+            references[chart.dataset][side].push(match[1]);
+        }
+      }
+    }
+  }
+  const result = checkScope(paths, scope, references);
+  const tree = execFileSync('git', ['ls-tree', '-r', '-z', GITHUB_HEAD_SHA, '--', 'src/charts', 'src/shared/data/views'], {
     encoding: 'utf8',
   });
   if (
@@ -121,7 +171,7 @@ export function runCli() {
       .filter(Boolean)
       .some((line) => !line.startsWith('100644 blob '))
   )
-    throw new Error('Chart symlinks, executables and submodules are forbidden');
+    throw new Error('Chart/view symlinks, executables and submodules are forbidden');
   console.log(JSON.stringify(result));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

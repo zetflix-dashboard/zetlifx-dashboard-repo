@@ -21,11 +21,14 @@ test('mode names normalize case and explicit Russian aliases', () => {
   ])
     assert.equal(normalizeMode(value), null);
 });
-test('ordinary request defaults to one chart and cannot modify the shell or instructions', () => {
+test('ordinary request supports multiple charts and cannot modify the shell or instructions', () => {
   const scope = parseScope('Make it beautiful');
   assert.equal(checkScope(['src/charts/C03-trend/chart.json'], scope).mode, 'chart');
   for (const path of [
     'src/main.js',
+    'src/shared/data/datasets.js',
+    'src/shared/data/view-contract.js',
+    'src/shared/data/views/evil.js',
     'src/charts/AGENTS.md',
     'src/charts/C03-trend/index.js',
     'src/charts/C03-trend/AGENTS.md',
@@ -33,8 +36,9 @@ test('ordinary request defaults to one chart and cannot modify the shell or inst
     'docs/charts.md',
   ])
     assert.throws(() => checkScope([path], scope));
-  assert.throws(() =>
-    checkScope(['src/charts/C03-trend/chart.json', 'src/charts/C18-ads/chart.json'], scope),
+  assert.deepEqual(
+    checkScope(['src/charts/C03-trend/chart.json', 'src/charts/C18-ads/chart.json'], scope).charts,
+    ['C03', 'C18'],
   );
   assert.throws(() =>
     checkScope(['src/charts/C03-one/chart.json', 'src/charts/C03-two/chart.json'], scope),
@@ -43,7 +47,6 @@ test('ordinary request defaults to one chart and cannot modify the shell or inst
 test('malformed, duplicate, ambiguous and removed modes fail closed', () => {
   for (const body of [
     block('batch', 'C03 C18'),
-    block('chart', 'C03 C18'),
     block('chart', 'C03 C03'),
     block('admin', 'C03'),
     block('oops'),
@@ -65,4 +68,27 @@ test('deleted/renamed protected paths cannot be hidden in chart changes', () => 
     checkScope(['src/main.js', 'src/charts/C03-trend/README.md'], parseScope('')),
   );
   assert.throws(() => checkScope(['src/charts/C03-trend/../README.md'], parseScope('')));
+});
+
+test('isolated view changes are allowed; shared views stay protected', () => {
+  const path = 'src/shared/data/views/profitTree.sql';
+  const scope = parseScope(block('chart', 'C01'));
+  assert.deepEqual(
+    checkScope([path], scope, { profitTree: { before: [], after: ['C01'] } }).charts,
+    ['C01'],
+  );
+  assert.equal(
+    checkScope([path], scope, { profitTree: { before: ['C01'], after: ['C01'] } }).mode,
+    'chart',
+  );
+  assert.throws(() => checkScope([path], scope));
+  assert.throws(() =>
+    checkScope([path], scope, { profitTree: { before: ['C01', 'C03'], after: ['C01'] } }),
+  );
+  assert.throws(() =>
+    checkScope([path], scope, { profitTree: { before: ['C01'], after: ['C03'] } }),
+  );
+  assert.throws(() =>
+    checkScope([path], scope, { profitTree: { before: [], after: ['C03'] } }),
+  );
 });
