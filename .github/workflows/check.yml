@@ -7,6 +7,9 @@ on:
   merge_group:
     types: [checks_requested]
     branches: [main]
+concurrency:
+  group: check-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -36,3 +39,9 @@ jobs:
           name: browser-test-results
           path: test-results/
           retention-days: 7
+      - name: Summarize delivery checks
+        if: always()
+        run: |
+          echo "## Dashboard validation" >> "$GITHUB_STEP_SUMMARY"
+          echo "Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "Result: ${{ job.status }}. For failures, inspect the failed step and browser-test-results artifact; do not merge until the current SHA passes." >> "$GITHUB_STEP_SUMMARY"
