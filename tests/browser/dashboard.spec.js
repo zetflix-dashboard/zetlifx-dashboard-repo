@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const fixture = readFileSync('tests/fixtures/workspace.json', 'utf8');
@@ -632,9 +632,16 @@ test('the chart library is separate from the add dialog and removes charts for t
   await expect(page.locator('#dashboard-page')).toBeHidden();
   await expect(page.locator('#nav-charts')).toHaveAttribute('aria-current', 'page');
   const tiles = page.locator('.chart-library-tile');
-  await expect(tiles).toHaveCount(5);
-  await expect(page.locator('.chart-library-preview canvas')).toHaveCount(5);
-  await expect(tiles.filter({ hasText: 'rfm' })).toContainText('Таблица');
+  const catalogSize = readdirSync('src/charts', { withFileTypes: true }).filter((entry) =>
+    entry.isDirectory(),
+  ).length;
+  await expect(tiles).toHaveCount(catalogSize);
+  await expect(page.locator('.chart-library-preview canvas')).toHaveCount(catalogSize);
+  await expect(
+    tiles.filter({
+      has: page.getByRole('button', { name: 'Удалить из проекта C20', exact: true }),
+    }),
+  ).toContainText('Таблица');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.locator('#nav-dashboard').click();
   await page.locator('#edit-btn').click();
@@ -645,12 +652,12 @@ test('the chart library is separate from the add dialog and removes charts for t
   await page.locator('#nav-charts').click();
   await page.getByRole('button', { name: 'Удалить из проекта C03' }).click();
   await page.locator('#confirm-dialog button[value="confirm"]').click();
-  await expect(tiles).toHaveCount(4);
+  await expect(tiles).toHaveCount(catalogSize - 1);
   await expect(page.locator('#sync-notice')).toHaveClass(/sync-success/);
   await expect(sibling.locator('[data-instance-id="c03-initial"]')).toHaveCount(0);
   expect(remote.writes()).toBe(1);
   await page.reload();
-  await expect(tiles).toHaveCount(4);
+  await expect(tiles).toHaveCount(catalogSize - 1);
   await page.locator('#nav-dashboard').click();
   await page.locator('#edit-btn').click();
   await page.locator('#add-btn').click();
