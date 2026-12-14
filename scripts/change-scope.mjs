@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 const FILE = /^src\/charts\/(C\d{2})-[a-z0-9][a-z0-9-]*\/(chart\.json|README\.md)$/;
+const SOURCE = /^src\/shared\/data\/sources\/[a-z][a-zA-Z0-9_]*\.js$/;
 export function normalizeMode(raw) {
   if (typeof raw !== 'string') return null;
   const value = raw
@@ -37,8 +38,12 @@ export function parseScope(body = '') {
     .split(/[,;\s]+/u)
     .filter(Boolean)
     .map((v) => v.toUpperCase());
-  if (charts.some((v) => !/^C\d{2}$/.test(v)) || charts.length > (mode === 'chart' ? 1 : 0))
-    throw new Error('chart allows one C-ID; admin must leave charts empty');
+  if (
+    charts.some((v) => !/^C\d{2}$/.test(v)) ||
+    new Set(charts).size !== charts.length ||
+    (mode === 'admin' && charts.length)
+  )
+    throw new Error('chart allows unique C-IDs; admin must leave charts empty');
   return { mode, charts, explicit: true };
 }
 export function checkScope(paths, scope) {
@@ -58,20 +63,19 @@ export function checkScope(paths, scope) {
   if (scope.mode === 'admin' && scope.explicit)
     return { mode: 'admin', charts: [], changed: files.length };
   if (scope.mode !== 'chart') throw new Error('Explicit admin mode required');
-  const matches = files.map((p) => p.match(FILE));
-  if (matches.some((m) => !m))
+  if (files.some((p) => !FILE.test(p) && !SOURCE.test(p)))
     throw new Error(
-      'chart may change only one chart.json and its README.md; shell, code, styles, tests and instructions require admin',
+      'chart may change chart JSON/README and isolated sources; shared code, styles, tests and instructions require admin',
     );
-  const directories = new Set(files.map((p) => p.split('/').slice(0, 3).join('/')));
-  const ids = [...new Set(matches.map((m) => m[1]))];
+  const chartFiles = files.filter((p) => FILE.test(p));
+  const directories = new Set(chartFiles.map((p) => p.split('/').slice(0, 3).join('/')));
+  const ids = [...new Set(chartFiles.map((p) => p.match(FILE)[1]))];
   if (
-    ids.length !== 1 ||
-    directories.size !== 1 ||
-    (scope.charts.length && scope.charts[0] !== ids[0])
+    directories.size !== ids.length ||
+    (scope.charts.length && ids.some((id) => !scope.charts.includes(id)))
   )
-    throw new Error('chart must change exactly one declared C-ID directory');
-  return { mode: 'chart', charts: ids, changed: files.length };
+    throw new Error('Each changed C-ID must have one directory and be declared when charts is set');
+  return { mode: 'chart', charts: scope.charts.length ? scope.charts : ids, changed: files.length };
 }
 export function runCli() {
   const { GITHUB_EVENT_PATH, GITHUB_BASE_SHA, GITHUB_HEAD_SHA, QUEUED_PULL_REQUEST_PATH } =
@@ -112,16 +116,18 @@ export function runCli() {
     .split('\0')
     .filter(Boolean);
   const result = checkScope(paths, parseScope(pull.body));
-  const tree = execFileSync('git', ['ls-tree', '-r', '-z', GITHUB_HEAD_SHA, '--', 'src/charts'], {
-    encoding: 'utf8',
-  });
+  const tree = execFileSync(
+    'git',
+    ['ls-tree', '-r', '-z', GITHUB_HEAD_SHA, '--', 'src/charts', 'src/shared/data/sources'],
+    { encoding: 'utf8' },
+  );
   if (
     tree
       .split('\0')
       .filter(Boolean)
       .some((line) => !line.startsWith('100644 blob '))
   )
-    throw new Error('Chart symlinks, executables and submodules are forbidden');
+    throw new Error('Chart/source symlinks, executables and submodules are forbidden');
   console.log(JSON.stringify(result));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -64,7 +64,7 @@ export function validateChart(raw, catalog = datasets) {
     throw new Error('Нужны C-ID, заголовок и вопрос');
   if (!Object.hasOwn(catalog, raw.dataset))
     throw new Error(
-      'Источник не поддерживается: предложите доступный источник или отдельную ADMIN-задачу',
+      'Источник не найден: создайте или исправьте отдельный источник данных',
     );
   if (!TEMPLATES.includes(raw.template))
     throw new Error('Шаблон не поддерживается: предложите таблицу или отдельную ADMIN-задачу');

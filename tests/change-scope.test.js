@@ -21,7 +21,7 @@ test('mode names normalize case and explicit Russian aliases', () => {
   ])
     assert.equal(normalizeMode(value), null);
 });
-test('ordinary request defaults to one chart and cannot modify the shell or instructions', () => {
+test('ordinary requests allow multiple charts and isolated sources but not shared infrastructure', () => {
   const scope = parseScope('Make it beautiful');
   assert.equal(checkScope(['src/charts/C03-trend/chart.json'], scope).mode, 'chart');
   for (const path of [
@@ -31,11 +31,22 @@ test('ordinary request defaults to one chart and cannot modify the shell or inst
     'src/charts/C03-trend/AGENTS.md',
     '.github/workflows/check.yml',
     'docs/charts.md',
+    'src/shared/data/datasets.js',
+    'src/shared/data/sourceLoader.js',
+    'src/shared/data/DataClient.js',
+    'src/shared/data/sources/nested/a.js',
+    'src/shared/data/sources/AGENTS.md',
+    'src/style.css',
   ])
     assert.throws(() => checkScope([path], scope));
-  assert.throws(() =>
-    checkScope(['src/charts/C03-trend/chart.json', 'src/charts/C18-ads/chart.json'], scope),
-  );
+  const files = [
+    'src/charts/C03-trend/chart.json',
+    'src/charts/C18-ads/chart.json',
+    'src/shared/data/sources/newMetric.js',
+  ];
+  assert.deepEqual(checkScope(files, scope).charts, ['C03', 'C18']);
+  assert.deepEqual(checkScope(files, parseScope(block('chart', 'C03 C18'))).charts, ['C03', 'C18']);
+  assert.equal(checkScope(['src/shared/data/sources/newMetric.js'], scope).mode, 'chart');
   assert.throws(() =>
     checkScope(['src/charts/C03-one/chart.json', 'src/charts/C03-two/chart.json'], scope),
   );
@@ -43,7 +54,6 @@ test('ordinary request defaults to one chart and cannot modify the shell or inst
 test('malformed, duplicate, ambiguous and removed modes fail closed', () => {
   for (const body of [
     block('batch', 'C03 C18'),
-    block('chart', 'C03 C18'),
     block('chart', 'C03 C03'),
     block('admin', 'C03'),
     block('oops'),
