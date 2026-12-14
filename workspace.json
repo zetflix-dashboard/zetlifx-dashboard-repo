@@ -1,55 +1,27 @@
 {
-  "version": 2,
+  "version": 3,
   "spaces": [
     {
-      "id": "imported",
-      "title": "Общий обзор",
-      "widgets": [
-        {
-          "instanceId": "advertising",
-          "chartId": "C18",
-          "x": 0,
-          "y": 1,
-          "w": 6,
-          "h": 5
-        },
-        {
-          "instanceId": "revenue",
-          "chartId": "C03",
-          "localFilters": {
-            "quarter": "3"
-          },
-          "x": 7,
-          "y": 1,
-          "w": 5,
-          "h": 5
-        },
-        {
-          "type": "heading",
-          "instanceId": "38682dff-7794-4097-b213-2cbcf9e8ba8d",
-          "title": "Пример заголовка",
-          "x": 0,
-          "y": 0,
-          "w": 12,
-          "h": 1
-        },
-        {
-          "instanceId": "d41af47b-67fd-48f0-8413-e22e777a55b1",
-          "chartId": "C14",
-          "x": 6,
-          "y": 6,
-          "w": 6,
-          "h": 5
-        },
-        {
-          "instanceId": "022e8749-1d87-4794-a063-ebc099c260d4",
-          "chartId": "C20",
-          "x": 0,
-          "y": 11,
-          "w": 12,
-          "h": 6
-        }
-      ]
+      "id": "homework-1",
+      "title": "ДЗ № 1 — формула прибыли",
+      "widgets": []
+    },
+    {
+      "id": "homework-2",
+      "title": "ДЗ № 2 — доходные показатели и динамика",
+      "widgets": []
+    },
+    {
+      "id": "homework-3",
+      "title": "ДЗ № 3 — детализация и сегментации",
+      "widgets": []
     }
+  ],
+  "removedCharts": [
+    "C03",
+    "C14",
+    "C15",
+    "C18",
+    "C20"
   ]
 }
