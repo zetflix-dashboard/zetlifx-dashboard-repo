@@ -693,3 +693,63 @@ test('catalog copies a stable ID and shares display title changes with the dashb
     'Финансовый обзор',
   );
 });
+
+test('active tab settings save color and name, cancel and keyboard focus remain accessible', async ({ page }) => {
+  await ready(page);
+  await page.getByRole('tab', { name: 'Мой дашборд' }).click();
+  await expect(page.locator('#space-dialog')).toBeVisible();
+  await page.locator('#space-name').fill('Новый обзор');
+  await page.locator('#space-colors').getByText('Синий', { exact: true }).click();
+  await page.locator('#space-form button[type=submit]').click();
+  const tab = page.getByRole('tab', { name: 'Новый обзор' });
+  await expect(tab).toHaveAttribute('data-space-color', 'blue');
+  await expect(page.locator('#edit-btn')).toBeEnabled();
+  await page.reload();
+  await expect(tab).toHaveAttribute('data-space-color', 'blue');
+  await tab.click();
+  await page.locator('#space-name').fill('Не сохранять');
+  await page.locator('#cancel-space').click();
+  await expect(tab).toBeVisible();
+  await tab.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(tab).toHaveCSS('outline-width', '1px');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await tab.click();
+  await expect(page.locator('#space-dialog')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('concurrent space renames make a shared gray copy without losing either version', async ({ browser }) => {
+  const remote = mockWorkspace();
+  const a = await browser.newContext();
+  const b = await browser.newContext();
+  try {
+    const first = await a.newPage();
+    const second = await b.newPage();
+    await remote.install(first);
+    await remote.install(second);
+    for (const page of [first, second]) {
+      await page.addInitScript(() => sessionStorage.setItem('zetflix.workspace-token.v1', 'test-token'));
+      await page.goto('./');
+      await page.locator('#edit-btn').click();
+      await page.getByRole('tab', { name: 'Мой дашборд' }).click();
+      await expect(page.locator('#space-dialog')).toBeVisible();
+    }
+    await first.locator('#space-name').fill('Версия А');
+    await first.locator('#space-form button[type=submit]').click();
+    await second.locator('#space-name').fill('Версия Б');
+    await second.locator('#space-form button[type=submit]').click();
+    await save(first);
+    await save(second);
+    const copy = second.getByRole('tab', { name: 'Версия Б · Копия' });
+    await expect(copy).toHaveAttribute('data-space-color', 'gray');
+    await expect(copy).toHaveAttribute('aria-selected', 'true');
+    await expect(second.getByRole('tab', { name: 'Версия А' })).toBeVisible();
+    await expect(first.getByRole('tab', { name: 'Версия Б · Копия' })).toHaveAttribute('data-space-color', 'gray', { timeout: 30000 });
+    expect(remote.writes()).toBe(2);
+  } finally {
+    await a.close();
+    await b.close();
+  }
+});

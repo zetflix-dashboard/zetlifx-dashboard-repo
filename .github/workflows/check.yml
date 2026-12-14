@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +23,11 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
+      - name: Formatting diagnostics
+        run: |
+          npm run format
+          git diff -- src tests index.html
+          git diff --exit-code
       - run: npm run format:check
       - run: npm run validate:charts
       - run: npm run validate:workspace

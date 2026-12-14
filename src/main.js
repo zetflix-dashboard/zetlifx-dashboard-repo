@@ -5,7 +5,7 @@ import { ChartManager } from './shared/charts/ChartManager.js';
 import { DataClient } from './shared/data/DataClient.js';
 import { FilterStore } from './shared/filters/FilterStore.js';
 import { GridManager } from './layout/GridManager.js';
-import { WorkspaceStore, validateWorkspace } from './layout/WorkspaceStore.js';
+import { SPACE_COLORS, WorkspaceCapacityError, WorkspaceStore, validateWorkspace } from './layout/WorkspaceStore.js';
 import sharedWorkspace from '@initial-workspace?raw';
 import {
   ACTIVE_KEY,
@@ -79,6 +79,8 @@ let needsAccess = false;
 let conflicted = false;
 let retryAt = 0;
 let naming = 'create';
+let nameBase;
+let capacityBlocked = false;
 let headingEditingId = null;
 let confirmAction;
 let session;
@@ -188,10 +190,15 @@ function renderTabs() {
     button.id = 'tab-' + space.id;
     button.textContent = space.title;
     button.title = space.title;
+    button.dataset.spaceColor = space.color ?? 'default';
     button.setAttribute('aria-selected', String(space.id === store.state.activeId));
     button.setAttribute('aria-controls', 'workspace-panel');
     button.tabIndex = space.id === store.state.activeId ? 0 : -1;
     button.addEventListener('click', () => {
+      if (space.id === store.state.activeId) {
+        openName('rename', true);
+        return;
+      }
       store.select(space.id);
       rememberSelection(space.id);
       render();
@@ -300,9 +307,10 @@ function requestAccess() {
 }
 
 function finishAvailability(text, success = false) {
+  const detail = availability?.detail;
   availability = undefined;
-  syncStatus(text, '', success);
-  statusTimer = setTimeout(syncStatus, 3500);
+  syncStatus(detail ? detail + ' · ' + text : text, '', success);
+  statusTimer = setTimeout(syncStatus, detail ? 10000 : 3500);
 }
 
 async function readWorkspace() {
@@ -347,6 +355,7 @@ function clearPending() {
   }
   pending = null;
   conflicted = false;
+  capacityBlocked = false;
   needsAccess = false;
   retryAt = 0;
 }
@@ -360,14 +369,23 @@ async function sendPending() {
   writing = true;
   syncStatus('Синхронизация…');
   try {
-    const state = await sync.save(pending, token);
+    const { state, copies, kept } = await sync.save(pending, token);
+    if (copies.includes(state.activeId)) rememberSelection(state.activeId);
     confirmWorkspace(state);
     clearPending();
     showWorkspace(state);
-    availability = { state, deadline: Date.now() + 30000 };
-    syncStatus('Сохранено · проверяем доступность');
+    const detail = [
+      copies.length ? 'Ваши версии сохранены в серых вкладках: ' + copies.length : '',
+      kept.length ? 'Изменённые коллегами пространства сохранены: ' + kept.length : '',
+    ].filter(Boolean).join(' · ');
+    availability = { state, detail, deadline: Date.now() + 30000 };
+    syncStatus(detail ? detail + ' · проверяем доступность' : 'Сохранено · проверяем доступность');
   } catch (error) {
-    if (error instanceof WorkspaceConflict) {
+    if (error instanceof WorkspaceCapacityError) {
+      conflicted = true;
+      capacityBlocked = true;
+      syncStatus(error.message + '. Правки сохранены в браузере. Освободите место в общем макете.', 'Повторить');
+    } else if (error instanceof WorkspaceConflict) {
       conflicted = true;
       syncStatus(error.message, 'Открыть актуальный макет');
     } else if ([401, 403, 404].includes(error.status) && !error.limited) {
@@ -400,16 +418,16 @@ function saveWorkspace() {
 }
 
 function queueWorkspace(base, state) {
-  if (pending) return;
+  if (pending) return false;
   try {
     serializeWorkspace(state);
   } catch (error) {
     message(error.message);
-    return;
+    return false;
   }
   if (readPending()) {
     message('В другой вкладке есть неотправленные правки. Завершите сохранение в ней.');
-    return;
+    return false;
   }
   availability = undefined;
   pending = { id: crypto.randomUUID(), base, state };
@@ -422,6 +440,7 @@ function queueWorkspace(base, state) {
   else showWorkspace(state);
   if (!token) requestAccess();
   void sendPending();
+  return true;
 }
 
 byId('edit-btn').addEventListener('click', () => setEditing(true));
@@ -440,6 +459,12 @@ byId('sync-access-form').addEventListener('submit', (event) => {
   void sendPending();
 });
 byId('resolve-sync').addEventListener('click', async () => {
+  if (capacityBlocked) {
+    capacityBlocked = false;
+    conflicted = false;
+    void sendPending();
+    return;
+  }
   if (!conflicted) {
     requestAccess();
     return;
@@ -503,16 +528,39 @@ byId('heading-form').addEventListener('submit', (event) => {
 });
 byId('heading-text').addEventListener('input', (event) => event.target.setCustomValidity(''));
 
-function openName(mode) {
-  if (pending) return;
-  if (!editing) setEditing(true);
+const colorLabels = ['Стандартный', 'Серый', 'Синий', 'Зелёный', 'Фиолетовый', 'Оранжевый', 'Красный'];
+const colorPicker = byId('space-colors');
+for (const [index, color] of SPACE_COLORS.entries()) {
+  const label = document.createElement('label');
+  label.className = 'space-color-choice';
+  label.dataset.spaceColor = color;
+  const input = document.createElement('input');
+  input.type = 'radio';
+  input.name = 'space-color';
+  input.value = color;
+  const swatch = document.createElement('span');
+  swatch.className = 'space-color-swatch';
+  swatch.setAttribute('aria-hidden', 'true');
+  label.append(input, swatch, document.createTextNode(colorLabels[index]));
+  colorPicker.append(label);
+}
+function openName(mode, immediate = false) {
+  if (pending || byId('space-dialog').open) return;
   if (mode === 'rename' && !store.active()) return;
+  nameBase = !editing && immediate ? store.current() : null;
+  if (!editing && !nameBase) setEditing(true);
   naming = mode;
   byId('space-dialog-title').textContent =
-    mode === 'create' ? 'Новое пространство' : 'Переименовать пространство';
-  byId('space-name').value = mode === 'create' ? '' : store.active().title;
+    mode === 'create' ? 'Новое пространство' : 'Настройки пространства';
+  const space = mode === 'create' ? null : store.active();
+  const input = byId('space-name');
+  input.value = space?.title ?? '';
+  input.setCustomValidity('');
+  colorPicker.querySelectorAll('input').forEach((radio) => {
+    radio.checked = radio.value === (space?.color ?? 'default');
+  });
   byId('space-dialog').showModal();
-  byId('space-name').focus();
+  input.focus();
 }
 byId('create-space').addEventListener('click', () => openName('create'));
 byId('rename-space').addEventListener('click', () => openName('rename'));
@@ -520,10 +568,15 @@ byId('cancel-space').addEventListener('click', () => byId('space-dialog').close(
 byId('space-form').addEventListener('submit', (event) => {
   event.preventDefault();
   try {
+    if (pending) throw new Error('Дождитесь сохранения текущих правок');
     const name = byId('space-name').value.trim();
-    if (naming === 'create') store.create(name, crypto.randomUUID());
-    else store.changeActive({ title: name });
+    const color = colorPicker.querySelector('input:checked').value;
+    const target = nameBase ? new WorkspaceStore(nameBase, known) : store;
+    if (naming === 'create') target.create(name, crypto.randomUUID(), color);
+    else target.changeActive({ title: name, color });
+    if (nameBase && !sameLayout(nameBase, target.state) && !queueWorkspace(nameBase, target.current())) return;
     byId('space-dialog').close();
+    nameBase = null;
     render();
     byId('tab-' + store.state.activeId)?.focus();
   } catch (error) {
@@ -532,6 +585,7 @@ byId('space-form').addEventListener('submit', (event) => {
   }
 });
 byId('space-name').addEventListener('input', (event) => event.target.setCustomValidity(''));
+colorPicker.addEventListener('change', () => byId('space-name').setCustomValidity(''));
 function confirm(title, text, action) {
   confirmAction = action;
   byId('confirm-title').textContent = title;

@@ -1,4 +1,4 @@
-import { loadWorkspace, omitRemovedCharts, validateWorkspace } from './WorkspaceStore.js';
+import { loadWorkspace, makeSpace, omitRemovedCharts, validateWorkspace, WorkspaceCapacityError } from './WorkspaceStore.js';
 
 export const WORKSPACE_PATH = 'src/layout/workspace.json';
 export const MAX_WORKSPACE_BYTES = 1_000_000;
@@ -29,7 +29,7 @@ export function serializeWorkspace(state) {
   const { activeId, ...shared } = state;
   const text = JSON.stringify(shared, null, 2) + '\n';
   if (new TextEncoder().encode(text).length > MAX_WORKSPACE_BYTES)
-    throw new Error('Файл макета больше 1 МБ');
+    throw new WorkspaceCapacityError('Файл макета больше 1 МБ');
   return text;
 }
 
@@ -80,17 +80,53 @@ function mergeSpace(base, local, remote) {
         throw new WorkspaceConflict();
     }
   }
-  return { id: base.id, title: mergeValue(base.title, local.title, remote.title), widgets };
+  return makeSpace(mergeValue(base.title, local.title, remote.title), base.id, widgets, mergeValue(base.color, local.color, remote.color));
 }
 
-export function mergeWorkspace(base, local, remote, known) {
+// operationId is persisted with the pending save, not generated per retry.
+export function mergeWorkspace(base, local, remote, known, operationId, report = { copies: [], kept: [] }) {
   const removedCharts = [
     ...new Set([...(local.removedCharts ?? []), ...(remote.removedCharts ?? [])]),
   ];
   const [before, wanted, latest] = [base, local, remote].map((state) =>
     omitRemovedCharts(state.spaces, removedCharts),
   );
-  const spaces = mergeById(before, wanted, latest, 'id', mergeSpace);
+  const beforeById = new Map(before.map((space) => [space.id, space]));
+  const wantedById = new Map(wanted.map((space) => [space.id, space]));
+  const latestById = new Map(latest.map((space) => [space.id, space]));
+  const spaces = [];
+  let activeId = local.activeId;
+  for (const id of new Set([...latestById.keys(), ...wantedById.keys()])) {
+    const original = beforeById.get(id);
+    const mine = wantedById.get(id);
+    const theirs = latestById.get(id);
+    const index = wanted.findIndex((space) => space.id === id);
+    const copyId = operationId && mine ? 'conflict-' + operationId + '-' + index : null;
+    // A previous PUT may have succeeded even if its response was lost. Keep the
+    // existing copy (including any subsequent edits), rather than making another.
+    if (copyId && latestById.has(copyId)) {
+      if (theirs) spaces.push(theirs);
+      report.copies.push(copyId);
+      if (activeId === id) activeId = copyId;
+      continue;
+    }
+    try {
+      const merged = mergeSpace(original, mine, theirs);
+      if (merged) spaces.push(merged);
+    } catch (error) {
+      if (!(error instanceof WorkspaceConflict) || !operationId) throw error;
+      if (theirs) spaces.push(theirs);
+      if (!mine) {
+        report.kept.push(id);
+        continue;
+      }
+      const suffix = ' · Копия';
+      const title = mine.title.slice(0, 80 - suffix.length).trimEnd() + suffix;
+      spaces.push(makeSpace(title, copyId, mine.widgets, 'gray'));
+      report.copies.push(copyId);
+      if (activeId === id) activeId = copyId;
+    }
+  }
   const titleIds = new Set(
     [base, local, remote].flatMap((state) => Object.keys(state.chartTitles ?? {})),
   );
@@ -107,7 +143,7 @@ export function mergeWorkspace(base, local, remote, known) {
   return validateSharedWorkspace(
     { version: Math.max(local.version, remote.version), spaces, removedCharts, chartTitles },
     known,
-    local.activeId,
+    activeId,
   );
 }
 
