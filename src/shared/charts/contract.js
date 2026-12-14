@@ -1,26 +1,14 @@
 import { datasets } from '../data/datasets.js';
 import { availableLocalFilters } from '../filters/LocalFilters.js';
-export const TEMPLATES = Object.freeze([
-  'line',
-  'bar',
-  'combo',
-  'scatter',
-  'pie',
-  'table',
-  'tree',
-  'waterfall',
-  'funnel',
-  'heatmap',
-  'indicator',
-  'sankey',
-]);
+import { BUILTIN_TYPES, resolveTemplate } from './template-catalog.js';
+export const TEMPLATES = BUILTIN_TYPES;
 const extraFields = {
   tree: 'parent',
   waterfall: 'stepType',
   heatmap: 'category',
   sankey: 'target',
 };
-const singleSeries = ['pie', 'tree', 'waterfall', 'funnel', 'heatmap', 'sankey'];
+const singleSeries = ['pie', 'tree', 'waterfall', 'funnel', 'heatmap', 'sankey', 'treemap'];
 export const isNumeric = (unit) => !['month', 'text'].includes(unit);
 const text = (s, max = 160) => typeof s === 'string' && s.trim().length > 0 && s.length <= max;
 function keys(object, allowed) {
@@ -57,8 +45,8 @@ export function validateChart(raw, catalog = datasets) {
     throw new Error(
       'Источник не поддерживается: предложите доступный источник или отдельную ADMIN-задачу',
     );
-  if (!TEMPLATES.includes(raw.template))
-    throw new Error('Шаблон не поддерживается: предложите таблицу или отдельную ADMIN-задачу');
+  const recipe = resolveTemplate(raw.template);
+  raw = { ...raw, template: recipe.base };
   const fields = catalog[raw.dataset].fields;
   if (
     raw.localFilters !== undefined &&
@@ -168,7 +156,7 @@ export function validateChart(raw, catalog = datasets) {
     if (singleSeries.includes(raw.template) && raw.series.length !== 1)
       throw new Error('Шаблон требует одну числовую серию');
     if (
-      ['pie', 'tree', 'waterfall', 'funnel', 'sankey'].includes(raw.template) &&
+      ['pie', 'tree', 'waterfall', 'funnel', 'sankey', 'radar', 'treemap'].includes(raw.template) &&
       fields[raw.dimension].unit !== 'text'
     )
       throw new Error('Шаблон требует текстовую категорию');
@@ -179,7 +167,9 @@ export function validateChart(raw, catalog = datasets) {
     if (extra && new Set([raw.dimension, raw[extra], raw.series[0].field]).size !== 3)
       throw new Error('Шаблон требует разные поля категорий и показателя');
   }
-  return structuredClone(raw);
+  if (raw.template === 'radar' && new Set(raw.series.map((s) => fields[s.field].unit)).size !== 1)
+    throw new Error('Radar requires a common unit');
+  return structuredClone(recipe.style ? { ...raw, visualStyle: recipe.style } : raw);
 }
 export function tableFields(definition) {
   if (definition.template === 'table') return definition.columns;
@@ -202,7 +192,7 @@ function validateStructure(rows, definition, fields) {
       throw new Error('Индикатор без агрегации требует ровно одну строку');
     return;
   }
-  if (!['tree', 'waterfall', 'funnel', 'heatmap', 'sankey'].includes(template) || !rows.length)
+  if (!['tree', 'waterfall', 'funnel', 'heatmap', 'sankey', 'radar', 'treemap'].includes(template) || !rows.length)
     return;
 
   const metric = definition.series[0].field;
@@ -221,6 +211,15 @@ function validateStructure(rows, definition, fields) {
     const key = JSON.stringify(dimensions.map((field) => categoryValue(row[field], field)));
     if (seen.has(key)) throw new Error('Категории графика должны быть уникальны');
     seen.add(key);
+  }
+
+  if (template === 'radar' || template === 'treemap') {
+    if (template === 'radar' && (rows.length < 3 || rows.length > 12))
+      throw new Error('Radar requires 3–12 categories');
+    if (template === 'treemap' && rows.length > 100)
+      throw new Error('Treemap supports up to 100 categories');
+    if (rows.some((row) => definition.series.some(({ field }) => row[field] == null || row[field] === '' || Number(row[field]) < 0)))
+      throw new Error('Radar and treemap require nonnegative values');
   }
 
   if (template === 'sankey') {

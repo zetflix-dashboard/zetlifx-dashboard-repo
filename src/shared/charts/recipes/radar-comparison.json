@@ -1,0 +1,10 @@
+{
+  "base": "radar",
+  "style": {
+    "shape": "polygon",
+    "radius": 58,
+    "lineWidth": 2,
+    "symbolSize": 5,
+    "areaOpacity": 0.14
+  }
+}

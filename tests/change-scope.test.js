@@ -92,3 +92,24 @@ test('isolated view changes are allowed; shared views stay protected', () => {
     checkScope([path], scope, { profitTree: { before: [], after: ['C03'] } }),
   );
 });
+
+test('recipes are isolated and cannot edit protected theme or renderer', () => {
+  const scope = parseScope(block('chart', 'C01 C03'));
+  const path = 'src/shared/charts/recipes/radar-comparison.json';
+  const key = 'template:radar-comparison';
+  assert.deepEqual(
+    checkScope([path], scope, { [key]: { before: [], after: ['C01', 'C03'] } }).charts,
+    ['C01', 'C03'],
+  );
+  assert.throws(() =>
+    checkScope([path], scope, { [key]: { before: ['C01', 'C03'], after: ['C01'] } }),
+  );
+  for (const protectedPath of [
+    'src/style.css',
+    'src/shared/charts/templates.js',
+    'src/shared/charts/template-styles.css',
+    'src/shared/charts/template-catalog.js',
+    'src/shared/charts/recipes/bad.js',
+  ])
+    assert.throws(() => checkScope([protectedPath], scope));
+});

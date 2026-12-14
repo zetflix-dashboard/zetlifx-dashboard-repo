@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 const VIEW = /^src\/shared\/data\/views\/([a-z][A-Za-z0-9]*)\.sql$/;
+const RECIPE = /^src\/shared\/charts\/recipes\/([a-z][a-z0-9]*(?:-[a-z0-9]+)+)\.json$/;
 const FILE = /^src\/charts\/(C\d{2})-[a-z0-9][a-z0-9-]*\/(chart\.json|README\.md)$/;
 export function normalizeMode(raw) {
   if (typeof raw !== 'string') return null;
@@ -70,8 +71,9 @@ export function checkScope(paths, scope, references = {}) {
   for (const path of files) {
     const chart = path.match(FILE);
     const view = path.match(VIEW);
-    if (!chart && !view)
-      throw new Error('chart may change only chart declarations, README and isolated SQL views');
+    const recipe = path.match(RECIPE);
+    if (!chart && !view && !recipe)
+      throw new Error('chart may change only chart declarations, isolated SQL views and recipes');
     if (chart) {
       const directory = path.split('/').slice(0, 3).join('/');
       if (directories.has(chart[1]) && directories.get(chart[1]) !== directory)
@@ -79,11 +81,13 @@ export function checkScope(paths, scope, references = {}) {
       directories.set(chart[1], directory);
       ids.add(chart[1]);
     } else {
-      const owners = Object.hasOwn(references, view[1]) ? references[view[1]] : null;
+      const key = view ? view[1] : 'template:' + recipe[1];
+      const owners = Object.hasOwn(references, key) ? references[key] : null;
       if (!owners || !Array.isArray(owners.before) || !Array.isArray(owners.after))
         throw new Error('View references must be checked against base and head');
       const affected = new Set([...owners.before, ...owners.after]);
-      if (affected.size > 1) throw new Error('Shared SQL view is protected: ' + view[1]);
+      if (affected.size > 1 && (view || owners.before.length > 0))
+        throw new Error('Shared view or template is protected: ' + key);
       for (const id of affected) ids.add(id);
     }
   }
@@ -138,6 +142,8 @@ export function runCli() {
     for (const path of paths) {
       const view = path.match(VIEW);
       if (view) references[view[1]] = { before: [], after: [] };
+      const recipe = path.match(RECIPE);
+      if (recipe) references['template:' + recipe[1]] = { before: [], after: [] };
     }
     if (Object.keys(references).length) {
       for (const [sha, side] of [
@@ -157,6 +163,8 @@ export function runCli() {
           );
           if (Object.hasOwn(references, chart.dataset))
             references[chart.dataset][side].push(match[1]);
+          const templateKey = 'template:' + chart.template;
+          if (Object.hasOwn(references, templateKey)) references[templateKey][side].push(match[1]);
         }
       }
     }
@@ -164,7 +172,16 @@ export function runCli() {
   const result = checkScope(paths, scope, references);
   const tree = execFileSync(
     'git',
-    ['ls-tree', '-r', '-z', GITHUB_HEAD_SHA, '--', 'src/charts', 'src/shared/data/views'],
+    [
+      'ls-tree',
+      '-r',
+      '-z',
+      GITHUB_HEAD_SHA,
+      '--',
+      'src/charts',
+      'src/shared/data/views',
+      'src/shared/charts/recipes',
+    ],
     { encoding: 'utf8' },
   );
   if (

@@ -1,0 +1,6 @@
+{
+  "base": "treemap",
+  "style": {
+    "gap": 3
+  }
+}

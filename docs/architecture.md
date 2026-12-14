@@ -7,7 +7,8 @@
 | Область | Ответственность | Режим |
 |---|---|---|
 | src/charts/CXX-slug/chart.json | Вопрос, dataset, шаблон, существующие поля | chart |
-| src/shared/charts | Валидация, обнаружение, lifecycle, шаблоны | admin |
+| src/shared/charts (кроме recipes) | Валидация, обнаружение, lifecycle, общая тема и renderer | admin |
+| src/shared/charts/recipes/*.json | Независимые декларативные шаблоны, общая тема наследуется | см. AGENTS.md |
 | src/shared/data/datasets.js, view-contract.js | Автозагрузка и валидация представлений | admin |
 | src/shared/data/views/<datasetId>.sql | Параметризованный SQL и JSON-метаданные одного представления | см. AGENTS.md |
 | src/shared/data/DataClient.js | Один DuckDB worker, последовательная очередь, регистрация файлов, ограниченный кеш | admin |

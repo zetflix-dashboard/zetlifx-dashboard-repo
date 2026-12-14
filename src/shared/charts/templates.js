@@ -7,6 +7,7 @@ import {
   heatmapOption,
   sankeyOption,
 } from './specializedOptions.js';
+import { applyRecipe, radarOption, treemapOption } from './recipeOptions.js';
 import { formatValue } from '../ui/format.js';
 export const PALETTE = Object.freeze([
   '#407bd0',
@@ -40,6 +41,8 @@ const specializedOptions = {
   funnel: funnelOption,
   heatmap: heatmapOption,
   sankey: sankeyOption,
+  radar: radarOption,
+  treemap: treemapOption,
 };
 
 export function buildOption(
@@ -49,6 +52,10 @@ export function buildOption(
   theme = chartTheme(),
   selectedSource = null,
 ) {
+  return applyRecipe(buildBaseOption(definition, rows, reducedMotion, theme, selectedSource), definition);
+}
+
+function buildBaseOption(definition, rows, reducedMotion, theme, selectedSource) {
   const fields = datasets[definition.dataset].fields;
   const specializedOption = specializedOptions[definition.template];
   if (specializedOption) {

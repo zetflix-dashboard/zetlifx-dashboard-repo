@@ -10,6 +10,8 @@ import {
   FunnelChart,
   HeatmapChart,
   SankeyChart,
+  RadarChart,
+  TreemapChart,
 } from 'echarts/charts';
 import {
   GridComponent,
@@ -17,6 +19,7 @@ import {
   LegendComponent,
   AriaComponent,
   VisualMapComponent,
+  RadarComponent,
 } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import { ChartRegistry } from './ChartRegistry.js';
@@ -34,11 +37,14 @@ echarts.use([
   FunnelChart,
   HeatmapChart,
   SankeyChart,
+  RadarChart,
+  TreemapChart,
   GridComponent,
   TooltipComponent,
   LegendComponent,
   AriaComponent,
   VisualMapComponent,
+  RadarComponent,
   CanvasRenderer,
 ]);
 export class ChartManager {
