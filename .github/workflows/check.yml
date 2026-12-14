@@ -23,11 +23,6 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Print formatting diagnostics
-        run: |
-          npm run format
-          git diff -- src scripts tests .github/workflows
-          git diff --exit-code
       - run: npm run format:check
       - run: npm run validate:charts
       - run: npm run validate:workspace

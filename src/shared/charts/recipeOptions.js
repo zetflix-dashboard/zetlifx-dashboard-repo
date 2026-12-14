@@ -2,7 +2,10 @@ import { formatValue } from '../ui/format.js';
 
 export function radarOption(definition, rows, fields, theme) {
   const unit = fields[definition.series[0].field].unit;
-  const max = Math.max(1, ...rows.flatMap((row) => definition.series.map((s) => Number(row[s.field]))));
+  const max = Math.max(
+    1,
+    ...rows.flatMap((row) => definition.series.map((s) => Number(row[s.field]))),
+  );
   return {
     legend: { bottom: 0, textStyle: { color: theme.text } },
     radar: {
@@ -19,7 +22,12 @@ export function radarOption(definition, rows, fields, theme) {
     },
     tooltip: {
       formatter: ({ name, value }) =>
-        [name, ...rows.map((row, i) => String(row[definition.dimension]) + ': ' + formatValue(value[i], unit))].join('\n'),
+        [
+          name,
+          ...rows.map(
+            (row, i) => String(row[definition.dimension]) + ': ' + formatValue(value[i], unit),
+          ),
+        ].join('\n'),
     },
     series: [
       {
@@ -68,18 +76,19 @@ export function applyRecipe(option, definition) {
   for (const series of option.series) {
     if (style.lineWidth !== undefined && ['line', 'radar'].includes(series.type))
       series.lineStyle = { ...series.lineStyle, width: style.lineWidth };
-    if (style.symbolSize !== undefined && ['line', 'scatter', 'tree', 'radar'].includes(series.type))
+    if (
+      style.symbolSize !== undefined &&
+      ['line', 'scatter', 'tree', 'radar'].includes(series.type)
+    )
       series.symbolSize = style.symbolSize;
     if (style.areaOpacity !== undefined && ['line', 'radar'].includes(series.type))
       series.areaStyle = { opacity: style.areaOpacity };
     if (style.barMaxWidth !== undefined && series.type === 'bar')
       series.barMaxWidth = style.barMaxWidth;
     if (series.type === 'pie')
-      series.radius = [
-        (style.innerRadius ?? 45) + '%',
-        (style.outerRadius ?? 71) + '%',
-      ];
-    if (series.type === 'tree' && style.orientation !== undefined) series.orient = style.orientation;
+      series.radius = [(style.innerRadius ?? 45) + '%', (style.outerRadius ?? 71) + '%'];
+    if (series.type === 'tree' && style.orientation !== undefined)
+      series.orient = style.orientation;
     if (series.type === 'funnel' && style.gap !== undefined) series.gap = style.gap;
     if (series.type === 'treemap' && style.gap !== undefined)
       series.itemStyle = { ...series.itemStyle, gapWidth: style.gap };

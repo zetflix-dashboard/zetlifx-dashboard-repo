@@ -16,8 +16,12 @@ export const BUILTIN_TYPES = Object.freeze([
   'treemap',
 ]);
 
-const range = (min, max) => (v) => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
-const oneOf = (...values) => (v) => values.includes(v);
+const range = (min, max) => (v) =>
+  typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
+const oneOf =
+  (...values) =>
+  (v) =>
+    values.includes(v);
 const commonLine = { lineWidth: range(1, 5), symbolSize: range(2, 14), areaOpacity: range(0, 0.4) };
 const bar = { barMaxWidth: range(8, 60) };
 const rules = {
@@ -49,7 +53,9 @@ export function validateTemplate(id, raw) {
     !style ||
     typeof style !== 'object' ||
     Array.isArray(style) ||
-    Object.entries(style).some(([key, value]) => !Object.hasOwn(allowed, key) || !allowed[key](value))
+    Object.entries(style).some(
+      ([key, value]) => !Object.hasOwn(allowed, key) || !allowed[key](value),
+    )
   )
     throw new Error('Unsupported template style: ' + id);
   if (raw.base === 'pie' && (style.innerRadius ?? 45) >= (style.outerRadius ?? 71))

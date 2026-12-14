@@ -192,7 +192,10 @@ function validateStructure(rows, definition, fields) {
       throw new Error('Индикатор без агрегации требует ровно одну строку');
     return;
   }
-  if (!['tree', 'waterfall', 'funnel', 'heatmap', 'sankey', 'radar', 'treemap'].includes(template) || !rows.length)
+  if (
+    !['tree', 'waterfall', 'funnel', 'heatmap', 'sankey', 'radar', 'treemap'].includes(template) ||
+    !rows.length
+  )
     return;
 
   const metric = definition.series[0].field;
@@ -218,7 +221,13 @@ function validateStructure(rows, definition, fields) {
       throw new Error('Radar requires 3–12 categories');
     if (template === 'treemap' && rows.length > 100)
       throw new Error('Treemap supports up to 100 categories');
-    if (rows.some((row) => definition.series.some(({ field }) => row[field] == null || row[field] === '' || Number(row[field]) < 0)))
+    if (
+      rows.some((row) =>
+        definition.series.some(
+          ({ field }) => row[field] == null || row[field] === '' || Number(row[field]) < 0,
+        ),
+      )
+    )
       throw new Error('Radar and treemap require nonnegative values');
   }
 

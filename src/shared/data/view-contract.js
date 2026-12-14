@@ -89,8 +89,7 @@ export function parseDataset(raw) {
 
   // Guard against accidental multi-statement queries and non-local file reads.
   // This is a conservative contract check, not a SQL security sandbox.
-  const tokens =
-    sql.match(/'(?:''|[^'])*'|--[^\n]*|\/\*[\s\S]*?\*\/|[A-Za-z_][\w]*|[^\s]/g) || [];
+  const tokens = sql.match(/'(?:''|[^'])*'|--[^\n]*|\/\*[\s\S]*?\*\/|[A-Za-z_][\w]*|[^\s]/g) || [];
   const clean = tokens.filter((token) => !token.startsWith('--') && !token.startsWith('/*'));
   const words = clean.map((token) => token.toLowerCase());
   check(['select', 'with'].includes(words[0]), 'only SELECT/WITH queries');
@@ -119,7 +118,10 @@ export function parseDataset(raw) {
       check(words[i - 2] === 'read_parquet', 'unexpected file or URL literal');
     }
   }
-  check(meta.sources.every((name) => used.has(name)), 'unused declared Parquet source');
+  check(
+    meta.sources.every((name) => used.has(name)),
+    'unused declared Parquet source',
+  );
   check(
     words.filter((word) => word === '?').length ===
       (meta.filters.includes('period') ? 2 : 0) + local.length,

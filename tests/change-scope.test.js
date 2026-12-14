@@ -88,9 +88,7 @@ test('isolated view changes are allowed; shared views stay protected', () => {
   assert.throws(() =>
     checkScope([path], scope, { profitTree: { before: ['C01'], after: ['C03'] } }),
   );
-  assert.throws(() =>
-    checkScope([path], scope, { profitTree: { before: [], after: ['C03'] } }),
-  );
+  assert.throws(() => checkScope([path], scope, { profitTree: { before: [], after: ['C03'] } }));
 });
 
 test('recipes are isolated and cannot edit protected theme or renderer', () => {

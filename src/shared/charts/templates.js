@@ -52,7 +52,10 @@ export function buildOption(
   theme = chartTheme(),
   selectedSource = null,
 ) {
-  return applyRecipe(buildBaseOption(definition, rows, reducedMotion, theme, selectedSource), definition);
+  return applyRecipe(
+    buildBaseOption(definition, rows, reducedMotion, theme, selectedSource),
+    definition,
+  );
 }
 
 function buildBaseOption(definition, rows, reducedMotion, theme, selectedSource) {
