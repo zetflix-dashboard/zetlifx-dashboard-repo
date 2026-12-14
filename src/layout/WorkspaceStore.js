@@ -31,7 +31,7 @@ export function omitRemovedCharts(spaces, removedCharts) {
       : space,
   );
 }
-export function validateWorkspace(raw, known) {
+export function validateWorkspace(raw, known, catalog) {
   if (!raw || ![2, 3, 4].includes(raw.version) || !Array.isArray(raw.spaces))
     throw new Error('Неподдерживаемый файл пространств');
   if (raw.spaces.length > MAX_SPACES)
@@ -77,6 +77,7 @@ export function validateWorkspace(raw, known) {
     const layout = validateLayout(
       { version: 1, dashboardId: space.id, widgets: space.widgets },
       known,
+      catalog,
     );
     return makeSpace(space.title.trim(), space.id, layout.widgets, space.color);
   });

@@ -1,3 +1,5 @@
+import { stackedOption, bubbleOption } from './analyticalOptions.js';
+import { renderAnalyticalTable } from './analyticalTable.js';
 import { datasets } from '../data/datasets.js';
 import { isNumeric, tableFields } from './contract.js';
 import {
@@ -48,8 +50,44 @@ export function buildOption(
   reducedMotion = false,
   theme = chartTheme(),
   selectedSource = null,
+  view = {},
+  catalog = datasets,
 ) {
-  const fields = datasets[definition.dataset].fields;
+  const fields = catalog[definition.dataset].fields;
+  if (definition.template === 'stackedBar')
+    return stackedOption(
+      buildOption(
+        { ...definition, template: 'bar' },
+        rows,
+        reducedMotion,
+        theme,
+        null,
+        {},
+        catalog,
+      ),
+      definition,
+      rows,
+      fields,
+      theme,
+      view,
+    );
+  if (definition.template === 'scatter' && definition.bubble)
+    return bubbleOption(
+      buildOption(
+        { ...definition, bubble: undefined },
+        rows,
+        reducedMotion,
+        theme,
+        null,
+        {},
+        catalog,
+      ),
+      definition,
+      rows,
+      fields,
+      theme,
+      view,
+    );
   const specializedOption = specializedOptions[definition.template];
   if (specializedOption) {
     const { tooltip, ...option } = specializedOption(
@@ -57,7 +95,7 @@ export function buildOption(
       rows,
       fields,
       theme,
-      selectedSource,
+      definition.template === 'tree' ? view : selectedSource,
     );
     return {
       backgroundColor: 'transparent',
@@ -215,8 +253,17 @@ function compareCells(a, b, unit, direction) {
   return direction === 'ascending' ? order : -order;
 }
 
-export function renderTable(container, definition, rows, sort = {}) {
-  const fields = datasets[definition.dataset].fields;
+export function renderTable(
+  container,
+  definition,
+  rows,
+  sort = {},
+  onChange = () => {},
+  catalog = datasets,
+) {
+  if (definition.tableOptions || definition.template === 'pivot')
+    return renderAnalyticalTable(container, definition, rows, sort, onChange, catalog);
+  const fields = catalog[definition.dataset].fields;
   const columns = tableFields(definition);
   const table = document.createElement('table');
   table.className = 'data-table';
@@ -328,9 +375,9 @@ export function indicatorValue(definition, rows) {
   }
 }
 
-export function renderIndicator(container, definition, rows) {
+export function renderIndicator(container, definition, rows, catalog = datasets) {
   const metric = definition.series[0].field;
-  const fields = datasets[definition.dataset].fields;
+  const fields = catalog[definition.dataset].fields;
   const value = formatValue(indicatorValue(definition, rows), fields[metric].unit);
   const output = document.createElement('output');
   output.className = 'indicator-value';

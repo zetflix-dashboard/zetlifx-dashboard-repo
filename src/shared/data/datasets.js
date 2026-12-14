@@ -147,7 +147,7 @@ export const datasets = Object.freeze({
       'Только часы подписочного доступа, пробных периодов и партнёрских пакетов; аренда и тестовые пользователи исключены.',
     fields: {
       origin: { label: 'Происхождение', unit: 'text' },
-      hours: { label: 'Часы просмотра', unit: 'number' },
+      hours: { label: 'Часы просмотра', unit: 'number', additive: true, normalize: true },
     },
   },
   titleCostPerHour: {
@@ -187,7 +187,7 @@ export const datasets = Object.freeze({
       'Амортизация за выбранные месяцы делится на часы подписочного просмотра за те же месяцы. Тайтлы с нулём часов исключены.',
     fields: {
       title: { label: 'Тайтл', unit: 'text' },
-      hours: { label: 'Часы просмотра', unit: 'number' },
+      hours: { label: 'Часы просмотра', unit: 'number', additive: true, normalize: true },
       cost_per_hour: { label: 'Стоимость часа', unit: 'rub' },
     },
   },
@@ -205,14 +205,23 @@ export const datasets = Object.freeze({
       recency_score: { label: 'R', unit: 'number' },
       frequency_score: { label: 'F', unit: 'number' },
       monetary_score: { label: 'M', unit: 'number' },
-      users: { label: 'Пользователи', unit: 'number' },
+      users: { label: 'Пользователи', unit: 'number', additive: true, normalize: true },
       user_share_pct: { label: 'Доля пользователей', unit: 'percent' },
-      revenue: { label: 'Платежи', unit: 'rub' },
+      revenue: { label: 'Платежи', unit: 'rub', additive: true, normalize: true },
       share_pct: { label: 'Доля платежей', unit: 'percent' },
-      revenue_per_user: { label: 'Платежи на пользователя', unit: 'rub' },
+      revenue_per_user: {
+        label: 'Платежи на пользователя',
+        unit: 'rub',
+        ratio: { numerator: 'revenue', denominator: 'users' },
+      },
       avg_paid_months: { label: 'Оплаченных месяцев, сред.', unit: 'number' },
       avg_days_since_view: { label: 'Дней с просмотра, сред.', unit: 'number' },
-      never_viewed_users: { label: 'Без просмотров', unit: 'number' },
+      never_viewed_users: {
+        label: 'Без просмотров',
+        unit: 'number',
+        additive: true,
+        normalize: true,
+      },
     },
   },
   financialMonthly: {
@@ -239,9 +248,13 @@ export const datasets = Object.freeze({
       'Контрольные итоги PL_Control. Детальная сверка по фактам пока не реализована; сегментация недоступна.',
     fields: {
       period: { label: 'Месяц', unit: 'month' },
-      net_revenue: { label: 'Выручка', unit: 'rub' },
-      operating_profit: { label: 'Опер. прибыль', unit: 'rub' },
-      margin_pct: { label: 'Опер. маржа', unit: 'percent' },
+      net_revenue: { label: 'Выручка', unit: 'rub', additive: true, normalize: true },
+      operating_profit: { label: 'Опер. прибыль', unit: 'rub', additive: true, normalize: true },
+      margin_pct: {
+        label: 'Опер. маржа',
+        unit: 'percent',
+        ratio: { numerator: 'operating_profit', denominator: 'net_revenue', scale: 100 },
+      },
     },
   },
   advertisingMonthly: {

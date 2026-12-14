@@ -1,7 +1,8 @@
+import { categoryColor } from './analyticalOptions.js';
 import { isNumeric } from './contract.js';
 import { formatValue } from '../ui/format.js';
 
-export function treeOption(definition, rows, fields, theme) {
+export function treeOption(definition, rows, fields, theme, view = {}) {
   const { dimension, parent, pointLabel } = definition;
   const metric = definition.series[0].field;
   const unit = fields[metric].unit;
@@ -9,7 +10,10 @@ export function treeOption(definition, rows, fields, theme) {
     rows.map((row) => [
       String(row[dimension]),
       {
+        id: String(row[dimension]),
         name: String(row[pointLabel || dimension] ?? row[dimension]),
+        row,
+        unit: definition.dependency?.unit ? row[definition.dependency.unit] : unit,
         value: row[metric] == null ? null : Number(row[metric]),
         children: [],
       },
@@ -20,8 +24,34 @@ export function treeOption(definition, rows, fields, theme) {
     if (row[parent] !== null)
       nodes.get(String(row[parent])).children.push(nodes.get(String(row[dimension])));
   }
+  const c = definition.dependency;
+  if (c) {
+    for (const node of nodes.values()) {
+      node.children.sort((a, b) =>
+        c.order ? a.row[c.order] - b.row[c.order] : a.id.localeCompare(b.id),
+      );
+      if (view.expanded) node.collapsed = !view.expanded.includes(node.id);
+      node.itemStyle = {
+        color: theme.tooltip,
+        borderColor: c.category ? categoryColor(node.row[c.category], theme) : theme.palette[0],
+        borderWidth: c.category && node.row[c.category] === 'total' ? 3 : 1,
+      };
+    }
+  }
   return {
-    tooltip: { valueFormatter: (value) => formatValue(value, unit) },
+    tooltip: c
+      ? {
+          formatter: ({ data: node }) =>
+            [
+              node.name,
+              formatValue(node.value, node.unit),
+              c.description && node.row[c.description],
+              c.formula && node.row[c.formula],
+            ]
+              .filter((v) => v != null && v !== false)
+              .join('\n'),
+        }
+      : { valueFormatter: (value) => formatValue(value, unit) },
     series: [
       {
         type: 'tree',
@@ -30,12 +60,37 @@ export function treeOption(definition, rows, fields, theme) {
         bottom: 14,
         left: '25%',
         right: '32%',
-        initialTreeDepth: 2,
-        symbolSize: 8,
+        initialTreeDepth: c ? (view.treeDepth ?? c.initialDepth ?? 2) : 2,
+        roam: c ? true : false,
+        scaleLimit: { min: 0.1, max: 10 },
+        zoom: view.zoom?.zoom ?? 1,
+        center: view.zoom?.center,
+        symbol: c ? 'roundRect' : 'emptyCircle',
+        symbolSize: c ? [150, 66] : 8,
         edgeShape: 'polyline',
         lineStyle: { color: theme.axis },
-        label: { position: 'left', color: theme.text, overflow: 'truncate', width: 105 },
-        leaves: { label: { position: 'right' } },
+        label: c
+          ? {
+              position: 'inside',
+              color: theme.text,
+              overflow: 'truncate',
+              width: 140,
+              formatter: ({ data: node }) => {
+                const operator = c.operator ? node.row[c.operator] : '';
+                return (
+                  (operator ? operator + ' ' : '') +
+                  node.name +
+                  '\n{value|' +
+                  formatValue(node.value, node.unit) +
+                  '}'
+                );
+              },
+              lineHeight: 20,
+              fontSize: 11,
+              rich: { value: { fontSize: 18, fontWeight: 650, lineHeight: 26 } },
+            }
+          : { position: 'left', color: theme.text, overflow: 'truncate', width: 105 },
+        leaves: c ? { label: { position: 'inside' } } : { label: { position: 'right' } },
         emphasis: { focus: 'ancestor' },
       },
     ],
