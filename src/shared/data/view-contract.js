@@ -89,13 +89,15 @@ export function parseDataset(raw) {
 
   // Guard against accidental multi-statement queries and non-local file reads.
   // This is a conservative contract check, not a SQL security sandbox.
-  const tokens = sql.match(/'(?:''|[^'])*'|--[^\n]*|\/\*[\s\S]*?\*\/|[A-Za-z_][\w]*|[^\s]/g) || [];
+  const tokens =
+    sql.match(/'(?:''|[^'])*'|--[^\n]*|\/\*[\s\S]*?\*\/|[A-Za-z_][\w]*|[^\s]/g) || [];
   const clean = tokens.filter((token) => !token.startsWith('--') && !token.startsWith('/*'));
   const words = clean.map((token) => token.toLowerCase());
   check(['select', 'with'].includes(words[0]), 'only SELECT/WITH queries');
   if (words.at(-1) === ';') words.pop();
   check(!words.includes(';'), 'multiple statements are forbidden');
-  const forbidden = /^(attach|detach|install|load|copy|export|import|pragma|set|reset|create|drop|alter|insert|update|delete|merge|truncate|call|vacuum|checkpoint|read_csv.*|read_json.*|read_text|read_blob|glob|query|query_table|parquet_scan|sqlite_scan|postgres_scan|httpfs|http_get)$/;
+  const forbidden =
+    /^(attach|detach|install|load|copy|export|import|pragma|set|reset|create|drop|alter|insert|update|delete|merge|truncate|call|vacuum|checkpoint|read_csv.*|read_json.*|read_text|read_blob|glob|query|query_table|parquet_scan|sqlite_scan|postgres_scan|httpfs|http_get)$/;
   check(!words.some((word) => forbidden.test(word)), 'unsupported SQL operation');
   check(
     !words.some((word) => word === '"' || word === '$' || word === "'"),

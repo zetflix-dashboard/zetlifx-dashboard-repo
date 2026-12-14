@@ -6,8 +6,9 @@ function nodeViews() {
   const root = new URL('./views/', import.meta.url);
   return Object.fromEntries(
     readdirSync(root).map((name) => {
-      if (!/^[a-z][A-Za-z0-9]*\.sql$/.test(name))
+      if (!/^[a-z][A-Za-z0-9]*\.sql$/.test(name)) {
         throw new Error('Invalid SQL view name: ' + name);
+      }
       const file = new URL(name, root);
       const stat = lstatSync(file);
       if (!stat.isFile() || stat.mode & 0o111 || stat.size > 100000)
@@ -25,8 +26,9 @@ export const datasets = Object.freeze(
   Object.fromEntries(
     Object.entries(views).map(([path, raw]) => {
       const id = /^\.\/views\/([a-z][A-Za-z0-9]*)\.sql$/.exec(path)?.[1];
-      if (!id || id === 'constructor' || id === 'prototype')
+      if (!id || id === 'constructor' || id === 'prototype') {
         throw new Error('Invalid SQL view name: ' + path);
+      }
       return [id, parseDataset(raw)];
     }),
   ),

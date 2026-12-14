@@ -21,7 +21,7 @@ test('mode names normalize case and explicit Russian aliases', () => {
   ])
     assert.equal(normalizeMode(value), null);
 });
-test('ordinary request supports multiple charts and cannot modify the shell or instructions', () => {
+test('multiple charts are allowed; shell and instructions stay protected', () => {
   const scope = parseScope('Make it beautiful');
   assert.equal(checkScope(['src/charts/C03-trend/chart.json'], scope).mode, 'chart');
   for (const path of [
