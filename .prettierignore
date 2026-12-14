@@ -4,3 +4,5 @@ public
 test-results
 playwright-report
 package-lock.json
+# Strict JSON payloads in JS wrappers are not formatted as executable JS.
+src/shared/data/sources/*.js
