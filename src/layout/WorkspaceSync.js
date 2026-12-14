@@ -76,12 +76,14 @@ export class WorkspaceSync {
     return { state: this.parse(await response.text()) };
   }
 
-  async save({ base, state }, token) {
+  async save({ id, base, state }, token) {
     const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
     for (let attempt = 0; attempt < 3; attempt += 1) {
       const latest = await this.read(token);
-      const merged = mergeWorkspace(base, state, latest.state, this.known);
-      if (sameLayout(merged, latest.state)) return merged;
+      const report = { copies: [], kept: [] };
+      const merged = mergeWorkspace(base, state, latest.state, this.known, id, report);
+      const result = { state: merged, ...report };
+      if (sameLayout(merged, latest.state)) return result;
       try {
         await request(contents, {
           method: 'PUT',
@@ -93,7 +95,7 @@ export class WorkspaceSync {
             content: encode(serializeWorkspace(merged)),
           }),
         });
-        return merged;
+        return result;
       } catch (error) {
         if (error.status !== 409 || attempt === 2) throw error;
       }

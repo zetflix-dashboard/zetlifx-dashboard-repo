@@ -216,11 +216,14 @@
       <div id="catalog-items"></div>
       <p id="catalog-empty" hidden>Графики не найдены.</p>
     </dialog>
-    <dialog id="space-dialog">
+    <dialog id="space-dialog" aria-labelledby="space-dialog-title">
       <form id="space-form">
         <h2 id="space-dialog-title">Новое пространство</h2>
         <label for="space-name">Название</label
         ><input id="space-name" maxlength="80" required autocomplete="off" />
+        <fieldset id="space-colors" class="space-colors">
+          <legend>Цвет вкладки</legend>
+        </fieldset>
         <div class="dialog-actions">
           <button id="cancel-space" type="button">Отмена</button
           ><button class="primary" type="submit">Сохранить</button>

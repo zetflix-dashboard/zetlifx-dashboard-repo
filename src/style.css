@@ -296,6 +296,90 @@ main {
   color: var(--ink);
   font-weight: 600;
 }
+/* Space colors are local to the tab and picker, inherited from theme tokens. */
+[data-space-color='default'] {
+  --space-color: var(--line);
+}
+[data-space-color='gray'] {
+  --space-color: var(--muted);
+}
+[data-space-color='blue'] {
+  --space-color: var(--table-bar-2);
+}
+[data-space-color='green'] {
+  --space-color: var(--table-bar-0);
+}
+[data-space-color='purple'] {
+  --space-color: var(--table-bar-3);
+}
+[data-space-color='orange'] {
+  --space-color: var(--table-bar-1);
+}
+[data-space-color='red'] {
+  --space-color: var(--danger);
+}
+#space-tabs [data-space-color]:not([data-space-color='default']) {
+  background: color-mix(in srgb, var(--space-color) 17%, var(--surface));
+  border-color: color-mix(in srgb, var(--space-color) 35%, var(--line));
+  color: var(--ink);
+}
+#space-tabs [data-space-color]:not([data-space-color='default'])[aria-selected='true'] {
+  background: color-mix(in srgb, var(--space-color) 30%, var(--surface));
+  border-color: var(--space-color);
+}
+#space-tabs [role='tab']:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.space-colors {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.space-colors legend {
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+dialog .space-color-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  margin: 0;
+  padding: 7px 3px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 11px;
+}
+.space-color-choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+}
+.space-color-swatch {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: var(--space-color);
+  border: 1px solid var(--line);
+}
+.space-color-choice:has(input:checked) {
+  background: var(--surface-muted);
+  border-color: var(--space-color);
+}
+.space-color-choice:has(input:focus-visible) {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 1px;
+}
 .add-space {
   flex-shrink: 0;
   font-size: 20px;

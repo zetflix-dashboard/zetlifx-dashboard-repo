@@ -1,6 +1,26 @@
 import { validateLayout, STORAGE_KEY as LEGACY_KEY } from './LayoutStorage.js';
 export const WORKSPACE_KEY = 'zetflix.workspaces.v2';
 export const MAX_SPACES = 40;
+export const SPACE_COLORS = Object.freeze([
+  'default',
+  'gray',
+  'blue',
+  'green',
+  'purple',
+  'orange',
+  'red',
+]);
+
+export class WorkspaceCapacityError extends Error {}
+
+export function makeSpace(title, id, widgets = [], color = 'default') {
+  return {
+    id,
+    title,
+    ...(color === 'default' || color === undefined ? {} : { color }),
+    widgets: structuredClone(widgets),
+  };
+}
 const copy = (value) => structuredClone(value);
 export function omitRemovedCharts(spaces, removedCharts) {
   if (!removedCharts.length) return spaces;
@@ -12,13 +32,10 @@ export function omitRemovedCharts(spaces, removedCharts) {
   );
 }
 export function validateWorkspace(raw, known) {
-  if (
-    !raw ||
-    ![2, 3, 4].includes(raw.version) ||
-    !Array.isArray(raw.spaces) ||
-    raw.spaces.length > MAX_SPACES
-  )
+  if (!raw || ![2, 3, 4].includes(raw.version) || !Array.isArray(raw.spaces))
     throw new Error('Неподдерживаемый файл пространств');
+  if (raw.spaces.length > MAX_SPACES)
+    throw new WorkspaceCapacityError('Достигнут лимит 40 пространств');
   const removed = raw.removedCharts === undefined ? [] : raw.removedCharts;
   if (
     !Array.isArray(removed) ||
@@ -55,11 +72,13 @@ export function validateWorkspace(raw, known) {
     ids.add(space.id);
     if (typeof space.title !== 'string' || !space.title.trim() || space.title.length > 80)
       throw new Error('Название: от 1 до 80 символов');
+    if (space.color !== undefined && !SPACE_COLORS.includes(space.color))
+      throw new Error('Недопустимый цвет пространства');
     const layout = validateLayout(
       { version: 1, dashboardId: space.id, widgets: space.widgets },
       known,
     );
-    return { id: space.id, title: space.title.trim(), widgets: layout.widgets };
+    return makeSpace(space.title.trim(), space.id, layout.widgets, space.color);
   });
   if (spaces.length ? !ids.has(raw.activeId) : raw.activeId !== null)
     throw new Error('Активное пространство не найдено');
@@ -149,9 +168,9 @@ export class WorkspaceStore {
     if (!this.state.spaces.some((s) => s.id === id)) throw new Error('Пространство не найдено');
     this.state.activeId = id;
   }
-  create(title, id) {
+  create(title, id, color = 'default') {
     const next = this.current();
-    next.spaces.push({ id, title, widgets: [] });
+    next.spaces.push(makeSpace(title, id, [], color));
     next.activeId = id;
     this.commit(next);
   }
