@@ -42,7 +42,7 @@ export function parseDataset(raw) {
     Array.isArray(meta.sources) &&
       meta.sources.length > 0 &&
       unique(meta.sources) &&
-      meta.sources.every((name) => parquet.test(name)),
+      meta.sources.every((name) => typeof name === 'string' && parquet.test(name)),
     'invalid Parquet sources',
   );
   check(
@@ -56,7 +56,8 @@ export function parseDataset(raw) {
   for (const filter of local) {
     keys(filter, ['id', 'label', 'options']);
     check(
-      identifier.test(filter.id) &&
+      typeof filter.id === 'string' &&
+        identifier.test(filter.id) &&
         text(filter.label) &&
         Array.isArray(filter.options) &&
         filter.options.length > 0,

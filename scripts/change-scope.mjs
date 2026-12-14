@@ -79,7 +79,7 @@ export function checkScope(paths, scope, references = {}) {
       directories.set(chart[1], directory);
       ids.add(chart[1]);
     } else {
-      const owners = references[view[1]];
+      const owners = Object.hasOwn(references, view[1]) ? references[view[1]] : null;
       if (!owners || !Array.isArray(owners.before) || !Array.isArray(owners.after))
         throw new Error('View references must be checked against base and head');
       const affected = new Set([...owners.before, ...owners.after]);
@@ -162,9 +162,11 @@ export function runCli() {
     }
   }
   const result = checkScope(paths, scope, references);
-  const tree = execFileSync('git', ['ls-tree', '-r', '-z', GITHUB_HEAD_SHA, '--', 'src/charts', 'src/shared/data/views'], {
-    encoding: 'utf8',
-  });
+  const tree = execFileSync(
+    'git',
+    ['ls-tree', '-r', '-z', GITHUB_HEAD_SHA, '--', 'src/charts', 'src/shared/data/views'],
+    { encoding: 'utf8' },
+  );
   if (
     tree
       .split('\0')

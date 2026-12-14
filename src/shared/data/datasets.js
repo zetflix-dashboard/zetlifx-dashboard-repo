@@ -6,6 +6,8 @@ function nodeViews() {
   const root = new URL('./views/', import.meta.url);
   return Object.fromEntries(
     readdirSync(root).map((name) => {
+      if (!/^[a-z][A-Za-z0-9]*\.sql$/.test(name))
+        throw new Error('Invalid SQL view name: ' + name);
       const file = new URL(name, root);
       const stat = lstatSync(file);
       if (!stat.isFile() || stat.mode & 0o111 || stat.size > 100000)
