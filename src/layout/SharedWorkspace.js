@@ -1,4 +1,10 @@
-import { loadWorkspace, makeSpace, omitRemovedCharts, validateWorkspace, WorkspaceCapacityError } from './WorkspaceStore.js';
+import {
+  loadWorkspace,
+  makeSpace,
+  omitRemovedCharts,
+  validateWorkspace,
+  WorkspaceCapacityError,
+} from './WorkspaceStore.js';
 
 export const WORKSPACE_PATH = 'src/layout/workspace.json';
 export const MAX_WORKSPACE_BYTES = 1_000_000;
@@ -80,11 +86,23 @@ function mergeSpace(base, local, remote) {
         throw new WorkspaceConflict();
     }
   }
-  return makeSpace(mergeValue(base.title, local.title, remote.title), base.id, widgets, mergeValue(base.color, local.color, remote.color));
+  return makeSpace(
+    mergeValue(base.title, local.title, remote.title),
+    base.id,
+    widgets,
+    mergeValue(base.color, local.color, remote.color),
+  );
 }
 
 // operationId is persisted with the pending save, not generated per retry.
-export function mergeWorkspace(base, local, remote, known, operationId, report = { copies: [], kept: [] }) {
+export function mergeWorkspace(
+  base,
+  local,
+  remote,
+  known,
+  operationId,
+  report = { copies: [], kept: [] },
+) {
   const removedCharts = [
     ...new Set([...(local.removedCharts ?? []), ...(remote.removedCharts ?? [])]),
   ];

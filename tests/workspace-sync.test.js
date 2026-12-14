@@ -144,7 +144,8 @@ test('remote deletion keeps a locally edited copy; local deletion keeps remote c
 test('capacity prevents partial saves', () => {
   const remote = structuredClone(base);
   remote.spaces[0].title = 'Remote';
-  for (let i = 1; i < 40; i++) remote.spaces.push({ id: 'space-' + i, title: 'Space', widgets: [] });
+  for (let i = 1; i < 40; i++)
+    remote.spaces.push({ id: 'space-' + i, title: 'Space', widgets: [] });
   const local = structuredClone(base);
   local.spaces[0].title = 'Local';
   assert.throws(() => mergeWorkspace(base, local, remote, known, 'save-6'), WorkspaceCapacityError);

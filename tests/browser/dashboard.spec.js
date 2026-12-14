@@ -694,7 +694,9 @@ test('catalog copies a stable ID and shares display title changes with the dashb
   );
 });
 
-test('active tab settings save color and name, cancel and keyboard focus remain accessible', async ({ page }) => {
+test('active tab settings save color and name, cancel and keyboard focus remain accessible', async ({
+  page,
+}) => {
   await ready(page);
   await page.getByRole('tab', { name: 'Мой дашборд' }).click();
   await expect(page.locator('#space-dialog')).toBeVisible();
@@ -720,7 +722,9 @@ test('active tab settings save color and name, cancel and keyboard focus remain 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('concurrent space renames make a shared gray copy without losing either version', async ({ browser }) => {
+test('concurrent space renames make a shared gray copy without losing either version', async ({
+  browser,
+}) => {
   const remote = mockWorkspace();
   const a = await browser.newContext();
   const b = await browser.newContext();
@@ -730,7 +734,9 @@ test('concurrent space renames make a shared gray copy without losing either ver
     await remote.install(first);
     await remote.install(second);
     for (const page of [first, second]) {
-      await page.addInitScript(() => sessionStorage.setItem('zetflix.workspace-token.v1', 'test-token'));
+      await page.addInitScript(() =>
+        sessionStorage.setItem('zetflix.workspace-token.v1', 'test-token'),
+      );
       await page.goto('./');
       await page.locator('#edit-btn').click();
       await page.getByRole('tab', { name: 'Мой дашборд' }).click();
@@ -746,7 +752,11 @@ test('concurrent space renames make a shared gray copy without losing either ver
     await expect(copy).toHaveAttribute('data-space-color', 'gray');
     await expect(copy).toHaveAttribute('aria-selected', 'true');
     await expect(second.getByRole('tab', { name: 'Версия А' })).toBeVisible();
-    await expect(first.getByRole('tab', { name: 'Версия Б · Копия' })).toHaveAttribute('data-space-color', 'gray', { timeout: 30000 });
+    await expect(first.getByRole('tab', { name: 'Версия Б · Копия' })).toHaveAttribute(
+      'data-space-color',
+      'gray',
+      { timeout: 30000 },
+    );
     expect(remote.writes()).toBe(2);
   } finally {
     await a.close();

@@ -1,12 +1,25 @@
 import { validateLayout, STORAGE_KEY as LEGACY_KEY } from './LayoutStorage.js';
 export const WORKSPACE_KEY = 'zetflix.workspaces.v2';
 export const MAX_SPACES = 40;
-export const SPACE_COLORS = Object.freeze(['default', 'gray', 'blue', 'green', 'purple', 'orange', 'red']);
+export const SPACE_COLORS = Object.freeze([
+  'default',
+  'gray',
+  'blue',
+  'green',
+  'purple',
+  'orange',
+  'red',
+]);
 
 export class WorkspaceCapacityError extends Error {}
 
 export function makeSpace(title, id, widgets = [], color = 'default') {
-  return { id, title, ...(color === 'default' || color === undefined ? {} : { color }), widgets: structuredClone(widgets) };
+  return {
+    id,
+    title,
+    ...(color === 'default' || color === undefined ? {} : { color }),
+    widgets: structuredClone(widgets),
+  };
 }
 const copy = (value) => structuredClone(value);
 export function omitRemovedCharts(spaces, removedCharts) {
@@ -19,11 +32,7 @@ export function omitRemovedCharts(spaces, removedCharts) {
   );
 }
 export function validateWorkspace(raw, known) {
-  if (
-    !raw ||
-    ![2, 3, 4].includes(raw.version) ||
-    !Array.isArray(raw.spaces)
-  )
+  if (!raw || ![2, 3, 4].includes(raw.version) || !Array.isArray(raw.spaces))
     throw new Error('Неподдерживаемый файл пространств');
   if (raw.spaces.length > MAX_SPACES)
     throw new WorkspaceCapacityError('Достигнут лимит 40 пространств');

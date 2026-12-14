@@ -5,7 +5,12 @@ import { ChartManager } from './shared/charts/ChartManager.js';
 import { DataClient } from './shared/data/DataClient.js';
 import { FilterStore } from './shared/filters/FilterStore.js';
 import { GridManager } from './layout/GridManager.js';
-import { SPACE_COLORS, WorkspaceCapacityError, WorkspaceStore, validateWorkspace } from './layout/WorkspaceStore.js';
+import {
+  SPACE_COLORS,
+  WorkspaceCapacityError,
+  WorkspaceStore,
+  validateWorkspace,
+} from './layout/WorkspaceStore.js';
 import sharedWorkspace from '@initial-workspace?raw';
 import {
   ACTIVE_KEY,
@@ -377,14 +382,19 @@ async function sendPending() {
     const detail = [
       copies.length ? 'Ваши версии сохранены в серых вкладках: ' + copies.length : '',
       kept.length ? 'Изменённые коллегами пространства сохранены: ' + kept.length : '',
-    ].filter(Boolean).join(' · ');
+    ]
+      .filter(Boolean)
+      .join(' · ');
     availability = { state, detail, deadline: Date.now() + 30000 };
     syncStatus(detail ? detail + ' · проверяем доступность' : 'Сохранено · проверяем доступность');
   } catch (error) {
     if (error instanceof WorkspaceCapacityError) {
       conflicted = true;
       capacityBlocked = true;
-      syncStatus(error.message + '. Правки сохранены в браузере. Освободите место в общем макете.', 'Повторить');
+      syncStatus(
+        error.message + '. Правки сохранены в браузере. Освободите место в общем макете.',
+        'Повторить',
+      );
     } else if (error instanceof WorkspaceConflict) {
       conflicted = true;
       syncStatus(error.message, 'Открыть актуальный макет');
@@ -528,7 +538,15 @@ byId('heading-form').addEventListener('submit', (event) => {
 });
 byId('heading-text').addEventListener('input', (event) => event.target.setCustomValidity(''));
 
-const colorLabels = ['Стандартный', 'Серый', 'Синий', 'Зелёный', 'Фиолетовый', 'Оранжевый', 'Красный'];
+const colorLabels = [
+  'Стандартный',
+  'Серый',
+  'Синий',
+  'Зелёный',
+  'Фиолетовый',
+  'Оранжевый',
+  'Красный',
+];
 const colorPicker = byId('space-colors');
 for (const [index, color] of SPACE_COLORS.entries()) {
   const label = document.createElement('label');
@@ -574,7 +592,12 @@ byId('space-form').addEventListener('submit', (event) => {
     const target = nameBase ? new WorkspaceStore(nameBase, known) : store;
     if (naming === 'create') target.create(name, crypto.randomUUID(), color);
     else target.changeActive({ title: name, color });
-    if (nameBase && !sameLayout(nameBase, target.state) && !queueWorkspace(nameBase, target.current())) return;
+    if (
+      nameBase &&
+      !sameLayout(nameBase, target.state) &&
+      !queueWorkspace(nameBase, target.current())
+    )
+      return;
     byId('space-dialog').close();
     nameBase = null;
     render();
