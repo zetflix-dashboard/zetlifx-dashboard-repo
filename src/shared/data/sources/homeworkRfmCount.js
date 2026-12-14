@@ -11,12 +11,12 @@ export default {
     "u AS (SELECT * FROM read_parquet('users.parquet') WHERE NOT is_test AND account_type='Прямой пользователь'),",
     "p AS (SELECT b.* FROM read_parquet('billing_events.parquet') b JOIN u USING(user_id) WHERE NOT b.is_test AND b.event_status='Успешно' AND b.event_date BETWEEN DATE '2024-01-01' AND DATE '2025-12-31'),",
     "pm AS (SELECT user_id,CAST(date_trunc('month',event_date) AS DATE) period,SUM(charged_amount) money,COUNT(*) orders,SUM(store_commission+charged_amount*bc.acquiring_fee_rate) fees FROM p JOIN read_parquet('billing_channels.parquet') bc USING(billing_channel_id) GROUP BY 1,2),",
-    "fm AS (SELECT DISTINCT user_id,CAST(date_trunc('month',service_period_start) AS DATE) period FROM p),",
+    "fm AS (SELECT DISTINCT user_id,event_date,CAST(date_trunc('month',service_period_start) AS DATE) period FROM p),",
     "vm AS (SELECT user_id,CAST(date_trunc('month',view_date) AS DATE) period,MAX(view_date) last_view FROM read_parquet('viewing_daily.parquet') v JOIN u USING(user_id) GROUP BY 1,2),",
     "dates AS (SELECT last_day(period) state FROM months UNION SELECT DATE '2025-12-31'),",
     "base AS (SELECT u.user_id,d.state FROM u CROSS JOIN dates d WHERE u.registration_date<=d.state),",
     "mp AS (SELECT b.user_id,b.state,coalesce(SUM(p.money),0) money,coalesce(SUM(p.orders),0) orders,coalesce(SUM(p.fees),0) fees,coalesce(SUM(p.money) FILTER(WHERE p.period=date_trunc('month',b.state)),0) monthly FROM base b LEFT JOIN pm p ON b.user_id=p.user_id AND p.period<=b.state GROUP BY 1,2),",
-    "fp AS (SELECT b.user_id,b.state,COUNT(f.period) frequency FROM base b LEFT JOIN fm f ON b.user_id=f.user_id AND f.period<=b.state GROUP BY 1,2),",
+    "fp AS (SELECT b.user_id,b.state,COUNT(DISTINCT f.period) frequency FROM base b LEFT JOIN fm f ON b.user_id=f.user_id AND f.period<=b.state AND f.event_date<=b.state GROUP BY 1,2),",
     "vp AS (SELECT b.user_id,b.state,MAX(v.last_view) last_view FROM base b LEFT JOIN vm v ON b.user_id=v.user_id AND v.period<=b.state GROUP BY 1,2),",
     "scored AS (SELECT b.*,f.frequency,v.last_view,CASE WHEN last_view IS NULL OR date_diff('day',last_view,b.state)>r_high THEN 1 WHEN date_diff('day',last_view,b.state)>r_low THEN 2 ELSE 3 END r,CASE WHEN frequency>f_high THEN 3 WHEN frequency>f_low THEN 2 ELSE 1 END f,CASE WHEN money>=m_high THEN 3 WHEN money>=m_low THEN 2 ELSE 1 END m FROM mp b JOIN fp f USING(user_id,state) JOIN vp v USING(user_id,state) CROSS JOIN config),",
     "states AS (SELECT *,CAST(r AS VARCHAR)||CAST(f AS VARCHAR)||CAST(m AS VARCHAR) code,CASE WHEN r>=2 AND f=3 THEN 'Лучшие' WHEN r=3 AND f<=2 THEN 'Новые' WHEN r=2 AND f<=2 THEN 'Нормальные' WHEN r=1 AND f>=2 THEN 'Спящие' ELSE 'Потерянные' END macro FROM scored),",
@@ -53,7 +53,7 @@ export default {
   "filters": [
     "period"
   ],
-  "limitation": "Единая config порогов для таблицы, динамики, индикаторов и переходов. Snapshot фиксирован 31.12.2025; F=число месяцев начала оплаченного периода. Динамика включает всех зарегистрированных прямых пользователей, snapshot — только плательщиков.",
+  "limitation": "Фиксированная методика RFM v2025: R 30/90 дней, F 3/11 месяцев, M 1500/5000 ₽. Изменяемый общий конфиг и отдельные индикаторы порогов не реализованы. Snapshot фиксирован 31.12.2025; F=число месяцев начала оплаченного периода. Динамика включает всех зарегистрированных прямых пользователей, snapshot — только плательщиков.",
   "fields": {
     "kind": {
       "label": "Вид",
