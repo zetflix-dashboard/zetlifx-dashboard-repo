@@ -1,0 +1,22 @@
+{
+  "id": "C28",
+  "title": "ARPU подписок и средний чек аренды",
+  "question": "ARPU подписок и средний чек аренды?",
+  "dataset": "homeworkYield",
+  "template": "line",
+  "dimension": "period",
+  "series": [
+    {
+      "field": "pl1"
+    },
+    {
+      "field": "pl2"
+    },
+    {
+      "field": "pl3"
+    },
+    {
+      "field": "pl4"
+    }
+  ]
+}

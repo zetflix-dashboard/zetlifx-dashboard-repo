@@ -1,0 +1,13 @@
+{
+  "id": "C52",
+  "title": "Выручка клиентов за 12 месяцев",
+  "question": "Выручка клиентов за 12 месяцев?",
+  "dataset": "homeworkClusterIndicators",
+  "template": "indicator",
+  "series": [
+    {
+      "field": "revenue"
+    }
+  ],
+  "localFilters": ["region", "cluster"]
+}

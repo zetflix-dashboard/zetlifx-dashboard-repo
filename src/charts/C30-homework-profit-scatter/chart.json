@@ -1,0 +1,41 @@
+{
+  "id": "C30",
+  "title": "Прибыль и маржинальность регионов и услуг",
+  "question": "Прибыль и маржинальность регионов и услуг?",
+  "dataset": "homeworkProfitScatter",
+  "template": "scatter",
+  "dimension": "margin",
+  "series": [
+    {
+      "field": "profit"
+    }
+  ],
+  "pointLabel": "name",
+  "localFilters": ["slice"],
+  "bubble": {
+    "size": "revenue",
+    "color": "sign",
+    "colorField": "profit",
+    "id": "name",
+    "tooltip": ["revenue", "profit", "orders"],
+    "zoom": true,
+    "lines": [
+      {
+        "axis": "x",
+        "type": "zero"
+      },
+      {
+        "axis": "x",
+        "type": "median"
+      },
+      {
+        "axis": "y",
+        "type": "zero"
+      },
+      {
+        "axis": "y",
+        "type": "median"
+      }
+    ]
+  }
+}

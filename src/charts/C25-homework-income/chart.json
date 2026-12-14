@@ -1,0 +1,52 @@
+{
+  "id": "C25",
+  "title": "Помесячная таблица доходных показателей",
+  "question": "Помесячная таблица доходных показателей?",
+  "dataset": "homeworkIncomeTable",
+  "template": "table",
+  "columns": [
+    "period",
+    "net_revenue",
+    "subs",
+    "rentals",
+    "partners",
+    "ads",
+    "refunds",
+    "direct",
+    "clients",
+    "orders",
+    "units",
+    "share",
+    "per_client",
+    "check_value",
+    "unit_price",
+    "units_per_client",
+    "depth",
+    "frequency"
+  ],
+  "totals": [
+    "net_revenue",
+    "subs",
+    "rentals",
+    "partners",
+    "ads",
+    "refunds",
+    "direct",
+    "clients",
+    "orders",
+    "units",
+    "share",
+    "per_client",
+    "check_value",
+    "unit_price",
+    "units_per_client",
+    "depth",
+    "frequency"
+  ],
+  "columnBars": ["net_revenue", "direct", "clients"],
+  "tableOptions": {
+    "totalKind": "kind",
+    "sticky": 1,
+    "columnVisibility": true
+  }
+}

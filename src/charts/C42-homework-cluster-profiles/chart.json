@@ -1,0 +1,34 @@
+{
+  "id": "C42",
+  "title": "Профили клиентских кластеров — новая модель",
+  "question": "Профили клиентских кластеров — новая модель?",
+  "dataset": "homeworkClusterProfiles",
+  "template": "table",
+  "columns": [
+    "name",
+    "clients",
+    "revenue",
+    "profit",
+    "share",
+    "user_share",
+    "margin",
+    "check_value",
+    "frequency",
+    "recency",
+    "categories",
+    "preferences"
+  ],
+  "localFilters": ["region", "cluster"],
+  "tableOptions": {
+    "pageSize": 100,
+    "sticky": 1,
+    "format": {
+      "revenue": {
+        "type": "bar"
+      },
+      "profit": {
+        "type": "sign"
+      }
+    }
+  }
+}

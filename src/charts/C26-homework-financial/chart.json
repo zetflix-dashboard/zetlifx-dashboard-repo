@@ -1,0 +1,26 @@
+{
+  "id": "C26",
+  "title": "Выручка, валовая и операционная прибыль",
+  "question": "Выручка, валовая и операционная прибыль?",
+  "dataset": "homeworkFinancial",
+  "template": "combo",
+  "dimension": "period",
+  "series": [
+    {
+      "field": "net_revenue",
+      "type": "bar"
+    },
+    {
+      "field": "gross_profit",
+      "type": "bar"
+    },
+    {
+      "field": "operating_profit",
+      "type": "bar"
+    },
+    {
+      "field": "margin",
+      "type": "line"
+    }
+  ]
+}

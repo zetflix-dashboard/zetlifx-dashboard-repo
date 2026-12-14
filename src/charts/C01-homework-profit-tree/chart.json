@@ -1,0 +1,21 @@
+{
+  "id": "C01",
+  "title": "Формула прибыли видеосервиса",
+  "question": "Формула прибыли видеосервиса?",
+  "dataset": "homeworkProfitTree",
+  "template": "tree",
+  "dimension": "node",
+  "parent": "parent",
+  "pointLabel": "label",
+  "series": [
+    {
+      "field": "value"
+    }
+  ],
+  "dependency": {
+    "unit": "unit",
+    "order": "node_order",
+    "operator": "operator",
+    "initialDepth": 2
+  }
+}

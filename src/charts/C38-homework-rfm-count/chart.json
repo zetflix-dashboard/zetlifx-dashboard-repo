@@ -1,0 +1,18 @@
+{
+  "id": "C38",
+  "title": "Динамика численности RFM-групп",
+  "question": "Динамика численности RFM-групп?",
+  "dataset": "homeworkRfmCount",
+  "template": "stackedBar",
+  "dimension": "period",
+  "series": [
+    {
+      "field": "amount"
+    }
+  ],
+  "localFilters": [],
+  "stack": {
+    "segment": "name",
+    "modes": ["absolute", "percent"]
+  }
+}

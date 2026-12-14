@@ -1,0 +1,15 @@
+{
+  "id": "C45",
+  "title": "Доля выручки — категории × кластеры",
+  "question": "Доля выручки — категории × кластеры?",
+  "dataset": "homeworkClusterCategoryRevenue",
+  "template": "pivot",
+  "localFilters": ["region", "cluster"],
+  "pivot": {
+    "rows": ["category"],
+    "column": "cluster",
+    "measures": ["share"],
+    "modes": ["sourcePercent"],
+    "heat": "column"
+  }
+}

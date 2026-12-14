@@ -1,0 +1,36 @@
+{
+  "id": "C31",
+  "title": "RFM: группы, коды и пользователи",
+  "question": "RFM: группы, коды и пользователи?",
+  "dataset": "homeworkRfm",
+  "template": "table",
+  "columns": [
+    "name",
+    "clients",
+    "user_share",
+    "revenue",
+    "share",
+    "profit",
+    "margin",
+    "check_value"
+  ],
+  "localFilters": ["macro"],
+  "tableOptions": {
+    "pageSize": 100,
+    "sticky": 1,
+    "hierarchy": {
+      "id": "node",
+      "parent": "parent",
+      "label": "name",
+      "maxDepth": 3
+    },
+    "format": {
+      "revenue": {
+        "type": "bar"
+      },
+      "profit": {
+        "type": "sign"
+      }
+    }
+  }
+}

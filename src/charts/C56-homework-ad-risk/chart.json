@@ -1,0 +1,23 @@
+{
+  "id": "C56",
+  "title": "Выручка и платёжные риски рекламодателей",
+  "question": "Выручка и платёжные риски рекламодателей?",
+  "dataset": "homeworkAdRisk",
+  "template": "scatter",
+  "dimension": "delay",
+  "series": [
+    {
+      "field": "revenue"
+    }
+  ],
+  "pointLabel": "name",
+  "localFilters": ["industry", "buyerType"],
+  "bubble": {
+    "size": "impressions",
+    "id": "id",
+    "color": "category",
+    "colorField": "risk",
+    "tooltip": ["name", "revenue", "impressions", "debt", "overdue", "late_share"],
+    "zoom": true
+  }
+}

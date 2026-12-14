@@ -1,0 +1,18 @@
+{
+  "id": "C43",
+  "title": "Динамика клиентов по кластерам",
+  "question": "Динамика клиентов по кластерам?",
+  "dataset": "homeworkClusterClients",
+  "template": "stackedBar",
+  "dimension": "period",
+  "series": [
+    {
+      "field": "clients"
+    }
+  ],
+  "localFilters": ["region", "cluster"],
+  "stack": {
+    "segment": "name",
+    "modes": ["absolute"]
+  }
+}

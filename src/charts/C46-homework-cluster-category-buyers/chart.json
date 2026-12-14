@@ -1,0 +1,15 @@
+{
+  "id": "C46",
+  "title": "Доля покупателей — категории × кластеры",
+  "question": "Доля покупателей — категории × кластеры?",
+  "dataset": "homeworkClusterCategoryBuyers",
+  "template": "pivot",
+  "localFilters": ["region", "cluster"],
+  "pivot": {
+    "rows": ["category"],
+    "column": "cluster",
+    "measures": ["share"],
+    "modes": ["sourcePercent"],
+    "heat": "column"
+  }
+}

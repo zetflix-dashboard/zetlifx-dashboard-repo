@@ -1,0 +1,17 @@
+{
+  "id": "C41",
+  "title": "Матрица перетоков RFM",
+  "question": "Матрица перетоков RFM?",
+  "dataset": "homeworkRfmTransitions",
+  "template": "pivot",
+  "localFilters": [],
+  "pivot": {
+    "rows": ["source"],
+    "column": "target",
+    "measures": ["amount"],
+    "modes": ["absolute", "row"],
+    "rowTotals": true,
+    "columnTotals": true,
+    "heat": "row"
+  }
+}
