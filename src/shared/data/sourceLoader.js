@@ -29,7 +29,8 @@ function check(condition, message) {
 
 function checkKeys(object, allowed) {
   check(isRecord(object), 'Expected a source metadata object');
-  check(Object.keys(object).every((key) => allowed.includes(key)), 'Unknown source metadata field');
+  const known = Object.keys(object).every((key) => allowed.includes(key));
+  check(known, 'Unknown source metadata field');
 }
 
 export function parseSource(content, availableFiles) {
@@ -57,12 +58,10 @@ export function parseSource(content, availableFiles) {
       source.sources.every((file) => filePattern.test(file) && availableFiles.has(file)),
     'Unknown or duplicate Parquet source',
   );
-  check(
-    Array.isArray(source.filters) &&
-      (source.filters.length === 0 ||
-        (source.filters.length === 1 && source.filters[0] === 'period')),
-    'Unknown global source filter',
-  );
+  check(Array.isArray(source.filters), 'Expected global source filters');
+  const noPeriod = source.filters.length === 0;
+  const onlyPeriod = source.filters.length === 1 && source.filters[0] === 'period';
+  check(noPeriod || onlyPeriod, 'Unknown global source filter');
   const filters = source.localFilters ?? [];
   check(Array.isArray(filters) && filters.length <= 4, 'Invalid source local filters');
   const filterIds = new Set();
@@ -107,7 +106,8 @@ export function parseSource(content, availableFiles) {
         numeric &&
           !field.additive &&
           ['numerator', 'denominator'].every(
-            (key) => own(source.fields, field.ratio[key]) && source.fields[field.ratio[key]].additive,
+            (key) =>
+              own(source.fields, field.ratio[key]) && source.fields[field.ratio[key]].additive,
           ) &&
           (!own(field.ratio, 'scale') || Number.isFinite(field.ratio.scale)),
         'Invalid source ratio',
@@ -129,10 +129,9 @@ export function parseSource(content, availableFiles) {
       ),
     'Only one read-only SELECT/WITH query is supported',
   );
-  check(
-    (bare.match(/\?/g) || []).length === (source.filters.includes('period') ? 2 : 0) + filters.length,
-    'SQL parameter count must match period and local filters',
-  );
+  const expectedParams = (source.filters.includes('period') ? 2 : 0) + filters.length;
+  const actualParams = (bare.match(/\?/g) || []).length;
+  check(actualParams === expectedParams, 'SQL parameter count must match period and local filters');
   return { ...source, sql };
 }
 

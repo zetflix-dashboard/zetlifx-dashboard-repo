@@ -63,9 +63,7 @@ export function validateChart(raw, catalog = datasets) {
   if (!/^C\d{2}$/.test(raw.id) || !text(raw.title, 90) || !text(raw.question, 300))
     throw new Error('Нужны C-ID, заголовок и вопрос');
   if (!Object.hasOwn(catalog, raw.dataset))
-    throw new Error(
-      'Источник не найден: создайте или исправьте отдельный источник данных',
-    );
+    throw new Error('Источник не найден: создайте или исправьте отдельный источник данных');
   if (!TEMPLATES.includes(raw.template))
     throw new Error('Шаблон не поддерживается: предложите таблицу или отдельную ADMIN-задачу');
   const fields = catalog[raw.dataset].fields;
