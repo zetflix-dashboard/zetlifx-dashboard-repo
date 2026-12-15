@@ -280,7 +280,7 @@ export function fittedTreeOption(root, dependency = {}, theme, view = {}) {
   };
 }
 
-export function bindFittedTree(session, save, update) {
+export function bindFittedTree(session, action, save, update) {
   const { chart, definition: d, view } = session;
   const dependency = d.dependency || {};
   const plot = chart.getDom();
@@ -303,7 +303,11 @@ export function bindFittedTree(session, save, update) {
     const message = 'Видно ' + visible.length + ' из ' + model.nodes.size + ' показателей';
     if (status.textContent !== message) status.textContent = message;
   }
-  function fit() {
+  function fit(depth) {
+    if (depth !== undefined) {
+      view.treeDepth = depth;
+      delete view.expanded;
+    }
     delete view.zoom;
     save();
     update();
@@ -325,6 +329,8 @@ export function bindFittedTree(session, save, update) {
     view.expanded = [...expanded];
     fit();
   }
+  action('Раскрыть всё', () => fit(20));
+  action('Вписать дерево', () => fit());
   function move(zoom, dx, dy) {
     const current = layout(),
       fitScale = treeViewport(current, chart.getWidth(), chart.getHeight()).scale;
@@ -343,6 +349,12 @@ export function bindFittedTree(session, save, update) {
     chart.getZr().clearAnimation();
     update(false);
   }
+  function magnify(factor) {
+    const [dx, dy] = view.zoom?.center ?? [0, 0];
+    move(Math.max(0.5, Math.min(10, (view.zoom?.zoom ?? 1) * factor)), dx, dy);
+    save();
+  }
+  action('Увеличить', () => magnify(1.25));
   controls.append(status);
   plot.style.touchAction = 'pan-y';
   let dragged = false,
