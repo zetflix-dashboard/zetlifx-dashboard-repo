@@ -147,6 +147,8 @@ window.checkProfitSensitivity = async () => {
       const before = JSON.stringify(baseline);
       const rows = await executor.query('profitTreeSensitivity', period);
       const graph = model.buildProfitModel(baseline);
+      const selection = await executor.query('profitMetricSelection', period);
+      const leaders = await executor.query('profitMetricLeaders', period);
       const issues = [];
       const near = (a, b) => Math.abs(a - b) < 0.01;
       const check = (condition, message) => {
@@ -202,6 +204,37 @@ window.checkProfitSensitivity = async () => {
           'reactivation ' + row.node,
         );
       }
+      const aggregateIds = new Set(
+        rows
+          .filter((row) => row.parent !== null)
+          .map((row) => rows.find((parent) => parent.node === row.parent)?.metric_id),
+      );
+      check(
+        selection.every((row) => !aggregateIds.has(row.metric_id)),
+        'no economic aggregates',
+      );
+      check(
+        new Set(selection.map((row) => row.metric_id)).size === selection.length,
+        'unique selected metrics',
+      );
+      check(
+        selection.every(
+          (row) =>
+            row.profit_delta ===
+            rows.find((original) => original.metric_id === row.metric_id)?.profit_delta,
+        ),
+        'selection reuses C60 effects',
+      );
+      check(
+        leaders.length <= 10 && leaders.every((row) => row.profit_delta > 0),
+        'positive top ten',
+      );
+      check(
+        leaders.every(
+          (row, index) => index === 0 || leaders[index - 1].profit_delta >= row.profit_delta,
+        ),
+        'ranking order',
+      );
       const tvod = model.calculateScenario(graph, 'tvod', 20, period);
       const tvodDelta = tvod.value - graph.baseline.get('tvod');
       check(

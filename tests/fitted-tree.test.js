@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validateChart } from '../src/shared/charts/contract.js';
 import { buildOption, chartTheme } from '../src/shared/charts/templates.js';
-import { arrangeTree, treeViewport } from '../src/shared/charts/fittedTree.js';
+import { arrangeTree, treeViewport, treeWheelZoom } from '../src/shared/charts/fittedTree.js';
 import source from '../src/shared/data/sources/profitTreeFull.js';
 
 const chart = (dir) => JSON.parse(readFileSync('src/charts/' + dir + '/chart.json', 'utf8'));
@@ -80,4 +80,14 @@ test('visible cards at each depth stay apart and inside the plot as adjacent bra
       }
     }
   }
+});
+
+test('tree wheel zoom is responsive, reversible, bounded and consistent across wheel delta units', () => {
+  const enlarged = treeWheelZoom(1, -100);
+  assert.ok(enlarged > 1.5 && enlarged < 2);
+  assert.ok(Math.abs(treeWheelZoom(enlarged, 100) - 1) < 1e-12);
+  assert.equal(treeWheelZoom(1, -1, 1), treeWheelZoom(1, -16));
+  assert.equal(treeWheelZoom(1, -1, 2, 600), treeWheelZoom(1, -600));
+  assert.equal(treeWheelZoom(1, -100000), 10);
+  assert.equal(treeWheelZoom(1, 100000), 0.2);
 });

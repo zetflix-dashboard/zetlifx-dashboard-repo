@@ -1,0 +1,43 @@
+{
+  "id": "C62",
+  "title": "Эффект на прибыль и достижение изменения на 20%",
+  "question": "Как ограничения сценария сокращают допустимое изменение метрики и его эффект на прибыль?",
+  "dataset": "profitMetricSelection",
+  "template": "scatter",
+  "dimension": "achievement_pct",
+  "series": [
+    {
+      "field": "profit_delta"
+    }
+  ],
+  "pointLabel": "label",
+  "bubble": {
+    "id": "metric_id",
+    "color": "category",
+    "colorField": "scenario_status",
+    "zoom": true,
+    "tooltip": [
+      "direction",
+      "actual_change_pct",
+      "requested_change_pct",
+      "scenario_status",
+      "scenario_note"
+    ],
+    "lines": [
+      {
+        "axis": "x",
+        "type": "fixed",
+        "value": 100,
+        "label": "Полные 20%"
+      },
+      {
+        "axis": "y",
+        "type": "zero"
+      },
+      {
+        "axis": "y",
+        "type": "median"
+      }
+    ]
+  }
+}
