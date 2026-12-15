@@ -1,3 +1,4 @@
+import { fittedTreeOption } from './fittedTree.js';
 import { categoryColor } from './analyticalOptions.js';
 import { isNumeric } from './contract.js';
 import { formatValue } from '../ui/format.js';
@@ -38,6 +39,8 @@ export function treeOption(definition, rows, fields, theme, view = {}) {
       };
     }
   }
+  if (c?.autoFit && root)
+    return fittedTreeOption(nodes.get(String(root[dimension])), c, theme, view);
   return {
     tooltip: c
       ? {

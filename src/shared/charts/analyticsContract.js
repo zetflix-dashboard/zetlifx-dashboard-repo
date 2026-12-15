@@ -269,12 +269,15 @@ export function validateExtensions(d, fields) {
       'operator',
       'category',
       'initialDepth',
+      'autoFit',
     ]);
     for (const key of ['unit', 'description', 'formula', 'operator', 'category'])
       if (d.dependency[key] !== undefined && !textField(d.dependency[key]))
         fail('Некорректное поле узла');
     if (d.dependency.order !== undefined && !numberField(d.dependency.order))
       fail('Нужен числовой порядок');
+    if (d.dependency.autoFit !== undefined && typeof d.dependency.autoFit !== 'boolean')
+      fail('Некорректный режим вписывания дерева');
     if (!integer(d.dependency.initialDepth ?? 2, 0, 20)) fail('Некорректная глубина дерева');
   }
 }

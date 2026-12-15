@@ -25,6 +25,7 @@ import { ChartRegistry } from './ChartRegistry.js';
 import { datasets } from '../data/datasets.js';
 import { datasetQueryParams, validateLocalFilters } from '../filters/LocalFilters.js';
 import { validateViewState } from './ViewState.js';
+import { bindFittedTree } from './fittedTree.js';
 import { hierarchyRows } from './analyticsContract.js';
 import { validateRows } from './contract.js';
 import { buildOption, chartTheme, renderIndicator, renderTable } from './templates.js';
@@ -137,7 +138,23 @@ export class ChartManager {
           controls.append(b);
           return b;
         };
+        plot = document.createElement('div');
+        plot.className = 'analytics-plot';
+        session.node.append(controls, plot);
         const d = session.definition;
+        if (d.dependency?.autoFit) {
+          session.chart = echarts.init(plot, null, { renderer: 'canvas' });
+          // Keep the same canvas and series across changes so ECharts can interpolate them.
+          const update = (animate = true) => {
+            const reduced = !animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
+            session.chart.setOption(
+              buildOption(d, session.rows, reduced, chartTheme(), null, session.view, this.catalog),
+            );
+          };
+          update();
+          bindFittedTree(session, action, () => this.saveView(session), update);
+          return;
+        }
         if (d.stack && (d.stack.modes || []).length > 1)
           for (const mode of d.stack.modes) {
             const b = action(mode === 'absolute' ? 'Значения' : 'Проценты', () => {
@@ -172,9 +189,6 @@ export class ChartManager {
             this.saveView(session);
             this.draw(session);
           });
-        plot = document.createElement('div');
-        plot.className = 'analytics-plot';
-        session.node.append(controls, plot);
       }
       if (session.definition.template === 'sankey') {
         const controls = document.createElement('div');
