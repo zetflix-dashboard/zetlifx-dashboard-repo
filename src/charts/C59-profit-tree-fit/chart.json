@@ -1,8 +1,8 @@
 {
   "id": "C59",
-  "title": "Дерево прибыли с автоподбором масштаба",
-  "question": "Как выручка, себестоимость и операционные расходы формируют операционную прибыль?",
-  "dataset": "homeworkProfitTree",
+  "title": "Дерево операционной прибыли",
+  "question": "Как доходные драйверы и расходы формируют операционную прибыль компании?",
+  "dataset": "profitTreeFull",
   "template": "tree",
   "dimension": "node",
   "parent": "parent",
@@ -16,6 +16,9 @@
     "unit": "unit",
     "order": "node_order",
     "operator": "operator",
-    "initialDepth": 2
+    "initialDepth": 2,
+    "description": "description",
+    "formula": "formula",
+    "category": "category"
   }
 }
