@@ -1,0 +1,13 @@
+{
+  "id": "C61",
+  "title": "10 конечных метрик с наибольшим эффектом на прибыль",
+  "question": "Какие конечные метрики дают наибольший положительный эффект при допустимом изменении до 20%?",
+  "dataset": "profitMetricLeaders",
+  "template": "bar",
+  "dimension": "display_label",
+  "series": [
+    {
+      "field": "profit_delta"
+    }
+  ]
+}

@@ -280,6 +280,13 @@ export function fittedTreeOption(root, dependency = {}, theme, view = {}) {
   };
 }
 
+const MIN_ZOOM = 0.2;
+const MAX_ZOOM = 10;
+export function treeWheelZoom(previous, deltaY, deltaMode = 0, pageHeight = 800) {
+  const pixels = deltaY * (deltaMode === 1 ? 16 : deltaMode === 2 ? pageHeight : 1);
+  return Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, previous * Math.exp(-pixels * 0.0045)));
+}
+
 export function bindFittedTree(session, action, save, update) {
   const { chart, definition: d, view } = session;
   const dependency = d.dependency || {};
@@ -298,7 +305,17 @@ export function bindFittedTree(session, action, save, update) {
       ...view,
       treeDepth: initialTreeDepth(dependency, view, chart.getWidth()),
     });
+  let expandButton;
+  const fullyExpanded = () => {
+    const visible = layout().items;
+    return visible.every((item) => !item.hidden && (!item.node.children.length || item.expanded));
+  };
   function sync() {
+    if (expandButton) {
+      const expanded = fullyExpanded();
+      expandButton.textContent = expanded ? 'Свернуть всё' : 'Раскрыть всё';
+      expandButton.setAttribute('aria-expanded', String(expanded));
+    }
     const visible = layout().items.filter((item) => !item.hidden);
     const message = 'Видно ' + visible.length + ' из ' + model.nodes.size + ' показателей';
     if (status.textContent !== message) status.textContent = message;
@@ -329,7 +346,7 @@ export function bindFittedTree(session, action, save, update) {
     view.expanded = [...expanded];
     fit();
   }
-  action('Раскрыть всё', () => fit(20));
+  expandButton = action('Раскрыть всё', () => fit(fullyExpanded() ? 0 : 20));
   action('Вписать дерево', () => fit());
   function move(zoom, dx, dy) {
     const current = layout(),
@@ -351,10 +368,15 @@ export function bindFittedTree(session, action, save, update) {
   }
   function magnify(factor) {
     const [dx, dy] = view.zoom?.center ?? [0, 0];
-    move(Math.max(0.5, Math.min(10, (view.zoom?.zoom ?? 1) * factor)), dx, dy);
+    move(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, (view.zoom?.zoom ?? 1) * factor)), dx, dy);
     save();
   }
-  action('Увеличить', () => magnify(1.25));
+  const zoomIn = action('+', () => magnify(1.6));
+  zoomIn.setAttribute('aria-label', 'Увеличить');
+  zoomIn.title = 'Увеличить';
+  const zoomOut = action('--', () => magnify(1 / 1.6));
+  zoomOut.setAttribute('aria-label', 'Уменьшить');
+  zoomOut.title = 'Уменьшить';
   controls.append(status);
   plot.style.touchAction = 'pan-y';
   let dragged = false,
@@ -367,7 +389,7 @@ export function bindFittedTree(session, action, save, update) {
     if (!e.ctrlKey && !e.metaKey) return;
     e.preventDefault();
     const previous = view.zoom?.zoom ?? 1;
-    const zoom = Math.max(0.5, Math.min(10, previous * Math.exp(-e.deltaY * 0.0015)));
+    const zoom = treeWheelZoom(previous, e.deltaY, e.deltaMode, plot.clientHeight);
     const [dx, dy] = view.zoom?.center ?? [0, 0];
     const rect = plot.getBoundingClientRect();
     const x = e.clientX - rect.x - rect.width / 2,

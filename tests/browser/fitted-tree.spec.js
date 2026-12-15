@@ -37,7 +37,7 @@ for (const chartId of ['C59'])
     const status = page.locator('.analytics-controls output');
     const controls = page.locator('.analytics-controls');
     const buttons = controls.getByRole('button');
-    await expect(buttons).toHaveText(['Раскрыть всё', 'Вписать дерево', 'Увеличить']);
+    await expect(buttons).toHaveText(['Раскрыть всё', 'Вписать дерево', '+', '--']);
     await expect(controls.locator('select')).toHaveCount(0);
     await expect(controls).not.toContainText('Ctrl/⌘');
     await expect(status).toHaveText(/Видно 1 из/);
@@ -47,7 +47,7 @@ for (const chartId of ['C59'])
     await page.keyboard.down('Control');
     await page.mouse.wheel(0, -250);
     await page.keyboard.up('Control');
-    await expect.poll(async () => (await view())?.zoom?.zoom).toBeGreaterThan(1);
+    await expect.poll(async () => (await view())?.zoom?.zoom).toBeGreaterThan(2);
     // A collapsed tree has one card at the center, even after zooming there.
     await canvas.click();
     await expect.poll(view).toEqual({ treeDepth: 0, expanded: [rootId] });
@@ -98,15 +98,22 @@ for (const chartId of ['C59'])
     await page.locator('.widget-table').click();
     await expect(canvas).toBeVisible();
     await expect(status).toHaveText(/Видно 3 из/);
-    await expect(buttons).toHaveText(['Раскрыть всё', 'Вписать дерево', 'Увеличить']);
+    await expect(buttons).toHaveText(['Раскрыть всё', 'Вписать дерево', '+', '--']);
     await expect(controls.locator('select')).toHaveCount(0);
     await controls.getByRole('button', { name: 'Раскрыть всё', exact: true }).click();
     await expect.poll(view).toEqual({ treeDepth: 20 });
     await expect(status).toHaveText(/Видно (\d+) из \1 показателей/);
     await controls.getByRole('button', { name: 'Увеличить', exact: true }).click();
-    await expect.poll(async () => (await view()).zoom?.zoom).toBe(1.25);
+    await expect.poll(async () => (await view()).zoom?.zoom).toBe(1.6);
+    await controls.getByRole('button', { name: 'Уменьшить', exact: true }).click();
+    await expect.poll(async () => (await view()).zoom?.zoom).toBe(1);
     await controls.getByRole('button', { name: 'Вписать дерево', exact: true }).click();
     await expect.poll(view).toEqual({ treeDepth: 20 });
+    await expect(buttons).toHaveText(['Свернуть всё', 'Вписать дерево', '+', '--']);
+    await controls.getByRole('button', { name: 'Свернуть всё', exact: true }).click();
+    await expect.poll(view).toEqual({ treeDepth: 0 });
+    await expect(status).toHaveText(/Видно 1 из/);
+    await expect(buttons).toHaveText(['Раскрыть всё', 'Вписать дерево', '+', '--']);
     await expect(controls).not.toContainText('Ctrl/⌘');
     expect(errors).toEqual([]);
   });

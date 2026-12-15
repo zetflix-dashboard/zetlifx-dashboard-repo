@@ -117,6 +117,10 @@ export function buildOption(
   }
   const units = [...new Set(definition.series.map((s) => fields[s.field].unit))];
   const scatter = definition.template === 'scatter';
+  const compactCategories =
+    definition.template === 'bar' &&
+    fields[definition.dimension].unit === 'text' &&
+    rows.length <= 12;
   if (definition.template === 'pie') {
     const metric = definition.series[0].field;
     const unit = fields[metric].unit;
@@ -185,6 +189,7 @@ export function buildOption(
       axisLabel: {
         color: theme.axis,
         hideOverlap: true,
+        interval: compactCategories ? 0 : 'auto',
         formatter: scatter
           ? (v) => formatValue(v, fields[definition.dimension].unit, true)
           : undefined,
