@@ -5,7 +5,6 @@ import {
   BarChart,
   ScatterChart,
   PieChart,
-  TreeChart,
   CustomChart,
   FunnelChart,
   HeatmapChart,
@@ -26,7 +25,6 @@ import { datasets } from '../data/datasets.js';
 import { datasetQueryParams, validateLocalFilters } from '../filters/LocalFilters.js';
 import { validateViewState } from './ViewState.js';
 import { bindFittedTree } from './fittedTree.js';
-import { hierarchyRows } from './analyticsContract.js';
 import { validateRows } from './contract.js';
 import { buildOption, chartTheme, renderIndicator, renderTable } from './templates.js';
 echarts.use([
@@ -34,7 +32,6 @@ echarts.use([
   BarChart,
   ScatterChart,
   PieChart,
-  TreeChart,
   CustomChart,
   FunnelChart,
   HeatmapChart,
@@ -92,6 +89,8 @@ export class ChartManager {
     void this.refreshOne(instanceId);
   }
   draw(session) {
+    session.treeCleanup?.();
+    session.treeCleanup = null;
     session.chart?.dispose();
     session.chart = null;
     session.node.replaceChildren();
@@ -100,7 +99,7 @@ export class ChartManager {
         session.definition.bubble ||
         session.definition.tableOptions ||
         session.definition.pivot ||
-        session.definition.dependency,
+        session.definition.template === 'tree',
     );
     session.node.classList.toggle('table-view', session.table);
     session.node.classList.toggle('analytics-view', enhanced);
@@ -142,7 +141,7 @@ export class ChartManager {
         plot.className = 'analytics-plot';
         session.node.append(controls, plot);
         const d = session.definition;
-        if (d.dependency?.autoFit) {
+        if (d.template === 'tree') {
           session.chart = echarts.init(plot, null, { renderer: 'canvas' });
           // Keep the same canvas and series across changes so ECharts can interpolate them.
           const update = (animate = true) => {
@@ -152,7 +151,12 @@ export class ChartManager {
             );
           };
           update();
-          bindFittedTree(session, action, () => this.saveView(session), update);
+          session.treeCleanup = bindFittedTree(
+            session,
+            action,
+            () => this.saveView(session),
+            update,
+          );
           return;
         }
         if (d.stack && (d.stack.modes || []).length > 1)
@@ -167,24 +171,8 @@ export class ChartManager {
               String(mode === (session.view.mode || d.stack.defaultMode || d.stack.modes[0])),
             );
           }
-        if (d.dependency) {
-          const setDepth = (depth) => {
-            session.view.treeDepth = depth;
-            delete session.view.expanded;
-            this.saveView(session);
-            this.draw(session);
-          };
-          action('Раскрыть всё', () => setDepth(20));
-          action('Свернуть всё', () => setDepth(0));
-        }
-        if (d.bubble?.zoom || d.dependency)
+        if (d.bubble?.zoom)
           action('Сбросить масштаб', () => {
-            delete session.view.zoom;
-            this.saveView(session);
-            this.draw(session);
-          });
-        if (d.dependency)
-          action('Вписать дерево', () => {
             delete session.view.zoom;
             this.saveView(session);
             this.draw(session);
@@ -280,32 +268,6 @@ export class ChartManager {
           };
           this.saveView(session);
         });
-        if (session.definition.dependency) {
-          session.chart.on('treeroam', () => {
-            const option = session.chart.getOption().series[0];
-            session.view.zoom = { zoom: option.zoom, center: option.center };
-            this.saveView(session);
-          });
-          session.chart.on('click', (event) => {
-            if (!event.data?.children?.length) return;
-            if (!session.view.expanded) {
-              const d = session.definition;
-              const model = hierarchyRows(
-                session.rows,
-                { id: d.dimension, parent: d.parent, maxDepth: 20 },
-                true,
-              );
-              session.view.expanded = [...model.nodes.values()]
-                .filter((n) => n.depth < (session.view.treeDepth ?? d.dependency.initialDepth ?? 2))
-                .map((n) => n.id);
-            }
-            const ids = new Set(session.view.expanded);
-            if (ids.has(event.data.id)) ids.delete(event.data.id);
-            else ids.add(event.data.id);
-            session.view.expanded = [...ids];
-            this.saveView(session);
-          });
-        }
       }
     }
   }
@@ -338,6 +300,8 @@ export class ChartManager {
     s.overlay.hidden = false;
     s.overlay.replaceChildren('Загрузка данных…');
     // Never leave stale values exposed while the period is changing.
+    s.treeCleanup?.();
+    s.treeCleanup = null;
     s.chart?.dispose();
     s.chart = null;
     s.node.replaceChildren();
@@ -421,6 +385,8 @@ export class ChartManager {
     if (!s) return;
     s.controller?.abort();
     s.observer.disconnect();
+    s.treeCleanup?.();
+    s.treeCleanup = null;
     s.chart?.dispose();
     this.sessions.delete(id);
   }

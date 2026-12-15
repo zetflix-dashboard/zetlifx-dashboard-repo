@@ -11,11 +11,11 @@ const legacy = chart('C01-homework-profit-tree');
 const fitted = chart('C59-profit-tree-fit');
 const catalog = { homeworkProfitTree: source };
 
-test('C59 opts in to the fitted layout while C01 retains its native series and data contract', () => {
+test('C01 and C59 share one fitted renderer and preserve the data contract', () => {
   validateChart(fitted, catalog);
   const invalid = structuredClone(fitted);
   invalid.dependency.autoFit = 'true';
-  assert.throws(() => validateChart(invalid, catalog), /вписывания/);
+  assert.throws(() => validateChart(invalid, catalog), /Неизвестное поле/);
   assert.equal(legacy.dataset, fitted.dataset);
   const rows = [
     { node: 'profit', parent: null, label: 'Операционная прибыль', operator: '-', node_order: 0 },
@@ -23,7 +23,8 @@ test('C59 opts in to the fitted layout while C01 retains its native series and d
     { node: 'gross', parent: 'profit', label: 'Валовая прибыль', operator: '-', node_order: 0 },
   ].map((row) => ({ ...row, unit: 'rub', value: null }));
   const option = (d, reduce) => buildOption(d, rows, reduce, chartTheme(), null, {}, catalog);
-  assert.equal(option(legacy, false).series[0].type, 'tree');
+  assert.equal(option(legacy, false).series[0].type, 'custom');
+  assert.deepEqual(option(legacy, false).series[0].data, option(fitted, false).series[0].data);
   assert.equal(option(fitted, true).animation, false);
   const animated = option(fitted, false);
   assert.ok(animated.animation && animated.animationDurationUpdate > 0);
@@ -33,14 +34,20 @@ test('C59 opts in to the fitted layout while C01 retains its native series and d
     series.data.map((item) => item.id),
     ['profit', 'gross', 'opex'],
   );
-  const cards = series.data.map((_, dataIndex) =>
-    series
-      .renderItem({ dataIndex, context: {} }, { getWidth: () => 800, getHeight: () => 500 })
-      .children.at(-1),
+  const graphics = series.data.map((_, dataIndex) =>
+    series.renderItem({ dataIndex, context: {} }, { getWidth: () => 800, getHeight: () => 500 }),
   );
-  assert.deepEqual(
-    cards.map((card) => card.children[3]?.children[1].style.text),
-    [undefined, undefined, '−'],
+  const cards = graphics.map((group) =>
+    group.children.find((child) => child.name === 'metric-card'),
+  );
+  const operator = graphics[2].children.find((child) => child.name === 'operand-operator');
+  assert.equal(operator.children[1].style.text, '−');
+  assert.equal(operator.x, (cards[1].x + cards[2].x) / 2);
+  assert.equal(operator.y, cards[1].y);
+  assert.ok(cards[1].y > cards[0].y);
+  assert.ok(cards[1].x < cards[2].x);
+  assert.ok(
+    cards.every((card) => card.children.every((child) => child.name !== 'operand-operator')),
   );
   assert.equal(cards[2].children[1].style.text.replace('\n', ' '), 'Операционные расходы');
   assert.deepEqual(cards[2].transition, ['x', 'y', 'scaleX', 'scaleY']);

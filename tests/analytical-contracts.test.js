@@ -225,11 +225,14 @@ test('pivot rejects unauthorized normalization and missing nonadditive totals; a
 });
 test('tree renders mixed units, ordered operators and plain-text descriptions/formulas', () => {
   const o = option('tree');
-  assert.equal(o.series[0].roam, true);
-  const root = o.series[0].data[0];
-  assert.equal(root.children[0].name, 'Выручка');
-  assert.match(o.series[0].label.formatter({ data: root.children[0] }), /₽\/чел/);
-  assert.match(o.tooltip.formatter({ data: root }), /Выручка − затраты/);
+  const series = o.series[0];
+  assert.equal(series.type, 'custom');
+  assert.equal(series.data[1].name, 'Выручка');
+  const card = series
+    .renderItem({ dataIndex: 1, context: {} }, { getWidth: () => 900, getHeight: () => 600 })
+    .children.find((child) => child.name === 'metric-card');
+  assert.match(card.children[2].style.text, /₽\/чел/);
+  assert.match(o.tooltip.formatter({ dataIndex: 0 }), /Выручка − затраты/);
   for (const patch of [
     { unit: 'html' },
     { operator: 'eval' },

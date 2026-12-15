@@ -42,11 +42,7 @@ test('all new renderers: modes, source table, hierarchy, pivot, zoom and persist
   await page.locator('#pivot select').selectOption('grand');
   await expect(page.locator('#pivot tfoot')).toContainText('100%');
   await page.locator('#tree').getByRole('button', { name: 'Свернуть всё' }).click();
-  expect(
-    await page.evaluate(
-      () => analytics.manager.sessions.get('tree').chart.getOption().series[0].initialTreeDepth,
-    ),
-  ).toBe(0);
+  expect(await page.evaluate(() => analytics.manager.sessions.get('tree').view.treeDepth)).toBe(0);
   await page.locator('#tree').getByRole('button', { name: 'Раскрыть всё' }).click();
   await page.locator('#tree').getByRole('button', { name: 'Вписать дерево' }).click();
   await page.evaluate(() =>
