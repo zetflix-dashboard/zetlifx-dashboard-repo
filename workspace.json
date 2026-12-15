@@ -312,6 +312,28 @@
           "h": 7
         }
       ]
+    },
+    {
+      "id": "2b0ead4e-19f6-48b2-8325-56aca85cd77c",
+      "title": "лол",
+      "widgets": [
+        {
+          "instanceId": "21a9c2fc-3f15-4acd-952c-8e1bf388bd9d",
+          "chartId": "C59",
+          "viewState": {
+            "treeDepth": 0,
+            "expanded": [
+              "gross",
+              "profit",
+              "opex"
+            ]
+          },
+          "x": 0,
+          "y": 0,
+          "w": 10,
+          "h": 7
+        }
+      ]
     }
   ],
   "removedCharts": [
