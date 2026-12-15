@@ -32,6 +32,8 @@ jobs:
       - run: npm test
       - run: npm run build:pages
       - run: npx playwright install --with-deps chromium
+      - name: Validate current catalogue on real Parquet before UI scenarios
+        run: npx playwright test tests/browser/catalog.spec.js
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4
         if: failure()
