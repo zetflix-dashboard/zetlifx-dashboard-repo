@@ -75,6 +75,17 @@ for (const chartId of ['C59'])
     // Let a delayed tooltip callback surface after disposal (the former delay was 320 ms).
     await page.waitForTimeout(400);
     await expect(page.locator('tbody tr')).toHaveCount(nodeCount);
+    const profitRow = page.locator('tbody tr').filter({ hasText: 'Operating Profit' });
+    const baseline = await profitRow.textContent();
+    await page.locator('#period-trigger').click();
+    await page.locator('[data-period-preset="2024"]').click();
+    await page.locator('#period-apply').click();
+    await expect(profitRow).not.toHaveText(baseline);
+    await expect(page.locator('tbody tr')).toHaveCount(nodeCount);
+    await page.locator('#period-trigger').click();
+    await page.locator('[data-period-preset="all"]').click();
+    await page.locator('#period-apply').click();
+    await expect(profitRow).toHaveText(baseline);
     await page.locator('.widget-table').click();
     await expect(canvas).toBeVisible();
     await press('Свернуть всё');
