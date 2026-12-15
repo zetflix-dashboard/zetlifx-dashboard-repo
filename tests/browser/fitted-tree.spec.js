@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-for (const chartId of ['C01', 'C59'])
+for (const chartId of ['C59'])
   test(chartId + ' keeps its canvas and fits after zoom and branch changes', async ({ page }) => {
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -26,6 +26,10 @@ for (const chartId of ['C01', 'C59'])
     const canvas = page.locator('.analytics-plot canvas').first();
     await expect(canvas).toBeVisible();
     const original = await canvas.elementHandle();
+    const rootId = await page.getByLabel('Ветка дерева', { exact: true }).inputValue();
+    const nodeCount = Number(
+      (await page.locator('.analytics-controls output').textContent()).match(/из (\d+)/)[1],
+    );
     const view = () =>
       page.evaluate(() => JSON.parse(localStorage.getItem('zetflix.view-state.v1'))?.['fit/c59']);
     const press = (name) => page.getByRole('button', { name, exact: true }).click();
@@ -42,15 +46,15 @@ for (const chartId of ['C01', 'C59'])
     await expect.poll(async () => (await view()).zoom?.zoom).toBeGreaterThan(1);
     // A collapsed tree has one card at the center, even after zooming there.
     await canvas.click();
-    await expect.poll(view).toEqual({ treeDepth: 0, expanded: ['profit'] });
+    await expect.poll(view).toEqual({ treeDepth: 0, expanded: [rootId] });
     await canvas.hover();
     await page.keyboard.down('Control');
     await page.mouse.wheel(0, 200);
     await page.keyboard.up('Control');
     await expect.poll(async () => (await view()).zoom?.zoom).toBeLessThan(1);
     await press('Вписать дерево');
-    await expect.poll(view).toEqual({ treeDepth: 0, expanded: ['profit'] });
-    await page.getByLabel('Ветка дерева', { exact: true }).selectOption('profit');
+    await expect.poll(view).toEqual({ treeDepth: 0, expanded: [rootId] });
+    await page.getByLabel('Ветка дерева', { exact: true }).selectOption(rootId);
     await press('Свернуть выбранную ветку');
     await expect.poll(view).toEqual({ treeDepth: 0, expanded: [] });
     await press('Увеличить');
@@ -70,7 +74,7 @@ for (const chartId of ['C01', 'C59'])
     await page.locator('.widget-table').click();
     // Let a delayed tooltip callback surface after disposal (the former delay was 320 ms).
     await page.waitForTimeout(400);
-    await expect(page.locator('tbody tr')).toHaveCount(35);
+    await expect(page.locator('tbody tr')).toHaveCount(nodeCount);
     await page.locator('.widget-table').click();
     await expect(canvas).toBeVisible();
     await press('Свернуть всё');

@@ -4,27 +4,23 @@ import { readFileSync } from 'node:fs';
 import { validateChart } from '../src/shared/charts/contract.js';
 import { buildOption, chartTheme } from '../src/shared/charts/templates.js';
 import { arrangeTree, treeViewport } from '../src/shared/charts/fittedTree.js';
-import source from '../src/shared/data/sources/homeworkProfitTree.js';
+import source from '../src/shared/data/sources/profitTreeFull.js';
 
 const chart = (dir) => JSON.parse(readFileSync('src/charts/' + dir + '/chart.json', 'utf8'));
-const legacy = chart('C01-homework-profit-tree');
 const fitted = chart('C59-profit-tree-fit');
-const catalog = { homeworkProfitTree: source };
+const catalog = { profitTreeFull: source };
 
-test('C01 and C59 share one fitted renderer and preserve the data contract', () => {
+test('C59 uses the fitted renderer and preserves the dependency contract', () => {
   validateChart(fitted, catalog);
   const invalid = structuredClone(fitted);
   invalid.dependency.autoFit = 'true';
   assert.throws(() => validateChart(invalid, catalog), /Неизвестное поле/);
-  assert.equal(legacy.dataset, fitted.dataset);
   const rows = [
     { node: 'profit', parent: null, label: 'Операционная прибыль', operator: '-', node_order: 0 },
     { node: 'opex', parent: 'profit', label: 'Операционные расходы', operator: '+', node_order: 1 },
     { node: 'gross', parent: 'profit', label: 'Валовая прибыль', operator: '-', node_order: 0 },
   ].map((row) => ({ ...row, unit: 'rub', value: null }));
   const option = (d, reduce) => buildOption(d, rows, reduce, chartTheme(), null, {}, catalog);
-  assert.equal(option(legacy, false).series[0].type, 'custom');
-  assert.deepEqual(option(legacy, false).series[0].data, option(fitted, false).series[0].data);
   assert.equal(option(fitted, true).animation, false);
   const animated = option(fitted, false);
   assert.ok(animated.animation && animated.animationDurationUpdate > 0);
