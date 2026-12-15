@@ -52,7 +52,7 @@ test('tree renders a single hierarchy with signed values and rejects missing par
   ];
   const { svg, option } = render(definition, rows, treeOption);
   assert.match(svg, /Расходы/);
-  assert.equal(option.series[0].data[0].children[0].value, -40);
+  assert.equal(option.series[0].data.find((node) => node.id === 'Расходы').value, -40);
   assert.throws(
     () => validateRows([{ ...rows[0], parent: 'missing' }, rows[1]], definition, catalog),
     /родителя/,

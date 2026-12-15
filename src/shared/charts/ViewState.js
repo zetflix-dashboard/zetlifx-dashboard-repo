@@ -63,12 +63,15 @@ export function validateViewState(d, raw = {}) {
   }
   if (
     raw.treeDepth !== undefined &&
-    (!d.dependency || !Number.isInteger(raw.treeDepth) || raw.treeDepth < 0 || raw.treeDepth > 20)
+    (d.template !== 'tree' ||
+      !Number.isInteger(raw.treeDepth) ||
+      raw.treeDepth < 0 ||
+      raw.treeDepth > 20)
   )
     throw new Error('Некорректная глубина');
   if (raw.zoom !== undefined) {
     objectKeys(raw.zoom, ['start', 'end', 'startY', 'endY', 'zoom', 'center']);
-    if (!(d.bubble?.zoom || d.dependency)) throw new Error('Масштабирование не включено');
+    if (!(d.bubble?.zoom || d.template === 'tree')) throw new Error('Масштабирование не включено');
     for (const key of ['start', 'end', 'startY', 'endY'])
       if (
         raw.zoom[key] !== undefined &&

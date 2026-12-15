@@ -18,22 +18,22 @@
 }
 ```
 
-| Шаблон | Обязательная конфигурация | Ограничения |
-|---|---|---|
-| line | dimension, series с field | Линии без сглаживания и соединения NULL |
-| bar | dimension, series с field | Столбцы с общей палитрой |
-| stackedBar | dimension, одна series, stack.segment | Динамические сегменты; абсолютное и процентное накопление; отдельный публичный контракт |
-| pivot | pivot.rows, pivot.column, pivot.measures | Динамические столбцы, иерархические строки, безопасные итоги |
-| combo | dimension, series с field и type: line/bar | Не больше двух разных единиц на осях |
-| scatter | числовая dimension, числовые series, необязательное pointLabel (текст) | Не подменять категорией числовую ось X; название точки — из проверенного датасета |
-| pie | категориальная текстовая dimension, одна числовая series | Сумма по категориям, доли от суммы; интерактивная таблица значений |
-| table | columns: массив имён полей, необязательные columnBars и totals: списки числовых полей | Не задавать dimension/series; мини-бары нормализуются отдельно по столбцам; итоги только для явно аддитивных полей |
-| tree | текстовые dimension (ID узла), parent (ID родителя), одна числовая series; необязательное pointLabel | Один корень с NULL в parent, до 200 узлов, без циклов. Значения узлов задаёт источник |
-| waterfall | текстовые dimension (шаг), stepType (поле с total/delta), одна числовая series | Первый и последний шаги — total; delta — изменение со знаком. Итоги показываются от нуля |
-| funnel | текстовая dimension (этап), одна неотрицательная series | Этапы в порядке источника. Срез по каналу — через одобренный локальный фильтр |
-| heatmap | dimension (X), category (Y), одна числовая series | Одна строка на пару X/Y, NULL оставляет ячейку пустой. Для retention период наблюдения задаёт источник |
-| indicator | Одна числовая series без dimension; необязательная aggregation | Без агрегации — ровно одна строка. Агрегация только sum, avg, min, max; сумма процентов запрещена |
-| sankey | dimension (источник), target (назначение), одна числовая series; необязательные sourceTitle/targetTitle | Неотрицательные перетоки, уникальные пары, до 100 связей и 12 сегментов с каждой стороны |
+| Шаблон     | Обязательная конфигурация                                                                               | Ограничения                                                                                                        |
+| ---------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| line       | dimension, series с field                                                                               | Линии без сглаживания и соединения NULL                                                                            |
+| bar        | dimension, series с field                                                                               | Столбцы с общей палитрой                                                                                           |
+| stackedBar | dimension, одна series, stack.segment                                                                   | Динамические сегменты; абсолютное и процентное накопление; отдельный публичный контракт                            |
+| pivot      | pivot.rows, pivot.column, pivot.measures                                                                | Динамические столбцы, иерархические строки, безопасные итоги                                                       |
+| combo      | dimension, series с field и type: line/bar                                                              | Не больше двух разных единиц на осях                                                                               |
+| scatter    | числовая dimension, числовые series, необязательное pointLabel (текст)                                  | Не подменять категорией числовую ось X; название точки — из проверенного датасета                                  |
+| pie        | категориальная текстовая dimension, одна числовая series                                                | Сумма по категориям, доли от суммы; интерактивная таблица значений                                                 |
+| table      | columns: массив имён полей, необязательные columnBars и totals: списки числовых полей                   | Не задавать dimension/series; мини-бары нормализуются отдельно по столбцам; итоги только для явно аддитивных полей |
+| tree       | текстовые dimension (ID узла), parent (ID родителя), одна числовая series; необязательное pointLabel    | Один корень с NULL в parent, до 200 узлов, без циклов. Значения узлов задаёт источник                              |
+| waterfall  | текстовые dimension (шаг), stepType (поле с total/delta), одна числовая series                          | Первый и последний шаги — total; delta — изменение со знаком. Итоги показываются от нуля                           |
+| funnel     | текстовая dimension (этап), одна неотрицательная series                                                 | Этапы в порядке источника. Срез по каналу — через одобренный локальный фильтр                                      |
+| heatmap    | dimension (X), category (Y), одна числовая series                                                       | Одна строка на пару X/Y, NULL оставляет ячейку пустой. Для retention период наблюдения задаёт источник             |
+| indicator  | Одна числовая series без dimension; необязательная aggregation                                          | Без агрегации — ровно одна строка. Агрегация только sum, avg, min, max; сумма процентов запрещена                  |
+| sankey     | dimension (источник), target (назначение), одна числовая series; необязательные sourceTitle/targetTitle | Неотрицательные перетоки, уникальные пары, до 100 связей и 12 сегментов с каждой стороны                           |
 
 Тип серии задаётся явно только в `combo`. Произвольные параметры ECharts, CSS, HTML, SQL и функции запрещены. Заголовок до 90, вопрос до 300 символов. Строки таблицы выводятся через textContent, подсказки ECharts — richText.
 
@@ -62,9 +62,11 @@
 В общей таблице заголовки сортируют по исходным значениям при нажатии или с клавиатуры. Повторное нажатие меняет направление. Пустые значения остаются в конце. Строка «Итого» идёт после данных и прокручивается вместе с ними. Мини-бары имеют отступы даже на максимуме. Сортировка действует в пределах одной карточки и сохраняется при изменении фильтра или переключении представления.
 
 ## Добавление источника
+
 Создайте `src/shared/data/sources/<id>.js`, где ID начинается с латинской строчной буквы и далее содержит латинские буквы, цифры или подчёркивания. Содержимое — `export default` и строгий JSON-объект (двойные кавычки, без комментариев, функций, импортов и висячих запятых), необязательная завершающая точка с запятой. В объекте: `label`, `sources` (существующие Parquet), `sql` (строка либо массив строк), `grain`, `dateRole`, `filters` (пусто или `["period"]`), `limitation`, `fields` и при необходимости `localFilters`. Пример — `sources/financialMonthly.js`. SQL — одна выборка SELECT/WITH, без изменения состояния БД, внешних файлов или сетевых запросов; значения фильтров передавать через `?` в порядке period, затем localFilters. Проверить реальные поля, зерно, исключения и контрольные суммы. Идентификатор файла указать в `dataset` chart.json; менять общий registry не нужно. Если изменение существующего источника повлияет на другие графики, использовать новый ID или явно включить зависимые графики в задачу. JS-файлы не исполняются: загрузчик разбирает JSON, проверяет метаданные и базовый формат SQL. Это не полноценная SQL-песочница.
 
 ## Доступные источники
+
 - `financialMonthly`: period, net_revenue (₽), operating_profit (₽), margin_pct (%). PL_Control, месяц признания. Это контрольные итоги; доступен локальный фильтр квартала поверх глобального периода, но сегментация и независимая сверка по фактам отсутствуют.
 - `advertisingMonthly`: period, fill_pct (%), ecpm (₽). Ad_Inventory и Ad_Revenue, месяц показов. Не является полным C18: доход на пользователя PL1 ещё не реализован.
 
@@ -81,6 +83,7 @@ C20 использует расширенный девятиколоночный
 Отдельный источник (`src/shared/data/sources/<id>.js`) в chart определяет `localFilters`: ID, подпись и строгий список вариантов (первый — «Все»). SQL использует только параметрические `?`, порядок параметров: общий период, затем локальные фильтры в порядке источника. `chart.json` может указать только `localFilters: ["genre"]` или другой уже одобренный ID из источника. Выбор хранится в конкретной карточке рабочего пространства, не воздействует на другие карточки; старые макеты без выбора получают опцию «Все». Некорректный фильтр отклоняется валидатором. Фиксированная RFM-сегментация C20 не поддерживает локальные фильтры до утверждения отдельной методики знаменателя.
 
 ## Общие правила отображения
+
 Шрифт system-ui, спокойная контрастная палитра, одинаковые отступы/оси/легенды и денежные/процентные форматы. Не использовать smooth для финансовых рядов. Сохранять NULL и отрицательные значения; ноль не заменяет отсутствие данных. Цвет дополняется типом линии/паттернами. Каждая диаграмма переключается в семантическую HTML-таблицу. Карточка показывает источник, вопрос и ограничения через «О данных».
 
 ## Аналитические расширения (2026-12-14)
@@ -107,11 +110,14 @@ average: { label: 'Среднее', unit: 'rub', ratio: { numerator: 'amount', d
 
 ```json
 {
-  "template": "stackedBar", "dimension": "period",
+  "template": "stackedBar",
+  "dimension": "period",
   "series": [{ "field": "amount" }],
   "stack": {
-    "segment": "segment", "modes": ["absolute", "percent"],
-    "defaultMode": "absolute", "labels": false,
+    "segment": "segment",
+    "modes": ["absolute", "percent"],
+    "defaultMode": "absolute",
+    "labels": false,
     "categories": ["2024-01-01", "2024-02-01", "2024-03-01"]
   }
 }
@@ -127,15 +133,24 @@ average: { label: 'Среднее', unit: 'rub', ratio: { numerator: 'amount', d
 
 ```json
 {
-  "template": "scatter", "dimension": "margin", "series": [{ "field": "profit" }],
+  "template": "scatter",
+  "dimension": "margin",
+  "series": [{ "field": "profit" }],
   "pointLabel": "name",
   "bubble": {
-    "size": "revenue", "minSize": 6, "maxSize": 48,
-    "color": "sign", "colorField": "profit", "id": "object_id",
-    "tooltip": ["revenue", "name"], "zoom": true,
+    "size": "revenue",
+    "minSize": 6,
+    "maxSize": 48,
+    "color": "sign",
+    "colorField": "profit",
+    "id": "object_id",
+    "tooltip": ["revenue", "name"],
+    "zoom": true,
     "lines": [
-      { "axis": "x", "type": "zero" }, { "axis": "y", "type": "zero" },
-      { "axis": "x", "type": "median" }, { "axis": "y", "type": "mean" },
+      { "axis": "x", "type": "zero" },
+      { "axis": "y", "type": "zero" },
+      { "axis": "x", "type": "median" },
+      { "axis": "y", "type": "mean" },
       { "axis": "y", "type": "fixed", "value": 100, "label": "План" }
     ],
     "group": { "xStep": 5, "yStep": 10000, "threshold": 1000 }
@@ -157,11 +172,16 @@ average: { label: 'Среднее', unit: 'rub', ratio: { numerator: 'amount', d
 
 ```json
 {
-  "template": "table", "columns": ["name", "amount", "average"],
-  "columnBars": ["amount"], "totals": ["amount", "average"],
+  "template": "table",
+  "columns": ["name", "amount", "average"],
+  "columnBars": ["amount"],
+  "totals": ["amount", "average"],
   "tableOptions": {
-    "pageSize": 100, "search": true, "count": true,
-    "columnVisibility": true, "sticky": 1,
+    "pageSize": 100,
+    "search": true,
+    "count": true,
+    "columnVisibility": true,
+    "sticky": 1,
     "hierarchy": { "id": "node_id", "parent": "parent_id", "label": "name", "maxDepth": 12 },
     "format": { "amount": { "type": "sign" }, "average": { "type": "heat" } }
   }
@@ -184,10 +204,18 @@ average: { label: 'Среднее', unit: 'rub', ratio: { numerator: 'amount', d
 {
   "template": "pivot",
   "pivot": {
-    "rows": ["region", "category"], "column": "segment", "measures": ["amount"],
-    "modes": ["absolute", "row", "column", "grand"], "defaultMode": "absolute",
-    "rowTotals": true, "columnTotals": true, "subtotals": true,
-    "heat": "table", "maxRows": 2000, "maxColumns": 100, "maxCells": 50000
+    "rows": ["region", "category"],
+    "column": "segment",
+    "measures": ["amount"],
+    "modes": ["absolute", "row", "column", "grand"],
+    "defaultMode": "absolute",
+    "rowTotals": true,
+    "columnTotals": true,
+    "subtotals": true,
+    "heat": "table",
+    "maxRows": 2000,
+    "maxColumns": 100,
+    "maxCells": 50000
   }
 }
 ```
@@ -204,20 +232,28 @@ average: { label: 'Среднее', unit: 'rub', ratio: { numerator: 'amount', d
 
 ```json
 {
-  "template": "tree", "dimension": "node_id", "parent": "parent_id",
-  "pointLabel": "name", "series": [{ "field": "value" }],
+  "template": "tree",
+  "dimension": "node_id",
+  "parent": "parent_id",
+  "pointLabel": "name",
+  "series": [{ "field": "value" }],
   "dependency": {
-    "unit": "unit", "order": "order", "description": "description", "formula": "formula",
-    "operator": "operator", "category": "category", "initialDepth": 2
+    "unit": "unit",
+    "order": "order",
+    "description": "description",
+    "formula": "formula",
+    "operator": "operator",
+    "category": "category",
+    "initialDepth": 2
   }
 }
 ```
 
 Все поля dependency необязательны. Значения и формулы рассчитывает источник, renderer ничего не исполняет. `unit` — текстовое поле с whitelist number/rub/percent/users/purchases/hours/rubPerUser/rubPerHour; форматтер общий. `order` — неотрицательное целое с уникальностью среди братьев. `description`/`formula` — текст/NULL для tooltip. `operator` — текст/NULL из `+`, `-`, `*`, `/`, `=`; для вычитания и деления поле order обязательно. `category` — text/NULL: total/intermediate/auxiliary, разные рамки карточек. При отсутствии индивидуальной единицы используется единица серии.
 
-Узлы — карточки с названием, значением и единицей; оператор на карточке вместе с упорядоченными детьми показывает связь. Ровно один корень с parent NULL, уникальные ID, известные родители, без циклов; максимум 200 узлов и 20 уровней. initialDepth 0–20 (по умолчанию 2). Доступны раскрытие ветвей/всех уровней, сворачивание, zoom/pan, сброс и вписывание в текущую область. Обычное tree без dependency сохраняет прежний вид.
+Все графики `tree`, включая C01 и C59, используют единую отрисовку сверху вниз с автоматическим вписыванием видимых узлов. Узлы — карточки с названием, значением и единицей; оператор родителя расположен между вторым и последующими дочерними блоками в порядке `order`, отдельно от соединительных линий. Ровно один корень с parent NULL, уникальные ID, известные родители, без циклов; максимум 200 узлов и 20 уровней. initialDepth 0–20 (по умолчанию 2; на узком экране сначала виден корень). Отдельного переключателя renderer нет.
 
-Для C59 включён необязательный флаг `dependency.autoFit` (boolean, по умолчанию `false`). В этом режиме дерево вписывает видимые узлы в область графика после каждого раскрытия и сворачивания. Ручной масштаб и смещение действуют до следующего изменения ветвей или нажатия «Вписать дерево». Карточки с подписями и связи перемещаются синхронно с учётом системной настройки уменьшения движения. Оператор родителя показан на линиях ко второму и последующим дочерним узлам в порядке `order`. Значения рассчитывает источник.
+Ветки раскрываются щелчком по карточке или доступными с клавиатуры выбором ветки и кнопкой. Доступны раскрытие/сворачивание всех уровней, кнопки масштаба, Ctrl/⌘ + колесо, перетаскивание и «Вписать дерево». Обычная прокрутка остаётся прокруткой страницы. Изменение ветвей сбрасывает ручной масштаб и смещение. Длинные подписи сокращаются до двух строк; полное название, значение, описание и формула доступны в tooltip и таблице. Анимация учитывает системную настройку уменьшения движения. Значения рассчитывает источник.
 
 ### Состояние, lifecycle и проверка
 
