@@ -184,7 +184,9 @@ export function calculateScenario(model, id, changePct, filters) {
   });
   if (!finite(base) || !finite(model.baseline.get('op'))) return missing();
   const overrides = new Map();
-  let value = Math.max(0, base * (1 + changePct / 100));
+  const requested = base * (1 + changePct / 100);
+  // Net revenue can be signed after refunds; physical volumes and costs cannot.
+  let value = ['net', 'svod_net'].includes(id) ? requested : Math.max(0, requested);
   const share = channelShares[id] || (shareDirections[id] ? id : null);
   if (share) {
     const shareBase = model.baseline.get(share);
@@ -222,7 +224,7 @@ export function calculateScenario(model, id, changePct, filters) {
   value = result.values.get(id);
   if (!finite(value) || !finite(result.profit)) return missing();
   // Null operands only invalidate a scenario when they are on its changed dependency path.
-  const actual = base === 0 ? 0 : ((value - base) / Math.abs(base)) * 100;
+  const actual = base === 0 ? 0 : ((value - base) / base) * 100;
   const limited = !close(actual, changePct);
   if (limited)
     notes.push(

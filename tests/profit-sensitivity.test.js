@@ -171,3 +171,16 @@ test('tariff share direction follows actual period economics, including reversed
     near(result.scenario_profit, 160);
   }
 });
+
+test('signed net revenue follows relative arithmetic without clipping negative values', () => {
+  const graph = buildProfitModel([
+    row('op', null, -120, '-'),
+    row('net', 'op', -100),
+    row('costs', 'op', 20, null, 'rub', 1),
+  ]);
+  near(calculateScenario(graph, 'net', 0, filters).profit, -120);
+  const scenario = calculateScenario(graph, 'net', 20, filters);
+  near(scenario.value, -120);
+  near(scenario.actual, 20);
+  near(scenario.profit, -140);
+});
