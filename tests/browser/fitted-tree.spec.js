@@ -32,7 +32,9 @@ for (const chartId of ['C01', 'C59'])
       page.evaluate(() => JSON.parse(localStorage.getItem('zetflix.view-state.v1'))?.['fit/c59']);
     const status = page.locator('.analytics-controls output');
     const controls = page.locator('.analytics-controls');
-    await expect(controls.locator('button, select')).toHaveCount(0);
+    const buttons = controls.getByRole('button');
+    await expect(buttons).toHaveText(['Раскрыть всё', 'Вписать дерево', 'Увеличить']);
+    await expect(controls.locator('select')).toHaveCount(0);
     await expect(controls).not.toContainText('Ctrl/⌘');
     await expect(status).toHaveText(/Видно 1 из/);
     await canvas.hover();
@@ -81,6 +83,15 @@ for (const chartId of ['C01', 'C59'])
     await page.locator('.widget-table').click();
     await expect(canvas).toBeVisible();
     await expect(status).toHaveText(/Видно 3 из/);
-    await expect(controls.locator('button, select')).toHaveCount(0);
+    await expect(buttons).toHaveText(['Раскрыть всё', 'Вписать дерево', 'Увеличить']);
+    await expect(controls.locator('select')).toHaveCount(0);
+    await controls.getByRole('button', { name: 'Раскрыть всё', exact: true }).click();
+    await expect.poll(view).toEqual({ treeDepth: 20 });
+    await expect(status).toHaveText(/Видно (\d+) из \1 показателей/);
+    await controls.getByRole('button', { name: 'Увеличить', exact: true }).click();
+    await expect.poll(async () => (await view()).zoom?.zoom).toBe(1.25);
+    await controls.getByRole('button', { name: 'Вписать дерево', exact: true }).click();
+    await expect.poll(view).toEqual({ treeDepth: 20 });
+    await expect(controls).not.toContainText('Ctrl/⌘');
     expect(errors).toEqual([]);
   });

@@ -45,7 +45,12 @@ test('all new renderers: modes, source table, hierarchy, pivot, zoom and persist
   const canvas = tree.locator('canvas');
   const status = tree.locator('.analytics-controls output');
   const controls = tree.locator('.analytics-controls');
-  await expect(controls.locator('button, select')).toHaveCount(0);
+  await expect(controls.getByRole('button')).toHaveText([
+    'Раскрыть всё',
+    'Вписать дерево',
+    'Увеличить',
+  ]);
+  await expect(controls.locator('select')).toHaveCount(0);
   const { width, height } = await canvas.boundingBox();
   const openText = 'Видно 3 из 3 показателей';
   const closedText = 'Видно 1 из 3 показателей';
