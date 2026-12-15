@@ -280,7 +280,7 @@ export function fittedTreeOption(root, dependency = {}, theme, view = {}) {
   };
 }
 
-export function bindFittedTree(session, action, save, update) {
+export function bindFittedTree(session, save, update) {
   const { chart, definition: d, view } = session;
   const dependency = d.dependency || {};
   const plot = chart.getDom();
@@ -291,12 +291,8 @@ export function bindFittedTree(session, action, save, update) {
   );
   const root = model.roots[0];
   const controls = plot.parentElement.querySelector('.analytics-controls');
-  const select = document.createElement('select');
-  select.setAttribute('aria-label', 'Ветка дерева');
-  select.style.maxWidth = 'min(260px, 100%)';
   const status = document.createElement('output');
   status.setAttribute('aria-live', 'polite');
-  let selected = root.id;
   const layout = () =>
     arrangeTree(root, dependency, {
       ...view,
@@ -304,30 +300,10 @@ export function bindFittedTree(session, action, save, update) {
     });
   function sync() {
     const visible = layout().items.filter((item) => !item.hidden);
-    const branches = visible.filter((item) => item.node.children.length);
-    if (!branches.some((item) => item.node.id === selected)) selected = root.id;
-    select.replaceChildren(
-      ...branches.map((item) => {
-        const option = document.createElement('option');
-        option.value = item.node.id;
-        option.textContent = '› '.repeat(item.depth) + item.node.row[d.pointLabel || d.dimension];
-        return option;
-      }),
-    );
-    select.value = selected;
-    select.disabled = branches.length === 0;
-    toggle.disabled = branches.length === 0;
-    toggle.textContent = branches.find((item) => item.node.id === selected)?.expanded
-      ? 'Свернуть выбранную ветку'
-      : 'Раскрыть выбранную ветку';
     const message = 'Видно ' + visible.length + ' из ' + model.nodes.size + ' показателей';
     if (status.textContent !== message) status.textContent = message;
   }
-  function fit(depth) {
-    if (depth !== undefined) {
-      view.treeDepth = depth;
-      delete view.expanded;
-    }
+  function fit() {
     delete view.zoom;
     save();
     update();
@@ -347,12 +323,8 @@ export function bindFittedTree(session, action, save, update) {
     );
     if (!expanded.delete(id)) expanded.add(id);
     view.expanded = [...expanded];
-    selected = id;
     fit();
   }
-  action('Раскрыть всё', () => fit(20));
-  action('Свернуть всё', () => fit(0));
-  action('Вписать дерево', () => fit());
   function move(zoom, dx, dy) {
     const current = layout(),
       fitScale = treeViewport(current, chart.getWidth(), chart.getHeight()).scale;
@@ -371,25 +343,7 @@ export function bindFittedTree(session, action, save, update) {
     chart.getZr().clearAnimation();
     update(false);
   }
-  function magnify(factor) {
-    const [dx, dy] = view.zoom?.center ?? [0, 0];
-    move(Math.max(0.5, Math.min(10, (view.zoom?.zoom ?? 1) * factor)), dx, dy);
-    save();
-  }
-  action('Увеличить', () => magnify(1.25));
-  action('Уменьшить', () => magnify(0.8));
-  controls.append(select);
-  const toggle = action('Раскрыть выбранную ветку', () => toggleBranch(selected));
-  select.addEventListener('change', () => {
-    selected = select.value;
-    sync();
-  });
   controls.append(status);
-  const hint = document.createElement('span');
-  hint.textContent =
-    'Ctrl/⌘ + колесо — масштаб. Перетаскивание — панорама. Полные значения доступны в таблице.';
-  hint.style.cssText = 'flex-basis:100%;font-size:12px;line-height:1.4;color:var(--muted)';
-  controls.append(hint);
   plot.style.touchAction = 'pan-y';
   let dragged = false,
     drag;

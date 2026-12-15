@@ -41,10 +41,24 @@ test('all new renderers: modes, source table, hierarchy, pivot, zoom and persist
   await expect(page.locator('#pivot tbody tr')).toHaveCount(5);
   await page.locator('#pivot select').selectOption('grand');
   await expect(page.locator('#pivot tfoot')).toContainText('100%');
-  await page.locator('#tree').getByRole('button', { name: 'Свернуть всё' }).click();
-  expect(await page.evaluate(() => analytics.manager.sessions.get('tree').view.treeDepth)).toBe(0);
-  await page.locator('#tree').getByRole('button', { name: 'Раскрыть всё' }).click();
-  await page.locator('#tree').getByRole('button', { name: 'Вписать дерево' }).click();
+  const tree = page.locator('#tree');
+  const canvas = tree.locator('canvas');
+  const status = tree.locator('.analytics-controls output');
+  await expect(tree.locator('.analytics-controls button, .analytics-controls select')).toHaveCount(
+    0,
+  );
+  const { width, height } = await canvas.boundingBox();
+  const expanded = (await status.textContent()).includes('Видно 3 из');
+  const scale = Math.min(1.16, (width - 40) / 560, (height - 24) / 304);
+  await canvas.click({
+    position: { x: width / 2, y: height / 2 - (expanded ? 100 * scale : 0) },
+  });
+  await expect(status).toHaveText(expanded ? 'Видно 1 из 3 показателей' : 'Видно 3 из 3 показателей');
+  await page.waitForTimeout(350);
+  await canvas.click({
+    position: { x: width / 2, y: height / 2 - (expanded ? 0 : 100 * scale) },
+  });
+  await expect(status).toHaveText(expanded ? 'Видно 3 из 3 показателей' : 'Видно 1 из 3 показателей');
   await page.evaluate(() =>
     analytics.manager.sessions
       .get('bubble')
