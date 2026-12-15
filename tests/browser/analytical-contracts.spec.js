@@ -44,9 +44,8 @@ test('all new renderers: modes, source table, hierarchy, pivot, zoom and persist
   const tree = page.locator('#tree');
   const canvas = tree.locator('canvas');
   const status = tree.locator('.analytics-controls output');
-  await expect(tree.locator('.analytics-controls button, .analytics-controls select')).toHaveCount(
-    0,
-  );
+  const controls = tree.locator('.analytics-controls');
+  await expect(controls.locator('button, select')).toHaveCount(0);
   const { width, height } = await canvas.boundingBox();
   const expanded = (await status.textContent()).includes('Видно 3 из');
   const scale = Math.min(1.16, (width - 40) / 560, (height - 24) / 304);
