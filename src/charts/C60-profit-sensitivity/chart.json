@@ -1,0 +1,58 @@
+{
+  "id": "C60",
+  "title": "Влияние метрик на операционную прибыль",
+  "question": "Как условное изменение каждой метрики дерева на 20% влияет на операционную прибыль?",
+  "dataset": "profitTreeSensitivity",
+  "template": "table",
+  "columns": [
+    "label",
+    "unit_label",
+    "baseline_value",
+    "actual_change_pct",
+    "scenario_value",
+    "scenario_profit",
+    "profit_delta",
+    "profit_delta_pct",
+    "formula",
+    "scenario_status",
+    "scenario_note",
+    "direction",
+    "requested_change_pct",
+    "baseline_profit"
+  ],
+  "tableOptions": {
+    "search": true,
+    "count": true,
+    "columnVisibility": true,
+    "sticky": 1,
+    "hierarchy": {
+      "id": "node",
+      "parent": "parent",
+      "label": "label",
+      "maxDepth": 20
+    },
+    "defaultHiddenColumns": [
+      "formula",
+      "scenario_status",
+      "scenario_note",
+      "direction",
+      "requested_change_pct",
+      "baseline_profit"
+    ],
+    "nullText": {
+      "scenario_value": "scenario_status",
+      "actual_change_pct": "scenario_status",
+      "scenario_profit": "scenario_status",
+      "profit_delta": "scenario_status",
+      "profit_delta_pct": "relative_effect_note"
+    },
+    "format": {
+      "profit_delta": {
+        "type": "sign"
+      },
+      "profit_delta_pct": {
+        "type": "sign"
+      }
+    }
+  }
+}

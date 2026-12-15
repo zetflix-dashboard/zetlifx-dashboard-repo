@@ -21,8 +21,9 @@ import {
 } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import { ChartRegistry } from './ChartRegistry.js';
+import { SourceExecutor } from '../data/SourceExecutor.js';
 import { datasets } from '../data/datasets.js';
-import { datasetQueryParams, validateLocalFilters } from '../filters/LocalFilters.js';
+import { validateLocalFilters } from '../filters/LocalFilters.js';
 import { validateViewState } from './ViewState.js';
 import { bindFittedTree } from './fittedTree.js';
 import { validateRows } from './contract.js';
@@ -50,6 +51,7 @@ export class ChartManager {
     this.registry = registry;
     this.catalog = catalog;
     this.data = data;
+    this.sources = new SourceExecutor(data, catalog);
     this.filters = filters;
     this.sessions = new Map();
     this.unsubscribe = filters.subscribe(() => this.refreshAll());
@@ -307,17 +309,13 @@ export class ChartManager {
     s.node.replaceChildren();
     s.rows = null;
     try {
-      const dataset = this.catalog[s.definition.dataset];
-      const rows = await this.data.query(
-        dataset.sources,
-        dataset.sql,
-        datasetQueryParams(s.definition, this.filters.get(), s.localFilters, this.catalog),
-        controller.signal,
-        {
-          definition: s.definition,
+      const rows = validateRows(
+        await this.sources.query(s.definition.dataset, this.filters.get(), s.localFilters, {
+          signal: controller.signal,
           force,
-          validate: (result) => validateRows(result, s.definition, this.catalog),
-        },
+        }),
+        s.definition,
+        this.catalog,
       );
       if (this.sessions.get(id) !== s || request !== s.request) return;
       s.rows = rows;
