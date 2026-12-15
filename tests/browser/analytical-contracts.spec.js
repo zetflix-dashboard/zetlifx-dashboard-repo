@@ -47,17 +47,19 @@ test('all new renderers: modes, source table, hierarchy, pivot, zoom and persist
   const controls = tree.locator('.analytics-controls');
   await expect(controls.locator('button, select')).toHaveCount(0);
   const { width, height } = await canvas.boundingBox();
-  const expanded = (await status.textContent()).includes('Видно 3 из');
+  const openText = 'Видно 3 из 3 показателей';
+  const closedText = 'Видно 1 из 3 показателей';
+  const expanded = (await status.textContent()) === openText;
   const scale = Math.min(1.16, (width - 40) / 560, (height - 24) / 304);
   await canvas.click({
     position: { x: width / 2, y: height / 2 - (expanded ? 100 * scale : 0) },
   });
-  await expect(status).toHaveText(expanded ? 'Видно 1 из 3 показателей' : 'Видно 3 из 3 показателей');
+  await expect(status).toHaveText(expanded ? closedText : openText);
   await page.waitForTimeout(350);
   await canvas.click({
     position: { x: width / 2, y: height / 2 - (expanded ? 0 : 100 * scale) },
   });
-  await expect(status).toHaveText(expanded ? 'Видно 3 из 3 показателей' : 'Видно 1 из 3 показателей');
+  await expect(status).toHaveText(expanded ? openText : closedText);
   await page.evaluate(() =>
     analytics.manager.sessions
       .get('bubble')
