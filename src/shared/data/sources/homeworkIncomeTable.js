@@ -38,7 +38,7 @@ export default {
     "CAST(clients AS DOUBLE) AS clients,",
     "CAST(orders AS DOUBLE) AS orders,",
     "CAST(units AS DOUBLE) AS units,",
-    "CAST(100*net_revenue/nullif((SELECT SUM(net_revenue) FROM fin),0) AS DOUBLE) AS share,",
+    "CAST(100*net_revenue/nullif((SELECT SUM(net_revenue) FROM fin),0) AS DOUBLE) AS \"share\",",
     "CAST(direct/nullif(clients,0) AS DOUBLE) AS per_client,",
     "CAST(direct/nullif(orders,0) AS DOUBLE) AS check_value,",
     "CAST(direct/nullif(units,0) AS DOUBLE) AS unit_price,",

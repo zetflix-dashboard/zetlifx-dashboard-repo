@@ -73,3 +73,57 @@ for (const widget of workspace.spaces[0].widgets) {
   });
 }
 window.analytics = { manager, filters, requests, data, definitions, catalog };
+
+// Exercise the real, changing project catalogue in addition to isolated renderer fixtures.
+window.checkProjectCatalog = async () => {
+  const [
+    { DataClient },
+    { datasets },
+    { ChartRegistry },
+    { datasetQueryParams },
+    { validateRows },
+    renderer,
+  ] = await Promise.all([
+    import('../../src/shared/data/DataClient.js'),
+    import('../../src/shared/data/datasets.js'),
+    import('../../src/shared/charts/ChartRegistry.js'),
+    import('../../src/shared/filters/LocalFilters.js'),
+    import('../../src/shared/charts/contract.js'),
+    import('../../src/shared/charts/templates.js'),
+  ]);
+  const client = new DataClient();
+  const cached = new Map();
+  const results = [];
+  try {
+    for (const definition of ChartRegistry.list()) {
+      const source = datasets[definition.dataset];
+      try {
+        if (!cached.has(definition.dataset)) {
+          console.info('[catalog-smoke] ' + definition.dataset);
+          const rows = await client.query(
+            source.sources,
+            source.sql,
+            datasetQueryParams(definition, filters.get(), {}),
+            undefined,
+            { definition: definition.dataset, force: true },
+          );
+          cached.set(definition.dataset, rows);
+        }
+        const rows = cached.get(definition.dataset);
+        validateRows(rows, definition);
+        const container = document.createElement('div');
+        if (['table', 'pivot'].includes(definition.template))
+          renderer.renderTable(container, definition, rows);
+        else if (definition.template === 'indicator')
+          renderer.renderIndicator(container, definition, rows);
+        else renderer.buildOption(definition, rows, true);
+        results.push({ id: definition.id, rows: rows.length, error: null });
+      } catch (error) {
+        results.push({ id: definition.id, error: String(error.message || error) });
+      }
+    }
+    return results;
+  } finally {
+    await client.dispose();
+  }
+};
