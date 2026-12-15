@@ -39,7 +39,7 @@ export default {
     "CAST(clients AS DOUBLE) AS clients,",
     "CAST(orders AS DOUBLE) AS orders,",
     "CAST(100*profit/nullif(revenue,0) AS DOUBLE) AS margin,",
-    "CAST(100*revenue/nullif((SELECT SUM(revenue) FROM dims),0) AS DOUBLE) AS share,",
+    "CAST(100*revenue/nullif((SELECT SUM(revenue) FROM dims),0) AS DOUBLE) AS \"share\",",
     "CAST(revenue/nullif(orders,0) AS DOUBLE) AS check_value,",
     "CAST(orders/nullif(clients,0) AS DOUBLE) AS frequency FROM combined ORDER BY kind,revenue DESC"
   ],
