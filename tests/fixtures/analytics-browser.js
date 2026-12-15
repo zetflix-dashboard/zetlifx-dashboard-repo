@@ -80,19 +80,20 @@ window.checkProjectCatalog = async () => {
     { DataClient },
     { datasets },
     { ChartRegistry },
-    { datasetQueryParams },
     { validateRows },
     renderer,
+    { SourceExecutor },
   ] = await Promise.all([
     import('../../src/shared/data/DataClient.js'),
     import('../../src/shared/data/datasets.js'),
     import('../../src/shared/charts/ChartRegistry.js'),
-    import('../../src/shared/filters/LocalFilters.js'),
     import('../../src/shared/charts/contract.js'),
     import('../../src/shared/charts/templates.js'),
+    import('../../src/shared/data/SourceExecutor.js'),
   ]);
   const client = new DataClient();
   const cached = new Map();
+  const executor = new SourceExecutor(client, datasets);
   const results = [];
   try {
     for (const definition of ChartRegistry.list()) {
@@ -100,13 +101,7 @@ window.checkProjectCatalog = async () => {
       try {
         if (!cached.has(definition.dataset)) {
           console.info('[catalog-smoke] ' + definition.dataset);
-          const rows = await client.query(
-            source.sources,
-            source.sql,
-            datasetQueryParams(definition, filters.get(), {}),
-            undefined,
-            { definition: definition.dataset, force: true },
-          );
+          const rows = await executor.query(definition.dataset, filters.get(), {}, { force: true });
           cached.set(definition.dataset, rows);
         }
         const rows = cached.get(definition.dataset);
@@ -125,5 +120,119 @@ window.checkProjectCatalog = async () => {
     return results;
   } finally {
     await client.dispose();
+  }
+};
+
+window.checkProfitSensitivity = async () => {
+  const [{ DataClient }, { SourceExecutor }, { datasets }, model, { ChartRegistry }] =
+    await Promise.all([
+      import('../../src/shared/data/DataClient.js'),
+      import('../../src/shared/data/SourceExecutor.js'),
+      import('../../src/shared/data/datasets.js'),
+      import('../../src/shared/data/models/profitTreeSensitivity.js'),
+      import('../../src/shared/charts/ChartRegistry.js'),
+    ]);
+  const client = new DataClient(),
+    executor = new SourceExecutor(client, datasets);
+  const summaries = [];
+  try {
+    for (const [from, to] of [
+      ['2025-03', '2025-03'],
+      ['2025-01', '2025-03'],
+      ['2025-01', '2025-12'],
+      ['2024-01', '2025-12'],
+    ]) {
+      const period = { periodFrom: from, periodTo: to };
+      const baseline = await executor.query('profitTreeFull', period);
+      const before = JSON.stringify(baseline);
+      const rows = await executor.query('profitTreeSensitivity', period);
+      const graph = model.buildProfitModel(baseline);
+      const issues = [];
+      const near = (a, b) => Math.abs(a - b) < 0.01;
+      const check = (condition, message) => {
+        if (!condition) issues.push(message);
+      };
+      check(rows.length === baseline.length, 'node count');
+      for (const row of rows) {
+        const original = baseline.find((r) => r.node === row.node);
+        check(
+          row.baseline_value === original.value &&
+            row.parent === original.parent &&
+            row.label === original.label &&
+            row.unit === original.unit,
+          'baseline ' + row.node,
+        );
+        const copies = rows.filter((r) => r.metric_id === row.metric_id);
+        check(
+          copies.every((r) => r.profit_delta === row.profit_delta),
+          'aliases ' + row.node,
+        );
+        if (!model.scenarioRules[row.metric_id]) continue;
+        const zero = model.calculateScenario(graph, row.metric_id, 0, period);
+        check(near(zero.profit, graph.baseline.get('op')), 'zero ' + row.node);
+        const scenario = model.calculateScenario(
+          graph,
+          row.metric_id,
+          row.requested_change_pct,
+          period,
+        );
+        check(near(scenario.profit, row.scenario_profit), 'independence ' + row.node);
+        for (const group of [
+          ['share_pl1', 'share_pl2'],
+          ['share_pl2_month', 'share_pl2_annual'],
+          ['apple_share', 'google_share', 'card_share'],
+        ]) {
+          const values = group.map((id) => scenario.values.get(id));
+          check(
+            values.every((v) => v >= 0 && v <= 100) &&
+              near(
+                values.reduce((a, b) => a + b, 0),
+                100,
+              ),
+            'shares ' + row.node,
+          );
+        }
+        check(
+          scenario.values.get('sold_impressions') <=
+            scenario.values.get('available_impressions') + 0.001,
+          'inventory ' + row.node,
+        );
+        check(
+          scenario.values.get('returned') <= scenario.values.get('inactive_base') + 0.001,
+          'reactivation ' + row.node,
+        );
+      }
+      const tvod = model.calculateScenario(graph, 'tvod', 20, period);
+      const tvodDelta = tvod.value - graph.baseline.get('tvod');
+      check(
+        near(tvod.values.get('retail_volume'), graph.baseline.get('retail_volume') + tvodDelta),
+        'TVOD turnover',
+      );
+      check(
+        near(
+          tvod.values.get('rental_licensor_cost'),
+          (tvod.value * graph.baseline.get('licensor_rate')) / 100,
+        ),
+        'TVOD licensor',
+      );
+      check(JSON.stringify(baseline) === before, 'immutable facts');
+      summaries.push({ from, to, count: rows.length, profit: graph.baseline.get('op'), issues });
+    }
+    const card = document.createElement('section');
+    card.id = 'sensitivity';
+    card.style.cssText =
+      'height:700px;position:relative;display:flex;flex-direction:column;min-width:0;';
+    document.body.prepend(card);
+    const liveFilters = new FilterStore();
+    const liveManager = new ChartManager(client, liveFilters, {
+      registry: ChartRegistry,
+      catalog: datasets,
+    });
+    liveManager.mount('sensitivity', 'C60', card);
+    window.sensitivity = { manager: liveManager, filters: liveFilters, executor };
+    return summaries;
+  } catch (error) {
+    await client.dispose();
+    throw error;
   }
 };

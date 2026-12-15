@@ -42,6 +42,7 @@ export function extensionFields(d) {
         ...(d.bubble?.tooltip || []),
         ...Object.values(d.tableOptions?.hierarchy || {}).filter((v) => typeof v === 'string'),
         d.tableOptions?.totalKind,
+        ...Object.values(d.tableOptions?.nullText || {}),
         ...['unit', 'order', 'description', 'formula', 'operator', 'category'].map(
           (key) => d.dependency?.[key],
         ),
@@ -163,6 +164,8 @@ export function validateExtensions(d, fields) {
       'hierarchy',
       'totalKind',
       'format',
+      'defaultHiddenColumns',
+      'nullText',
     ]);
     if (t.pageSize !== undefined && ![25, 50, 100, 200].includes(t.pageSize))
       fail('Недопустимый размер страницы');
@@ -181,6 +184,20 @@ export function validateExtensions(d, fields) {
         !integer(t.hierarchy.maxDepth ?? 12, 1, 20)
       )
         fail('Некорректная иерархия');
+    }
+    if (
+      t.defaultHiddenColumns !== undefined &&
+      (!t.columnVisibility ||
+        !Array.isArray(t.defaultHiddenColumns) ||
+        new Set(t.defaultHiddenColumns).size !== t.defaultHiddenColumns.length ||
+        t.defaultHiddenColumns.length >= d.columns.length ||
+        t.defaultHiddenColumns.some((field) => !d.columns.includes(field)))
+    )
+      fail('Некорректные скрытые по умолчанию столбцы');
+    if (t.nullText !== undefined) {
+      objectKeys(t.nullText, d.columns);
+      if (!Object.values(t.nullText).every(textField))
+        fail('Текст NULL требует текстовое поле источника');
     }
     if (t.format !== undefined) {
       objectKeys(t.format, d.columns);

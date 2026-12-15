@@ -1,3 +1,4 @@
+import { transformContracts } from './transformContracts.js';
 import { lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,16 +49,39 @@ export function parseSource(content, availableFiles) {
     'localFilters',
     'limitation',
     'fields',
+    'dependencies',
+    'transform',
   ]);
   for (const key of ['label', 'grain', 'dateRole', 'limitation'])
     check(isText(source[key]), 'Missing source ' + key);
-  check(
-    Array.isArray(source.sources) &&
-      source.sources.length > 0 &&
-      new Set(source.sources).size === source.sources.length &&
-      source.sources.every((file) => filePattern.test(file) && availableFiles.has(file)),
-    'Unknown or duplicate Parquet source',
-  );
+  const derived = own(source, 'dependencies') || own(source, 'transform');
+  if (derived) {
+    check(
+      !own(source, 'sql') && !own(source, 'sources'),
+      'Derived sources cannot contain SQL or Parquet',
+    );
+    const contract = transformContracts[source.transform];
+    check(own(transformContracts, source.transform) && contract, 'Unknown trusted transform');
+    check(
+      Array.isArray(source.dependencies) &&
+        source.dependencies.length === contract.inputs &&
+        new Set(source.dependencies).size === source.dependencies.length &&
+        source.dependencies.every(validId),
+      'Invalid source dependencies',
+    );
+    check(
+      !source.localFilters?.length,
+      'Derived local filters require an explicit mapping contract',
+    );
+  } else {
+    check(
+      Array.isArray(source.sources) &&
+        source.sources.length > 0 &&
+        new Set(source.sources).size === source.sources.length &&
+        source.sources.every((file) => filePattern.test(file) && availableFiles.has(file)),
+      'Unknown or duplicate Parquet source',
+    );
+  }
   check(Array.isArray(source.filters), 'Expected global source filters');
   const noPeriod = source.filters.length === 0;
   const onlyPeriod = source.filters.length === 1 && source.filters[0] === 'period';
@@ -114,6 +138,7 @@ export function parseSource(content, availableFiles) {
       );
     }
   }
+  if (derived) return source;
   check(
     typeof source.sql === 'string' ||
       (Array.isArray(source.sql) && source.sql.every((line) => typeof line === 'string')),
@@ -152,5 +177,42 @@ export function loadDatasets(root = sourceRoot, dataRoot = parquetRoot) {
       throw new Error(name + ': ' + error.message);
     }
   }
-  return Object.freeze(Object.fromEntries(entries));
+  const catalog = Object.fromEntries(entries);
+  validateDependencies(catalog);
+  return Object.freeze(catalog);
+}
+
+// Validate the whole graph after discovery, so filename ordering cannot affect resolution.
+export function validateDependencies(catalog) {
+  const active = new Set(),
+    done = new Set();
+  const visit = (id) => {
+    check(own(catalog, id), 'Unknown source dependency: ' + id);
+    check(!active.has(id), 'Source dependency cycle: ' + [...active, id].join(' -> '));
+    if (done.has(id)) return;
+    active.add(id);
+    const source = catalog[id];
+    for (const dependency of source.dependencies || []) {
+      visit(dependency);
+      const input = catalog[dependency];
+      check(
+        JSON.stringify(input.filters) === JSON.stringify(source.filters),
+        'Dependency filters must match',
+      );
+      check(
+        !input.localFilters?.length,
+        'Dependency local filters need an explicit mapping contract',
+      );
+      for (const [field, unit] of Object.entries(transformContracts[source.transform].fields)) {
+        const actual = input.fields[field]?.unit;
+        check(
+          unit === 'number' ? actual && !['text', 'month'].includes(actual) : actual === unit,
+          'Transform input missing or incompatible field: ' + dependency + '.' + field,
+        );
+      }
+    }
+    active.delete(id);
+    done.add(id);
+  };
+  for (const id of Object.keys(catalog)) visit(id);
 }

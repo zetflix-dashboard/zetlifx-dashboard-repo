@@ -96,6 +96,8 @@ export function renderAnalyticalTable(
   const fields = catalog[d.dataset].fields,
     pivot = d.template === 'pivot',
     t = d.tableOptions || {};
+  if (state.hiddenColumns === undefined && t.defaultHiddenColumns)
+    state.hiddenColumns = [...t.defaultHiddenColumns];
   let columns, entries, total, expandable, count, normalizationRows;
   if (pivot) {
     const model = pivotModel(d, rows, fields, state.mode);
@@ -287,7 +289,10 @@ export function renderAnalyticalTable(
       const cell = tr.insertCell(),
         value = entry.values[c.id];
       pin(cell, i);
-      cell.textContent = formatValue(value, c.unit);
+      cell.textContent =
+        value == null && t.nullText?.[c.id]
+          ? entry.values[t.nullText[c.id]] || '—'
+          : formatValue(value, c.unit);
       cell.title = cell.textContent;
       if (!['text', 'month'].includes(c.unit)) cell.classList.add('numeric');
       const hierarchyLabel = pivot ? c.id === 'label' : c.id === t.hierarchy?.label;
