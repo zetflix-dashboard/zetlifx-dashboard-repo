@@ -151,12 +151,7 @@ export class ChartManager {
             );
           };
           update();
-          session.treeCleanup = bindFittedTree(
-            session,
-            action,
-            () => this.saveView(session),
-            update,
-          );
+          session.treeCleanup = bindFittedTree(session, () => this.saveView(session), update);
           return;
         }
         if (d.stack && (d.stack.modes || []).length > 1)
