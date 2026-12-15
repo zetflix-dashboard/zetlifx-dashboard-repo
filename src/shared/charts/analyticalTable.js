@@ -96,7 +96,8 @@ export function renderAnalyticalTable(
   const fields = catalog[d.dataset].fields,
     pivot = d.template === 'pivot',
     t = d.tableOptions || {};
-  state.hiddenColumns ??= [...(t.defaultHiddenColumns || [])];
+  if (state.hiddenColumns === undefined && t.defaultHiddenColumns)
+    state.hiddenColumns = [...t.defaultHiddenColumns];
   let columns, entries, total, expandable, count, normalizationRows;
   if (pivot) {
     const model = pivotModel(d, rows, fields, state.mode);
