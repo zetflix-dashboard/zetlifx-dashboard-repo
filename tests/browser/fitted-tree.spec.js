@@ -65,7 +65,11 @@ for (const chartId of ['C01', 'C59'])
     await press('Раскрыть выбранную ветку');
     await expect(page.locator('.analytics-controls output')).not.toHaveText(/Видно 1 из/);
     await page.setViewportSize({ width: 1440, height: 1000 });
+    await press('Свернуть всё');
+    await canvas.hover();
     await page.locator('.widget-table').click();
+    // Let a delayed tooltip callback surface after disposal (the former delay was 320 ms).
+    await page.waitForTimeout(400);
     await expect(page.locator('tbody tr')).toHaveCount(35);
     await page.locator('.widget-table').click();
     await expect(canvas).toBeVisible();

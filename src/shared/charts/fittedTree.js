@@ -232,7 +232,9 @@ export function fittedTreeOption(root, dependency = {}, theme, view = {}) {
     animationDurationUpdate: 300,
     animationEasingUpdate: 'cubicInOut',
     tooltip: {
-      showDelay: 320,
+      // ECharts does not cancel delayed item tooltips on dispose. Keep tree
+      // tooltips synchronous so switching to the table leaves no pending show.
+      showDelay: 0,
       hideDelay: 60,
       formatter: ({ dataIndex }) => {
         const { node } = nodes[dataIndex];
