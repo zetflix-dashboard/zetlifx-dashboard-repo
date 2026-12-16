@@ -488,23 +488,23 @@
         {
           "instanceId": "metric-selection-c60",
           "chartId": "C60",
-          "x": 0,
-          "y": 13,
-          "w": 12,
-          "h": 13,
           "viewState": {
             "sort": {
               "field": "profit_delta",
               "direction": "descending"
             }
-          }
+          },
+          "x": 0,
+          "y": 13,
+          "w": 12,
+          "h": 13
         },
         {
           "type": "heading",
           "instanceId": "metric-selection-section-4",
           "title": "4. Ограничения сценария: достижение изменения на 20% и эффект в рублях",
           "x": 0,
-          "y": 38,
+          "y": 26,
           "w": 12,
           "h": 2
         },
@@ -512,12 +512,17 @@
           "instanceId": "metric-selection-c62",
           "chartId": "C62",
           "x": 0,
-          "y": 40,
+          "y": 28,
           "w": 12,
           "h": 10
         }
       ]
     }
   ],
-  "removedCharts": ["C03", "C14", "C15", "C20"]
+  "removedCharts": [
+    "C03",
+    "C14",
+    "C15",
+    "C20"
+  ]
 }
