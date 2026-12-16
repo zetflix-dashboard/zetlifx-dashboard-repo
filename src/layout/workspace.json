@@ -498,26 +498,9 @@
               "direction": "descending"
             }
           }
-        },
-        {
-          "type": "heading",
-          "instanceId": "metric-selection-section-4",
-          "title": "4. Ограничения сценария: достижение изменения на 20% и эффект в рублях",
-          "x": 0,
-          "y": 39,
-          "w": 12,
-          "h": 1
-        },
-        {
-          "instanceId": "metric-selection-c62",
-          "chartId": "C62",
-          "x": 0,
-          "y": 40,
-          "w": 12,
-          "h": 10
         }
       ]
     }
   ],
-  "removedCharts": ["C03", "C14", "C15", "C20"]
+  "removedCharts": ["C03", "C14", "C15", "C20", "C62"]
 }
