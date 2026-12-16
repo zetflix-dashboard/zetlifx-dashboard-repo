@@ -18,6 +18,15 @@
         {
           "instanceId": "homework-c59",
           "chartId": "C59",
+          "viewState": {
+            "zoom": {
+              "zoom": 1,
+              "center": [
+                40.83331298828125,
+                -48
+              ]
+            }
+          },
           "x": 0,
           "y": 1,
           "w": 12,
@@ -41,36 +50,18 @@
           "h": 1
         },
         {
-          "type": "heading",
-          "instanceId": "homework-section-4",
-          "title": "ОТДЕЛЬНОЕ ДОХОДНОЕ ДЕРЕВО И ЧАСТЬ ОТДЕЛЬНЫХ ПОМЕСЯЧНЫХ ГРАФИКОВ ОТСУТСТВУЮТ",
-          "x": 0,
-          "y": 19,
-          "w": 12,
-          "h": 1
-        },
-        {
           "instanceId": "homework-c25",
           "chartId": "C25",
           "x": 0,
-          "y": 20,
+          "y": 19,
           "w": 12,
           "h": 10
-        },
-        {
-          "type": "heading",
-          "instanceId": "homework-section-5",
-          "title": "Динамика пользователей и монетизации: EOM, арендаторы месяца и отраслевой ARPU",
-          "x": 0,
-          "y": 30,
-          "w": 12,
-          "h": 1
         },
         {
           "instanceId": "homework-c05",
           "chartId": "C05",
           "x": 0,
-          "y": 31,
+          "y": 29,
           "w": 6,
           "h": 8
         },
@@ -78,25 +69,16 @@
           "instanceId": "homework-c28",
           "chartId": "C28",
           "x": 6,
-          "y": 31,
+          "y": 29,
           "w": 6,
           "h": 8
-        },
-        {
-          "type": "heading",
-          "instanceId": "homework-section-6",
-          "title": "Реклама: заполняемость и eCPM — доходные драйверы AVOD",
-          "x": 0,
-          "y": 39,
-          "w": 12,
-          "h": 1
         },
         {
           "instanceId": "homework-c18",
           "chartId": "C18",
           "x": 0,
-          "y": 40,
-          "w": 12,
+          "y": 37,
+          "w": 6,
           "h": 7
         },
         {
@@ -104,16 +86,16 @@
           "instanceId": "homework-section-7",
           "title": "Дополнение к динамике базы: внешний приток и отток подписок",
           "x": 0,
-          "y": 47,
+          "y": 45,
           "w": 12,
           "h": 1
         },
         {
           "instanceId": "homework-c27",
           "chartId": "C27",
-          "x": 0,
-          "y": 48,
-          "w": 12,
+          "x": 6,
+          "y": 37,
+          "w": 6,
           "h": 7
         },
         {
@@ -121,16 +103,7 @@
           "instanceId": "homework-section-8",
           "title": "ДЗ 3. Детализации выручки и прибыли: регионы, услуги, тарифы, каналы",
           "x": 0,
-          "y": 55,
-          "w": 12,
-          "h": 1
-        },
-        {
-          "type": "heading",
-          "instanceId": "homework-section-9",
-          "title": "КЛИЕНТСКИЙ СРЕЗ C29/C30 НЕДОСТУПЕН; ОСТАЛЬНЫЕ СРЕЗЫ СОХРАНЕНЫ",
-          "x": 0,
-          "y": 56,
+          "y": 44,
           "w": 12,
           "h": 1
         },
@@ -138,7 +111,7 @@
           "instanceId": "homework-c29",
           "chartId": "C29",
           "x": 0,
-          "y": 57,
+          "y": 46,
           "w": 12,
           "h": 10
         },
@@ -147,15 +120,23 @@
           "instanceId": "homework-section-10",
           "title": "ДЗ 3. Прибыль и маржинальность: точка — объект выбранного среза",
           "x": 0,
-          "y": 67,
+          "y": 56,
           "w": 12,
           "h": 1
         },
         {
           "instanceId": "homework-c30",
           "chartId": "C30",
+          "viewState": {
+            "zoom": {
+              "start": 0,
+              "end": 100,
+              "startY": 0,
+              "endY": 100
+            }
+          },
           "x": 0,
-          "y": 68,
+          "y": 57,
           "w": 12,
           "h": 10
         },
@@ -164,15 +145,18 @@
           "instanceId": "homework-section-11",
           "title": "B2C 5.1. RFM: снимок 31.12.2025, платежи и маржа после комиссий",
           "x": 0,
-          "y": 78,
+          "y": 67,
           "w": 12,
           "h": 1
         },
         {
           "instanceId": "homework-c31",
           "chartId": "C31",
+          "viewState": {
+            "expanded": []
+          },
           "x": 0,
-          "y": 79,
+          "y": 68,
           "w": 12,
           "h": 10
         },
@@ -181,7 +165,7 @@
           "instanceId": "homework-section-12",
           "title": "B2C 5.2. Динамика RFM: численность и платежи — разные меры",
           "x": 0,
-          "y": 89,
+          "y": 78,
           "w": 12,
           "h": 1
         },
@@ -189,7 +173,7 @@
           "instanceId": "homework-c38",
           "chartId": "C38",
           "x": 0,
-          "y": 90,
+          "y": 79,
           "w": 6,
           "h": 8
         },
@@ -197,7 +181,7 @@
           "instanceId": "homework-c39",
           "chartId": "C39",
           "x": 6,
-          "y": 90,
+          "y": 79,
           "w": 6,
           "h": 8
         },
@@ -206,7 +190,7 @@
           "instanceId": "homework-section-13",
           "title": "B2C 5.3. Перетоки RFM: сначала матрица, затем потоки тех же пользователей",
           "x": 0,
-          "y": 98,
+          "y": 87,
           "w": 12,
           "h": 1
         },
@@ -214,7 +198,7 @@
           "instanceId": "homework-c41",
           "chartId": "C41",
           "x": 0,
-          "y": 99,
+          "y": 88,
           "w": 12,
           "h": 8
         },
@@ -222,7 +206,7 @@
           "instanceId": "homework-c40",
           "chartId": "C40",
           "x": 0,
-          "y": 107,
+          "y": 96,
           "w": 12,
           "h": 8
         },
@@ -231,7 +215,7 @@
           "instanceId": "homework-section-14",
           "title": "B2C 5.4. Кластеры: состояние и профили; модель обучена на 2024 и зафиксирована",
           "x": 0,
-          "y": 115,
+          "y": 104,
           "w": 12,
           "h": 1
         },
@@ -239,7 +223,7 @@
           "instanceId": "homework-c51",
           "chartId": "C51",
           "x": 0,
-          "y": 116,
+          "y": 105,
           "w": 1,
           "h": 4
         },
@@ -247,7 +231,7 @@
           "instanceId": "homework-c52",
           "chartId": "C52",
           "x": 3,
-          "y": 116,
+          "y": 105,
           "w": 1,
           "h": 4
         },
@@ -255,7 +239,7 @@
           "instanceId": "homework-c53",
           "chartId": "C53",
           "x": 6,
-          "y": 116,
+          "y": 105,
           "w": 1,
           "h": 4
         },
@@ -263,7 +247,7 @@
           "instanceId": "homework-c54",
           "chartId": "C54",
           "x": 9,
-          "y": 116,
+          "y": 105,
           "w": 1,
           "h": 4
         },
@@ -271,7 +255,7 @@
           "instanceId": "homework-c42",
           "chartId": "C42",
           "x": 0,
-          "y": 120,
+          "y": 109,
           "w": 12,
           "h": 10
         },
@@ -280,7 +264,7 @@
           "instanceId": "homework-section-15",
           "title": "B2C 5.5. Динамика кластеров: покупатели и признанная выручка",
           "x": 0,
-          "y": 130,
+          "y": 119,
           "w": 12,
           "h": 1
         },
@@ -288,7 +272,7 @@
           "instanceId": "homework-c43",
           "chartId": "C43",
           "x": 0,
-          "y": 131,
+          "y": 120,
           "w": 6,
           "h": 8
         },
@@ -296,7 +280,7 @@
           "instanceId": "homework-c44",
           "chartId": "C44",
           "x": 6,
-          "y": 131,
+          "y": 120,
           "w": 6,
           "h": 8
         },
@@ -305,7 +289,7 @@
           "instanceId": "homework-section-16",
           "title": "B2C 5.6. Группы услуг × кластеры: доля выручки и доля покупателей",
           "x": 0,
-          "y": 139,
+          "y": 128,
           "w": 12,
           "h": 1
         },
@@ -313,7 +297,7 @@
           "instanceId": "homework-c49",
           "chartId": "C49",
           "x": 0,
-          "y": 140,
+          "y": 129,
           "w": 6,
           "h": 9
         },
@@ -321,7 +305,7 @@
           "instanceId": "homework-c50",
           "chartId": "C50",
           "x": 6,
-          "y": 140,
+          "y": 129,
           "w": 6,
           "h": 9
         },
@@ -330,7 +314,7 @@
           "instanceId": "homework-section-17",
           "title": "B2C 5.6. Категории × кластеры: доли покупателей могут суммироваться свыше 100%",
           "x": 0,
-          "y": 149,
+          "y": 138,
           "w": 12,
           "h": 1
         },
@@ -338,7 +322,7 @@
           "instanceId": "homework-c45",
           "chartId": "C45",
           "x": 0,
-          "y": 150,
+          "y": 139,
           "w": 6,
           "h": 9
         },
@@ -346,7 +330,7 @@
           "instanceId": "homework-c46",
           "chartId": "C46",
           "x": 6,
-          "y": 150,
+          "y": 139,
           "w": 6,
           "h": 9
         },
@@ -355,7 +339,7 @@
           "instanceId": "homework-section-18",
           "title": "B2C 5.6. Продукты × кластеры: доля выручки и доля покупателей",
           "x": 0,
-          "y": 159,
+          "y": 148,
           "w": 12,
           "h": 1
         },
@@ -363,7 +347,7 @@
           "instanceId": "homework-c47",
           "chartId": "C47",
           "x": 0,
-          "y": 160,
+          "y": 149,
           "w": 6,
           "h": 9
         },
@@ -371,7 +355,7 @@
           "instanceId": "homework-c48",
           "chartId": "C48",
           "x": 6,
-          "y": 160,
+          "y": 149,
           "w": 6,
           "h": 9
         },
@@ -380,7 +364,7 @@
           "instanceId": "homework-section-19",
           "title": "B2B 6.1. Дополнение: RFM и RFS рекламодателей",
           "x": 0,
-          "y": 169,
+          "y": 158,
           "w": 12,
           "h": 1
         },
@@ -388,7 +372,7 @@
           "instanceId": "homework-c55",
           "chartId": "C55",
           "x": 0,
-          "y": 170,
+          "y": 159,
           "w": 12,
           "h": 9
         },
@@ -397,7 +381,7 @@
           "instanceId": "homework-section-20",
           "title": "B2B. Платёжные риски: дополнение, не сегментация валовой прибыли GPC",
           "x": 0,
-          "y": 179,
+          "y": 168,
           "w": 12,
           "h": 1
         },
@@ -405,7 +389,7 @@
           "instanceId": "homework-c58",
           "chartId": "C58",
           "x": 0,
-          "y": 180,
+          "y": 169,
           "w": 12,
           "h": 8
         },
@@ -413,7 +397,7 @@
           "instanceId": "homework-c56",
           "chartId": "C56",
           "x": 0,
-          "y": 188,
+          "y": 177,
           "w": 12,
           "h": 8
         },
@@ -422,7 +406,7 @@
           "instanceId": "homework-section-21",
           "title": "B2B 6.5. Потоки RFM/RFS рекламодателей между состояниями",
           "x": 0,
-          "y": 196,
+          "y": 185,
           "w": 12,
           "h": 1
         },
@@ -430,7 +414,7 @@
           "instanceId": "homework-c57",
           "chartId": "C57",
           "x": 0,
-          "y": 197,
+          "y": 186,
           "w": 12,
           "h": 8
         },
@@ -439,7 +423,7 @@
           "instanceId": "homework-section-22",
           "title": "B2B: GPC, DDS, КРОСС-МАТРИЦЫ И МАТРИЦЫ ПЕРЕТОКОВ В КАТАЛОГЕ ОТСУТСТВУЮТ",
           "x": 0,
-          "y": 205,
+          "y": 194,
           "w": 12,
           "h": 1
         }
