@@ -331,7 +331,10 @@ export function renderAnalyticalTable(
         if (rule?.type === 'bar') {
           cell.classList.add('cell-bar');
           cell.style.setProperty('--bar-width', heatStrength(value, max) * 100 + '%');
-          cell.dataset.barIndex = '0';
+          const barIndex = Math.max(0, (d.columnBars || []).indexOf(c.id));
+          cell.dataset.barIndex = String(barIndex);
+          if (barIndex >= 6)
+            cell.style.setProperty('--bar-color', `hsl(${(barIndex * 137.508) % 360} 55% 60%)`);
         }
         if (rule?.type === 'sign' || rule?.type === 'threshold')
           cell.dataset.sign =

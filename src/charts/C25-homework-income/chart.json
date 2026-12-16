@@ -7,22 +7,22 @@
   "columns": [
     "period",
     "net_revenue",
+    "share",
+    "direct",
+    "clients",
+    "per_client",
+    "check_value",
+    "units",
+    "unit_price",
+    "units_per_client",
+    "depth",
+    "orders",
+    "frequency",
     "subs",
     "rentals",
     "partners",
     "ads",
-    "refunds",
-    "direct",
-    "clients",
-    "orders",
-    "units",
-    "share",
-    "per_client",
-    "check_value",
-    "unit_price",
-    "units_per_client",
-    "depth",
-    "frequency"
+    "refunds"
   ],
   "totals": [
     "net_revenue",
@@ -43,10 +43,40 @@
     "depth",
     "frequency"
   ],
-  "columnBars": ["net_revenue", "direct", "clients"],
+  "columnBars": [
+    "net_revenue",
+    "share",
+    "direct",
+    "clients",
+    "per_client",
+    "check_value",
+    "units",
+    "unit_price",
+    "units_per_client",
+    "depth",
+    "orders",
+    "frequency",
+    "subs",
+    "rentals",
+    "partners",
+    "ads",
+    "refunds"
+  ],
   "tableOptions": {
     "totalKind": "kind",
     "sticky": 1,
-    "columnVisibility": true
+    "columnVisibility": true,
+    "defaultHiddenColumns": [
+      "unit_price",
+      "units_per_client",
+      "depth",
+      "orders",
+      "frequency",
+      "subs",
+      "rentals",
+      "partners",
+      "ads",
+      "refunds"
+    ]
   }
 }
