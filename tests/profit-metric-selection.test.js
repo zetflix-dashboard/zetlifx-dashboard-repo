@@ -1,9 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  profitMetricSelection,
-  profitMetricLeaders,
-} from '../src/shared/data/models/profitMetricSelection.js';
+import { profitMetricSelection } from '../src/shared/data/models/profitMetricSelection.js';
+import { existsSync } from 'node:fs';
 import { datasets } from '../src/shared/data/datasets.js';
 import { validateDependencies } from '../src/shared/data/sourceLoader.js';
 const row = (node, parent, metric_id, profit_delta, patch = {}) => ({
@@ -13,6 +11,7 @@ const row = (node, parent, metric_id, profit_delta, patch = {}) => ({
   label: node,
   profit_delta,
   profit_delta_pct: profit_delta,
+  baseline_profit: 100,
   actual_change_pct: 20,
   requested_change_pct: 20,
   direction: 'Рост',
@@ -45,28 +44,30 @@ test('selection excludes economic aggregates even when an alias is a visual leaf
   assert.equal(result[2].profit_delta, 0);
   assert.deepEqual(input, before);
 });
-test('ranking retains at most ten positive scenarios in effect order with deterministic ties', () => {
-  const input = [
-    row('root', null, 'op', null),
-    ...Array.from({ length: 15 }, (_, i) =>
-      row('leaf' + i, 'root', 'm' + String(i).padStart(2, '0'), i - 2),
-    ),
-  ];
-  const result = profitMetricSelection([input]);
-  const leaders = profitMetricLeaders([result]);
-  assert.equal(leaders.length, 10);
-  assert.ok(leaders.every((r) => r.profit_delta > 0));
-  assert.equal(leaders[0].profit_delta, 12);
-  assert.equal(leaders.at(-1).profit_delta, 3);
-  assert.deepEqual(profitMetricLeaders([[]]), []);
-});
-test('both metric visualizations use the validated dependency chain ending in the single fact source', () => {
+test('metric feasibility uses the validated dependency chain ending in the single fact source', () => {
   validateDependencies(datasets);
-  assert.deepEqual(datasets.profitMetricLeaders.dependencies, ['profitMetricSelection']);
   assert.deepEqual(datasets.profitMetricSelection.dependencies, ['profitTreeSensitivity']);
   assert.deepEqual(datasets.profitTreeSensitivity.dependencies, ['profitTreeFull']);
-  for (const id of ['profitMetricLeaders', 'profitMetricSelection']) {
+  for (const id of ['profitMetricSelection']) {
     assert.equal(datasets[id].sql, undefined);
     assert.equal(datasets[id].fields.profit_delta.additive, false);
   }
+});
+
+test('feasibility retains its original profit normalization independently of C60 display', () => {
+  const result = profitMetricSelection([
+    [
+      row('op', null, 'op', null),
+      row('leaf', 'op', 'leaf', 12, { baseline_profit: -60, profit_delta_pct: 3 }),
+    ],
+  ]);
+  assert.equal(result[0].profit_delta_pct, 20);
+});
+
+test('removed ranking has no declaration, source or trusted transform; feasibility stays available', async () => {
+  const { transformContracts } = await import('../src/shared/data/transformContracts.js');
+  assert.equal(datasets.profitMetricLeaders, undefined);
+  assert.equal(transformContracts.profitMetricLeadersV1, undefined);
+  assert.equal(existsSync('src/charts/C61-profit-metric-ranking/chart.json'), false);
+  assert.equal(existsSync('src/charts/C62-profit-metric-feasibility/chart.json'), true);
 });

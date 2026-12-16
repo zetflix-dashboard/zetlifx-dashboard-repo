@@ -148,7 +148,6 @@ window.checkProfitSensitivity = async () => {
       const rows = await executor.query('profitTreeSensitivity', period);
       const graph = model.buildProfitModel(baseline);
       const selection = await executor.query('profitMetricSelection', period);
-      const leaders = await executor.query('profitMetricLeaders', period);
       const issues = [];
       const near = (a, b) => Math.abs(a - b) < 0.01;
       const check = (condition, message) => {
@@ -163,6 +162,13 @@ window.checkProfitSensitivity = async () => {
             row.label === original.label &&
             row.unit === original.unit,
           'baseline ' + row.node,
+        );
+        const revenue = graph.baseline.get('net');
+        check(
+          row.profit_delta === null || revenue === 0 || revenue === null
+            ? row.profit_delta_pct === null
+            : near(row.profit_delta_pct, (row.profit_delta / revenue) * 100),
+          'revenue normalization ' + row.node,
         );
         const copies = rows.filter((r) => r.metric_id === row.metric_id);
         check(
@@ -225,16 +231,6 @@ window.checkProfitSensitivity = async () => {
         ),
         'selection reuses C60 effects',
       );
-      check(
-        leaders.length <= 10 && leaders.every((row) => row.profit_delta > 0),
-        'positive top ten',
-      );
-      check(
-        leaders.every(
-          (row, index) => index === 0 || leaders[index - 1].profit_delta >= row.profit_delta,
-        ),
-        'ranking order',
-      );
       const tvod = model.calculateScenario(graph, 'tvod', 20, period);
       const tvodDelta = tvod.value - graph.baseline.get('tvod');
       check(
@@ -249,7 +245,14 @@ window.checkProfitSensitivity = async () => {
         'TVOD licensor',
       );
       check(JSON.stringify(baseline) === before, 'immutable facts');
-      summaries.push({ from, to, count: rows.length, profit: graph.baseline.get('op'), issues });
+      summaries.push({
+        from,
+        to,
+        count: rows.length,
+        profit: graph.baseline.get('op'),
+        issues,
+        labels: rows.map((row) => row.label),
+      });
     }
     const card = document.createElement('section');
     card.id = 'sensitivity';

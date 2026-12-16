@@ -89,7 +89,7 @@ test('payment mix conserves total, adjusts other channels and all shares, never 
     );
   }
 });
-test('negative profit improves with positive delta, zero profit has no relative effect', () => {
+test('relative effect uses period net revenue regardless of profit sign or zero profit', () => {
   for (const costs of [150, 100]) {
     const rows = [
       row('op', null, 100 - costs, '-'),
@@ -98,8 +98,7 @@ test('negative profit improves with positive delta, zero profit has no relative 
     ];
     const result = profitTreeSensitivity([rows], filters).find((r) => r.node === 'net');
     near(result.profit_delta, 20);
-    if (costs === 150) near(result.profit_delta_pct, 40);
-    else assert.equal(result.profit_delta_pct, null);
+    near(result.profit_delta_pct, 20);
   }
 });
 test('inventory, reactivation and percentage caps report actual change; null and zero are distinct', () => {
@@ -183,4 +182,33 @@ test('signed net revenue follows relative arithmetic without clipping negative v
   near(scenario.value, -120);
   near(scenario.actual, 20);
   near(scenario.profit, -140);
+});
+
+test('zero or missing baseline revenue has no relative effect, signed revenue keeps its sign', () => {
+  for (const revenue of [0, null, -100]) {
+    const rows = [
+      row('op', null, (revenue ?? 0) - 50, '-'),
+      row('net', 'op', revenue),
+      row('costs', 'op', 50, null, 'rub', 1),
+    ];
+    const result = profitTreeSensitivity([rows], filters).find((r) => r.node === 'costs');
+    if (revenue === -100) near(result.profit_delta_pct, -10);
+    else assert.equal(result.profit_delta_pct, null);
+  }
+});
+
+test('all nodes sort globally by effect descending, with nulls last and facts unchanged', () => {
+  const input = fixture(),
+    before = structuredClone(input);
+  const result = profitTreeSensitivity([input], filters);
+  assert.equal(result.length, input.length);
+  assert.deepEqual(new Set(result.map((r) => r.node)), new Set(input.map((r) => r.node)));
+  for (let i = 1; i < result.length; i++) {
+    const a = result[i - 1].profit_delta,
+      b = result[i].profit_delta;
+    assert.ok(b === null || (a !== null && a >= b));
+  }
+  assert.notEqual(result[0].node, 'op');
+  assert.ok(result.some((r) => r.parent !== 'op' && r.profit_delta !== null));
+  assert.deepEqual(input, before);
 });
