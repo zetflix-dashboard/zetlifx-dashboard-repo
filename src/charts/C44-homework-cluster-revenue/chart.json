@@ -19,6 +19,6 @@
     "modes": [
       "absolute"
     ],
-    "labels": true
+    "labels": false
   }
 }
