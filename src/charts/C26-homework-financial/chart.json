@@ -1,26 +1,20 @@
 {
   "id": "C26",
-  "title": "Выручка, валовая и операционная прибыль",
-  "question": "Выручка, валовая и операционная прибыль?",
+  "title": "Динамика выручки и валовой прибыли",
+  "question": "Как меняются выручка и валовая прибыль по месяцам?",
   "dataset": "homeworkFinancial",
-  "template": "combo",
+  "template": "bar",
   "dimension": "period",
   "series": [
     {
-      "field": "net_revenue",
-      "type": "bar"
+      "field": "net_revenue"
     },
     {
-      "field": "gross_profit",
-      "type": "bar"
-    },
-    {
-      "field": "operating_profit",
-      "type": "bar"
-    },
-    {
-      "field": "margin",
-      "type": "line"
+      "field": "gross_profit"
     }
-  ]
+  ],
+  "presentation": {
+    "labels": true,
+    "wrapLegend": true
+  }
 }

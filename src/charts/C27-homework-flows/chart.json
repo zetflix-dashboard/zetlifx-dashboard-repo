@@ -12,5 +12,9 @@
     {
       "field": "departures"
     }
-  ]
+  ],
+  "presentation": {
+    "labels": true,
+    "wrapLegend": true
+  }
 }

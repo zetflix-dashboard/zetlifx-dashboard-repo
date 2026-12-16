@@ -24,25 +24,6 @@
     "ads",
     "refunds"
   ],
-  "totals": [
-    "net_revenue",
-    "subs",
-    "rentals",
-    "partners",
-    "ads",
-    "refunds",
-    "direct",
-    "clients",
-    "orders",
-    "units",
-    "share",
-    "per_client",
-    "check_value",
-    "unit_price",
-    "units_per_client",
-    "depth",
-    "frequency"
-  ],
   "columnBars": [
     "net_revenue",
     "share",
@@ -77,6 +58,47 @@
       "partners",
       "ads",
       "refunds"
-    ]
+    ],
+    "precision": {
+      "net_revenue": 2,
+      "share": 2,
+      "direct": 2,
+      "clients": 0,
+      "per_client": 2,
+      "check_value": 2,
+      "units": 0,
+      "unit_price": 2,
+      "units_per_client": 2,
+      "depth": 2,
+      "orders": 0,
+      "frequency": 2,
+      "subs": 2,
+      "rentals": 2,
+      "partners": 2,
+      "ads": 2,
+      "refunds": 2
+    },
+    "barMax": {
+      "net_revenue": 6267197.0,
+      "share": 100.0,
+      "direct": 4881525.0,
+      "clients": 12885.0,
+      "per_client": 379.0,
+      "check_value": 403.07,
+      "units": 13151.0,
+      "unit_price": 371.19,
+      "units_per_client": 1.02,
+      "depth": 1.09,
+      "orders": 12111.0,
+      "frequency": 0.95,
+      "subs": 4491461.59,
+      "rentals": 407055.0,
+      "partners": 1196110.0,
+      "ads": 189562.41,
+      "refunds": 21991.0
+    },
+    "barMin": {
+      "depth": 1.07
+    }
   }
 }

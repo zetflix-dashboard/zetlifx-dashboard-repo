@@ -14,7 +14,9 @@
     "margin",
     "check_value"
   ],
-  "localFilters": ["macro"],
+  "localFilters": [
+    "macro"
+  ],
   "tableOptions": {
     "pageSize": 100,
     "sticky": 1,
@@ -24,13 +26,24 @@
       "label": "name",
       "maxDepth": 3
     },
-    "format": {
-      "revenue": {
-        "type": "bar"
-      },
-      "profit": {
-        "type": "sign"
-      }
+    "format": {},
+    "precision": {
+      "clients": 0,
+      "user_share": 2,
+      "revenue": 2,
+      "share": 2,
+      "profit": 2,
+      "margin": 2,
+      "check_value": 2
     }
-  }
+  },
+  "columnBars": [
+    "clients",
+    "user_share",
+    "revenue",
+    "share",
+    "profit",
+    "margin",
+    "check_value"
+  ]
 }

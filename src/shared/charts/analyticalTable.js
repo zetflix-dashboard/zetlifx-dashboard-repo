@@ -96,6 +96,13 @@ export function renderAnalyticalTable(
   const fields = catalog[d.dataset].fields,
     pivot = d.template === 'pivot',
     t = d.tableOptions || {};
+  const displayValue = (value, column) => {
+    const precision = pivot ? d.pivot.precision : t.precision?.[column.id];
+    if (value == null || typeof value !== 'number' || precision === undefined)
+      return formatValue(value, column.unit);
+    const suffix = column.unit === 'rub' ? ' ₽' : column.unit === 'percent' ? '%' : column.unit === 'users' ? ' чел.' : '';
+    return new Intl.NumberFormat('ru-RU', { minimumFractionDigits: precision, maximumFractionDigits: precision }).format(value) + suffix;
+  };
   if (state.hiddenColumns === undefined && t.defaultHiddenColumns)
     state.hiddenColumns = [...t.defaultHiddenColumns];
   let columns, entries, total, expandable, count, normalizationRows;
@@ -292,7 +299,7 @@ export function renderAnalyticalTable(
       cell.textContent =
         value == null && t.nullText?.[c.id]
           ? entry.values[t.nullText[c.id]] || '—'
-          : formatValue(value, c.unit);
+          : displayValue(value, c);
       cell.title = cell.textContent;
       if (!['text', 'month'].includes(c.unit)) cell.classList.add('numeric');
       const hierarchyLabel = pivot ? c.id === 'label' : c.id === t.hierarchy?.label;
@@ -322,7 +329,7 @@ export function renderAnalyticalTable(
             : d.pivot.heat === 'table'
               ? tableExtent
               : extent.get(c.id)
-          : extent.get(c.id);
+          : t.barMax?.[c.id] ?? extent.get(c.id);
         if (heat || rule?.type === 'heat') {
           cell.classList.add('cell-heat');
           cell.style.setProperty('--heat-strength', heatStrength(value, max) * 28 + '%');
@@ -330,11 +337,10 @@ export function renderAnalyticalTable(
         }
         if (rule?.type === 'bar') {
           cell.classList.add('cell-bar');
-          cell.style.setProperty('--bar-width', heatStrength(value, max) * 100 + '%');
+          cell.style.setProperty('--bar-width', heatStrength(value - (t.barMin?.[c.id] || 0), max - (t.barMin?.[c.id] || 0)) * 100 + '%');
           const barIndex = Math.max(0, (d.columnBars || []).indexOf(c.id));
           cell.dataset.barIndex = String(barIndex);
-          if (barIndex >= 6)
-            cell.style.setProperty('--bar-color', `hsl(${(barIndex * 137.508) % 360} 55% 60%)`);
+          cell.dataset.barIndex = String(barIndex % 6);
         }
         if (rule?.type === 'sign' || rule?.type === 'threshold')
           cell.dataset.sign =
@@ -358,7 +364,7 @@ export function renderAnalyticalTable(
     for (const [i, c] of visibleColumns.entries()) {
       const cell = footer.insertCell();
       pin(cell, i);
-      cell.textContent = i === 0 && !pivot ? 'Итого' : formatValue(total[c.id], c.unit);
+      cell.textContent = i === 0 && !pivot ? 'Итого' : displayValue(total[c.id], c);
       cell.title = cell.textContent;
     }
   }

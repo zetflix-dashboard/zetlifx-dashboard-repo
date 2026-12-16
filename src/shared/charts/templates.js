@@ -163,9 +163,9 @@ export function buildOption(
     animationDuration: 200,
     textStyle: { fontFamily: 'Inter, system-ui, sans-serif', fontSize: 12, color: theme.text },
     aria: { enabled: true, description: definition.question, decal: { show: true } },
-    grid: { left: 12, right: 16, top: 50, bottom: 12, containLabel: true },
+    grid: { left: 12, right: 16, top: definition.presentation?.wrapLegend ? 76 : 50, bottom: 12, containLabel: true },
     legend: {
-      type: 'scroll',
+      type: definition.presentation?.wrapLegend ? 'plain' : 'scroll',
       top: 0,
       left: 8,
       right: 8,
@@ -228,10 +228,11 @@ export function buildOption(
             : y;
         }),
         smooth: false,
-        connectNulls: false,
+        connectNulls: definition.presentation?.connectNulls === true,
         showSymbol: rows.length <= 12,
         symbolSize: scatter ? 9 : 5,
-        lineStyle: { width: 2, type: i % 2 ? 'dashed' : 'solid' },
+        lineStyle: { width: 2, type: !definition.presentation?.solidLines && i % 2 ? 'dashed' : 'solid' },
+        label: { show: definition.presentation?.labels === true, position: 'top', formatter: (p) => formatValue(p.value, unit, true) },
         barMaxWidth: 24,
         emphasis: { focus: 'series' },
         tooltip: {

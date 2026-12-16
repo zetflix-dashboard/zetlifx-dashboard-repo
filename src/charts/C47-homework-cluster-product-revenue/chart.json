@@ -4,12 +4,22 @@
   "question": "Доля выручки — продукты × кластеры?",
   "dataset": "homeworkClusterProductRevenue",
   "template": "pivot",
-  "localFilters": ["region", "cluster"],
+  "localFilters": [
+    "region",
+    "cluster"
+  ],
   "pivot": {
-    "rows": ["category"],
+    "rows": [
+      "category"
+    ],
     "column": "cluster",
-    "measures": ["share"],
-    "modes": ["sourcePercent"],
-    "heat": "column"
+    "measures": [
+      "share"
+    ],
+    "modes": [
+      "sourcePercent"
+    ],
+    "compactHeaders": true,
+    "precision": 2
   }
 }

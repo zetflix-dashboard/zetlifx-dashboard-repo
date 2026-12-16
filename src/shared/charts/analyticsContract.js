@@ -166,7 +166,20 @@ export function validateExtensions(d, fields) {
       'format',
       'defaultHiddenColumns',
       'nullText',
+      'precision',
+      'barMax',
+      'barMin',
     ]);
+    for (const key of ['precision', 'barMax', 'barMin']) {
+      if (t[key] !== undefined) {
+        objectKeys(t[key], d.columns);
+        for (const [field, value] of Object.entries(t[key]))
+          if (!numberField(field) || (key === 'precision' ? !integer(value, 0, 6) : typeof value !== 'number' || !Number.isFinite(value) || value <= 0))
+            fail('Некорректная точность или шкала столбца');
+      }
+    }
+    for (const [field, value] of Object.entries(t.barMin || {}))
+      if (value >= (t.barMax?.[field] ?? Infinity)) fail('Минимум должен быть меньше максимума');
     if (t.pageSize !== undefined && ![25, 50, 100, 200].includes(t.pageSize))
       fail('Недопустимый размер страницы');
     for (const key of ['search', 'count', 'columnVisibility'])
@@ -236,7 +249,11 @@ export function validateExtensions(d, fields) {
       'maxRows',
       'maxColumns',
       'maxCells',
+      'compactHeaders',
+      'precision',
     ]);
+    if (p.compactHeaders !== undefined && typeof p.compactHeaders !== 'boolean') fail('Некорректные заголовки');
+    if (p.precision !== undefined && !integer(p.precision, 0, 6)) fail('Некорректная точность');
     if (
       !unique(p.rows, 8, textField) ||
       !textField(p.column) ||

@@ -58,6 +58,7 @@ export function validateChart(raw, catalog = datasets) {
     'tableOptions',
     'pivot',
     'dependency',
+    'presentation',
     ...Object.values(extraFields),
   ]);
   if (!/^C\d{2}$/.test(raw.id) || !text(raw.title, 90) || !text(raw.question, 300))
@@ -66,6 +67,11 @@ export function validateChart(raw, catalog = datasets) {
     throw new Error('Источник не найден: создайте или исправьте отдельный источник данных');
   if (!TEMPLATES.includes(raw.template))
     throw new Error('Шаблон не поддерживается: предложите таблицу или отдельную ADMIN-задачу');
+  if (raw.presentation !== undefined) {
+    keys(raw.presentation, ['connectNulls', 'solidLines', 'wrapLegend', 'labels']);
+    if (!Object.values(raw.presentation).every((v) => typeof v === 'boolean'))
+      throw new Error('Параметры оформления должны быть логическими');
+  }
   const fields = catalog[raw.dataset].fields;
   if (
     raw.localFilters !== undefined &&

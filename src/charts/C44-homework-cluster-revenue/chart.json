@@ -10,9 +10,15 @@
       "field": "revenue"
     }
   ],
-  "localFilters": ["region", "cluster"],
+  "localFilters": [
+    "region",
+    "cluster"
+  ],
   "stack": {
     "segment": "name",
-    "modes": ["absolute"]
+    "modes": [
+      "absolute"
+    ],
+    "labels": true
   }
 }

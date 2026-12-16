@@ -51,7 +51,7 @@ export function pivotModel(definition, rows, fields, mode) {
       id: key([category, measure]),
       category,
       measure,
-      label: category + ' · ' + fields[measure].label,
+      label: p.compactHeaders ? String(category).split(' — ')[0] : category + ' · ' + fields[measure].label,
       unit: fields[measure].unit,
     })),
   );

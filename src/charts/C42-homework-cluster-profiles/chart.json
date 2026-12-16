@@ -7,28 +7,38 @@
   "columns": [
     "name",
     "clients",
+    "user_share",
     "revenue",
     "profit",
-    "share",
-    "user_share",
     "margin",
     "check_value",
     "frequency",
     "recency",
-    "categories",
-    "preferences"
+    "categories"
   ],
-  "localFilters": ["region", "cluster"],
+  "localFilters": [
+    "region",
+    "cluster"
+  ],
   "tableOptions": {
     "pageSize": 100,
     "sticky": 1,
-    "format": {
-      "revenue": {
-        "type": "bar"
-      },
-      "profit": {
-        "type": "sign"
-      }
+    "format": {},
+    "precision": {
+      "clients": 0,
+      "user_share": 2,
+      "revenue": 2,
+      "profit": 2,
+      "margin": 2,
+      "check_value": 2,
+      "frequency": 2,
+      "recency": 2,
+      "categories": 2
     }
-  }
+  },
+  "columnBars": [
+    "clients",
+    "revenue",
+    "check_value"
+  ]
 }

@@ -18,5 +18,10 @@
     {
       "field": "pl4"
     }
-  ]
+  ],
+  "presentation": {
+    "connectNulls": true,
+    "solidLines": true,
+    "wrapLegend": true
+  }
 }
