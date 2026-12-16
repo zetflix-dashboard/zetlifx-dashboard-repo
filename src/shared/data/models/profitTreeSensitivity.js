@@ -266,7 +266,7 @@ export function profitTreeSensitivity([rows], filters) {
     }
   };
   walk(null);
-  return ordered.map((row) => {
+  const scenarios = ordered.map((row) => {
     const id = metricId(row.node),
       rule = scenarioRules[id];
     if (!results.has(id)) {
@@ -295,7 +295,8 @@ export function profitTreeSensitivity([rows], filters) {
       results.set(id, { ...result, direction });
     }
     const result = results.get(id),
-      baselineProfit = model.baseline.get('op');
+      baselineProfit = model.baseline.get('op'),
+      baselineRevenue = model.baseline.get('net');
     const delta =
       finite(result.profit) && finite(baselineProfit) ? result.profit - baselineProfit : null;
     const repeated = rows.filter((r) => metricId(r.node) === id).length > 1;
@@ -316,12 +317,14 @@ export function profitTreeSensitivity([rows], filters) {
       scenario_profit: result.profit,
       profit_delta: delta,
       profit_delta_pct:
-        delta === null || baselineProfit === 0 ? null : (delta / Math.abs(baselineProfit)) * 100,
+        delta === null || !finite(baselineRevenue) || baselineRevenue === 0
+          ? null
+          : (delta / baselineRevenue) * 100,
       formula: row.formula,
       scenario_status: result.status,
       relative_effect_note:
-        baselineProfit === 0 && delta !== null
-          ? 'Не определяется: базовая прибыль равна нулю'
+        baselineRevenue === 0 && delta !== null
+          ? 'Не определяется: базовая выручка равна нулю'
           : result.status,
       scenario_note: [
         commonNote,
@@ -332,4 +335,9 @@ export function profitTreeSensitivity([rows], filters) {
         .join(' '),
     };
   });
+  return scenarios.sort((a, b) =>
+    a.profit_delta === null || b.profit_delta === null
+      ? Number(a.profit_delta === null) - Number(b.profit_delta === null)
+      : b.profit_delta - a.profit_delta,
+  );
 }

@@ -37,7 +37,11 @@ export function profitMetricSelection([rows]) {
     display_label: wrap(row.label),
     rank: index + 1,
     profit_delta: row.profit_delta,
-    profit_delta_pct: row.profit_delta_pct,
+    // Preserve C62's existing percentage when C60 changes its normalization.
+    profit_delta_pct:
+      row.baseline_profit === 0 || !Number.isFinite(row.baseline_profit)
+        ? null
+        : (row.profit_delta / Math.abs(row.baseline_profit)) * 100,
     actual_change_pct: row.actual_change_pct,
     requested_change_pct: row.requested_change_pct,
     achievement_pct: Math.abs(row.actual_change_pct / row.requested_change_pct) * 100,
@@ -45,8 +49,4 @@ export function profitMetricSelection([rows]) {
     scenario_status: row.scenario_status,
     scenario_note: row.scenario_note,
   }));
-}
-
-export function profitMetricLeaders([rows]) {
-  return rows.filter((row) => row.profit_delta > 0).slice(0, 10);
 }

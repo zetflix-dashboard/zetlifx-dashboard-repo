@@ -37,7 +37,7 @@ export default {
       "unit": "text"
     },
     "baseline_value": {
-      "label": "Фактическое значение",
+      "label": "Факт метрики",
       "unit": "number",
       "additive": false
     },
@@ -51,12 +51,12 @@ export default {
       "additive": false
     },
     "actual_change_pct": {
-      "label": "Изменение, %",
+      "label": "Изменение метрики, %",
       "unit": "percent",
       "additive": false
     },
     "scenario_value": {
-      "label": "Сценарное значение",
+      "label": "Сценарий метрики",
       "unit": "number",
       "additive": false
     },
@@ -71,12 +71,12 @@ export default {
       "additive": false
     },
     "profit_delta": {
-      "label": "Изменение прибыли, ₽",
+      "label": "Эффект, ₽",
       "unit": "rub",
       "additive": false
     },
     "profit_delta_pct": {
-      "label": "Изменение прибыли, %",
+      "label": "Эффект, %",
       "unit": "percent",
       "additive": false
     },

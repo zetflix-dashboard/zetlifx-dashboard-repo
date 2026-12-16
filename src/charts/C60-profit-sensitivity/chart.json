@@ -6,13 +6,13 @@
   "template": "table",
   "columns": [
     "label",
-    "unit_label",
-    "baseline_value",
-    "actual_change_pct",
-    "scenario_value",
-    "scenario_profit",
     "profit_delta",
     "profit_delta_pct",
+    "scenario_value",
+    "baseline_value",
+    "actual_change_pct",
+    "unit_label",
+    "scenario_profit",
     "formula",
     "scenario_status",
     "scenario_note",
@@ -25,13 +25,9 @@
     "count": true,
     "columnVisibility": true,
     "sticky": 1,
-    "hierarchy": {
-      "id": "node",
-      "parent": "parent",
-      "label": "label",
-      "maxDepth": 20
-    },
     "defaultHiddenColumns": [
+      "unit_label",
+      "scenario_profit",
       "formula",
       "scenario_status",
       "scenario_note",
@@ -43,15 +39,14 @@
       "scenario_value": "scenario_status",
       "actual_change_pct": "scenario_status",
       "scenario_profit": "scenario_status",
-      "profit_delta": "scenario_status",
-      "profit_delta_pct": "relative_effect_note"
+      "profit_delta": "scenario_status"
     },
     "format": {
       "profit_delta": {
         "type": "sign"
       },
       "profit_delta_pct": {
-        "type": "sign"
+        "type": "bar"
       }
     }
   }

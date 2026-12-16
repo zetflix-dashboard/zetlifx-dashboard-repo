@@ -1,4 +1,4 @@
-import { profitMetricSelection, profitMetricLeaders } from './models/profitMetricSelection.js';
+import { profitMetricSelection } from './models/profitMetricSelection.js';
 import { transformContracts } from './transformContracts.js';
 import { datasetQueryParams } from '../filters/LocalFilters.js';
 import { profitTreeSensitivity } from './models/profitTreeSensitivity.js';
@@ -6,7 +6,6 @@ import { profitTreeSensitivity } from './models/profitTreeSensitivity.js';
 const transforms = Object.freeze({
   profitTreeSensitivityV1: profitTreeSensitivity,
   profitMetricSelectionV1: profitMetricSelection,
-  profitMetricLeadersV1: profitMetricLeaders,
 });
 const current = (signal) => {
   if (signal?.aborted) throw new DOMException('Query superseded', 'AbortError');
