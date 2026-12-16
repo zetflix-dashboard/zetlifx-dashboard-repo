@@ -491,24 +491,13 @@
           "x": 0,
           "y": 13,
           "w": 12,
-          "h": 13
-        },
-        {
-          "type": "heading",
-          "instanceId": "metric-selection-section-3",
-          "title": "3. Рейтинг конечных метрик: наибольший положительный эффект на прибыль",
-          "x": 0,
-          "y": 26,
-          "w": 12,
-          "h": 2
-        },
-        {
-          "instanceId": "metric-selection-c61",
-          "chartId": "C61",
-          "x": 0,
-          "y": 28,
-          "w": 12,
-          "h": 10
+          "h": 13,
+          "viewState": {
+            "sort": {
+              "field": "profit_delta",
+              "direction": "descending"
+            }
+          }
         },
         {
           "type": "heading",
@@ -530,10 +519,5 @@
       ]
     }
   ],
-  "removedCharts": [
-    "C03",
-    "C14",
-    "C15",
-    "C20"
-  ]
+  "removedCharts": ["C03", "C14", "C15", "C20"]
 }
