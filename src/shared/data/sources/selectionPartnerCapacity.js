@@ -16,9 +16,9 @@ export default {
     "  unnest(generate_series(date_trunc('month',entry),DATE '2025-12-01',INTERVAL 1 MONTH)) m(period) GROUP BY 1,2),",
     "stats AS (SELECT count(*) FILTER(WHERE billed) actual,count(*) capacity,count(DISTINCT user_id) subscribers FROM pmonths)",
     "SELECT metric,CAST(avg_months AS DOUBLE) avg_months FROM stats CROSS JOIN settings,LATERAL(VALUES",
-    "(1,'Факт 2025',1.0*actual/nullif(subscribers,0)),",
-    "(2,'Без отключений'||chr(10)||'(максимум)',1.0*capacity/nullif(subscribers,0)),",
-    "(3,'Сценарий +'||CAST(CAST(requested AS INTEGER) AS VARCHAR)||'%',1.0*actual/nullif(subscribers,0)*(1+requested/100.0))",
+    "(1,'Фактическая'||chr(10)||'длительность',1.0*actual/nullif(subscribers,0)),",
+    "(2,'Максимально'||chr(10)||'возможная'||chr(10)||'длительность',1.0*capacity/nullif(subscribers,0)),",
+    "(3,'Целевая'||chr(10)||'длительность'||chr(10)||'(+'||CAST(CAST(requested AS INTEGER) AS VARCHAR)||'%)',1.0*actual/nullif(subscribers,0)*(1+requested/100.0))",
     ") v(pos,metric,avg_months) ORDER BY pos"
   ],
   "grain": "Одна строка на вариант длительности доступа",
