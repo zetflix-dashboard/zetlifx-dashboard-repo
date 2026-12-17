@@ -475,6 +475,52 @@
           "h": 13
         }
       ]
+    },
+    {
+      "id": "eda4c4ed-e665-42ce-9d0b-6e457563a466",
+      "title": "Первычный отбор метрик",
+      "widgets": [
+        {
+          "instanceId": "d56a1b9b-cc59-42f6-b0b7-f7e5b2382304",
+          "chartId": "C63",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "instanceId": "de0d1c6a-9140-4295-8110-fc79b9726196",
+          "chartId": "C64",
+          "x": 0,
+          "y": 6,
+          "w": 12,
+          "h": 8
+        },
+        {
+          "instanceId": "38bf9f37-e454-41d0-a85f-8d3393c49657",
+          "chartId": "C65",
+          "x": 0,
+          "y": 14,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "instanceId": "c8d244d0-3171-4731-aaf6-bb0aa6ec4977",
+          "chartId": "C66",
+          "x": 6,
+          "y": 14,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "instanceId": "48f38285-8c32-4410-b467-f1cadbe07e3a",
+          "chartId": "C67",
+          "x": 0,
+          "y": 19,
+          "w": 6,
+          "h": 5
+        }
+      ]
     }
   ],
   "removedCharts": [
