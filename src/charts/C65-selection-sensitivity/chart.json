@@ -1,0 +1,17 @@
+{
+  "id": "C65",
+  "title": "Чувствительность и решение по 21 кандидату",
+  "question": "Почему высокий условный эффект C60 не гарантирует попадание в десятку?",
+  "dataset": "selectionSensitivity",
+  "template": "bar",
+  "dimension": "short_name",
+  "series": [
+    {
+      "field": "chosen"
+    },
+    {
+      "field": "reserve"
+    }
+  ],
+  "localFilters": ["branch", "decision"]
+}

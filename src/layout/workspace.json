@@ -489,15 +489,49 @@
               "direction": "descending"
             }
           }
+        },
+        {
+          "instanceId": "metric-selection-c63",
+          "chartId": "C63",
+          "x": 0,
+          "y": 28,
+          "w": 12,
+          "h": 8
+        },
+        {
+          "instanceId": "metric-selection-c64",
+          "chartId": "C64",
+          "x": 0,
+          "y": 36,
+          "w": 12,
+          "h": 13
+        },
+        {
+          "instanceId": "metric-selection-c65",
+          "chartId": "C65",
+          "x": 0,
+          "y": 49,
+          "w": 12,
+          "h": 10
+        },
+        {
+          "instanceId": "metric-selection-c66",
+          "chartId": "C66",
+          "x": 0,
+          "y": 59,
+          "w": 12,
+          "h": 9
+        },
+        {
+          "instanceId": "metric-selection-c67",
+          "chartId": "C67",
+          "x": 0,
+          "y": 68,
+          "w": 12,
+          "h": 9
         }
       ]
     }
   ],
-  "removedCharts": [
-    "C03",
-    "C14",
-    "C15",
-    "C20",
-    "C62"
-  ]
+  "removedCharts": ["C03", "C14", "C15", "C20", "C62"]
 }
