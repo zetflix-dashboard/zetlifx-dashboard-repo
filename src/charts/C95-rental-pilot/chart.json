@@ -1,36 +1,29 @@
 {
   "id": "C95",
-  "title": "При каком росте конверсии в аренду окупится тест рекомендаций",
-  "question": "Сколько дополнительных покупателей нужно, чтобы покрыть расходы на тест и возможную потерю продлений?",
+  "title": "Доход и расходы на тест при разном росте конверсии в аренду, п. п.",
+  "question": "При каком росте конверсии дополнительный доход от первой аренды покроет расходы на тест и потери от отмены продлений?",
   "dataset": "rentalPilot",
-  "template": "table",
+  "template": "line",
   "localFilters": [
     "spend",
     "share",
     "loss",
     "age"
   ],
-  "columns": [
-    "lift",
+  "dimension": "lift",
+  "series": [
+    {
+      "field": "gross"
+    },
+    {
+      "field": "cost"
+    }
+  ],
+  "detailFields": [
     "assigned",
     "added",
-    "gross",
     "profit",
     "needed",
     "threshold"
-  ],
-  "tableOptions": {
-    "precision": {
-      "lift": 1,
-      "added": 2,
-      "threshold": 3,
-      "profit": 2,
-      "gross": 2
-    },
-    "format": {
-      "profit": {
-        "type": "sign"
-      }
-    }
-  }
+  ]
 }
