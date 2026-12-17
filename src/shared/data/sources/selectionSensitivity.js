@@ -95,7 +95,7 @@ export default {
       "unit": "text"
     },
     "impact": {
-      "label": "Условный прирост, ₽",
+      "label": "Прирост прибыли при изменении метрики до 20%, ₽",
       "unit": "rub"
     },
     "branch": {
