@@ -1,0 +1,34 @@
+{
+  "id": "C91",
+  "title": "Кто впервые за год арендовал фильм в июле–декабре",
+  "question": "Как меняется разница с 2024 годом при одинаковой структуре аудитории?",
+  "dataset": "rentalCohorts",
+  "template": "table",
+  "localFilters": [
+    "history",
+    "hit"
+  ],
+  "columns": [
+    "segment",
+    "base24",
+    "pct24",
+    "base25",
+    "pct25",
+    "expected",
+    "actual",
+    "gap"
+  ],
+  "tableOptions": {
+    "precision": {
+      "pct24": 2,
+      "pct25": 2,
+      "expected": 1,
+      "gap": 1
+    },
+    "format": {
+      "gap": {
+        "type": "sign"
+      }
+    }
+  }
+}
