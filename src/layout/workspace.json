@@ -529,6 +529,22 @@
           "y": 68,
           "w": 12,
           "h": 9
+        },
+        {
+          "instanceId": "metric-selection-c68",
+          "chartId": "C68",
+          "x": 0,
+          "y": 77,
+          "w": 12,
+          "h": 8
+        },
+        {
+          "instanceId": "metric-selection-c69",
+          "chartId": "C69",
+          "x": 0,
+          "y": 85,
+          "w": 12,
+          "h": 8
         }
       ]
     },
@@ -546,24 +562,24 @@
           "h": 1
         },
         {
-          "instanceId": "top4-c68",
-          "chartId": "C68",
+          "instanceId": "top4-c70",
+          "chartId": "C70",
           "x": 0,
           "y": 1,
           "w": 6,
           "h": 6
         },
         {
-          "instanceId": "top4-c69",
-          "chartId": "C69",
+          "instanceId": "top4-c71",
+          "chartId": "C71",
           "x": 6,
           "y": 1,
           "w": 6,
           "h": 6
         },
         {
-          "instanceId": "top4-c70",
-          "chartId": "C70",
+          "instanceId": "top4-c72",
+          "chartId": "C72",
           "x": 0,
           "y": 7,
           "w": 12,
@@ -579,16 +595,16 @@
           "h": 1
         },
         {
-          "instanceId": "top4-c71",
-          "chartId": "C71",
+          "instanceId": "top4-c73",
+          "chartId": "C73",
           "x": 0,
           "y": 17,
           "w": 6,
           "h": 6
         },
         {
-          "instanceId": "top4-c72",
-          "chartId": "C72",
+          "instanceId": "top4-c74",
+          "chartId": "C74",
           "x": 6,
           "y": 17,
           "w": 6,
@@ -604,8 +620,8 @@
           "h": 1
         },
         {
-          "instanceId": "top4-c73",
-          "chartId": "C73",
+          "instanceId": "top4-c75",
+          "chartId": "C75",
           "x": 0,
           "y": 24,
           "w": 12,
@@ -621,8 +637,8 @@
           "h": 1
         },
         {
-          "instanceId": "top4-c74",
-          "chartId": "C74",
+          "instanceId": "top4-c76",
+          "chartId": "C76",
           "x": 0,
           "y": 32,
           "w": 12,
@@ -638,8 +654,8 @@
           "h": 1
         },
         {
-          "instanceId": "top4-c75",
-          "chartId": "C75",
+          "instanceId": "top4-c77",
+          "chartId": "C77",
           "x": 0,
           "y": 39,
           "w": 12,
@@ -655,8 +671,8 @@
           "h": 1
         },
         {
-          "instanceId": "top4-c76",
-          "chartId": "C76",
+          "instanceId": "top4-c78",
+          "chartId": "C78",
           "x": 0,
           "y": 46,
           "w": 12,

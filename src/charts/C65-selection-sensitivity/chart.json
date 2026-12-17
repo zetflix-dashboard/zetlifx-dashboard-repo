@@ -1,17 +1,25 @@
 {
   "id": "C65",
-  "title": "Чувствительность и решение по 21 кандидату",
-  "question": "Почему высокий условный эффект C60 не гарантирует попадание в десятку?",
+  "title": "21 кандидат: эффект на прибыль при улучшении до 20%",
+  "question": "На сколько изменилась бы прибыль, если одну метрику улучшить до 20% при прочих равных? Сравните эффект и решение: высокий эффект сам по себе не означает выбор метрики.",
   "dataset": "selectionSensitivity",
-  "template": "bar",
-  "dimension": "short_name",
-  "series": [
-    {
-      "field": "chosen"
+  "template": "table",
+  "columns": ["metric_label", "decision", "impact", "branch", "metric", "reason"],
+  "localFilters": ["branch", "decision"],
+  "tableOptions": {
+    "pageSize": 25,
+    "search": true,
+    "count": true,
+    "columnVisibility": true,
+    "sticky": 0,
+    "defaultHiddenColumns": ["branch", "metric", "reason"],
+    "format": {
+      "impact": {
+        "type": "bar"
+      }
     },
-    {
-      "field": "reserve"
+    "barMax": {
+      "impact": 9694596.69
     }
-  ],
-  "localFilters": ["branch", "decision"]
+  }
 }

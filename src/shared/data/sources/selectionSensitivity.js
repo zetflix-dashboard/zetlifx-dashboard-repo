@@ -55,43 +55,60 @@ export default {
     "(47,'avg_billed_months','PL3','Месяцы начисления на абонента PL3','7,782 мес./чел.','С','Один','Б',2172884.0,'Своя','Пул','Можно отделить отключения от возраста партнёрской программы. Сравнение когорт меняет трактовку годового роста.','Месяцы PL3')",
     ") AS t(ord,metric_id,branch,metric,fact,control,concrete,quality,impact,independent,decision,reason,short_name))",
     ", params AS (SELECT ? AS b,? AS d)",
-    "SELECT replace(short_name,' ',chr(10)) short_name,branch,decision,metric,reason,",
-    "CAST(CASE WHEN decision='Пул' THEN impact END AS DOUBLE) chosen,",
-    "CAST(CASE WHEN decision='Резерв' THEN impact END AS DOUBLE) reserve",
-    "FROM audit,params WHERE decision IN ('Пул','Резерв') AND (b='all' OR branch=b) AND (d='all' OR decision=d) ORDER BY ord"
+    "SELECT CASE metric_id",
+    "WHEN 'arpu_pl2_month' THEN 'Доход / мес. месячного PL2'",
+    "WHEN 'avg_paid_months' THEN 'Месяцы признания / клиент'",
+    "WHEN 'first_trial' THEN 'Первая оплата после пробы'",
+    "WHEN 'share_pl2' THEN 'Доля Премиума (PL2)'",
+    "WHEN 'partner_arpu' THEN 'Ставка партнёра PL3'",
+    "WHEN 'unique_partner_subs' THEN 'Уникальные абоненты PL3'",
+    "WHEN 'avg_billed_months' THEN 'Месяцы начисления PL3'",
+    "WHEN 'arpu_pl1' THEN 'Доход / мес. Базового'",
+    "WHEN 'first_no_trial' THEN 'Первая оплата без пробы'",
+    "WHEN 'arpu_pl2_annual' THEN 'Доход / мес. годового PL2'",
+    "WHEN 'react_rate' THEN 'Доля реактиваций'",
+    "WHEN 'rent_aov' THEN 'Средний чек аренды'",
+    "WHEN 'rentals_per_buyer' THEN 'Аренд на покупателя'",
+    "WHEN 'unique_rental_buyers' THEN 'Покупатели аренды'",
+    "WHEN 'ecpm_unit' THEN 'Выручка за показ'",
+    "WHEN 'pl1_viewers' THEN 'Уникальные зрители PL1'",
+    "WHEN 'ad_load' THEN 'Рекламных мест / час PL1'",
+    "WHEN 'hours_per_viewer' THEN 'Часов / зрителя PL1'",
+    "WHEN 'fill_rate' THEN 'Заполняемость рекламы'",
+    "WHEN 'share_pl2_annual' THEN 'Доля годовых оплат PL2'",
+    "WHEN 'refund_count' THEN 'Количество возвратов'",
+    "ELSE metric END metric_label,metric,branch,CASE WHEN decision='Пул' THEN 'В десятке' ELSE 'Резерв' END decision,",
+    "CAST(impact AS DOUBLE) impact,reason",
+    "FROM audit,params WHERE decision IN ('Пул','Резерв') AND (b='all' OR branch=b) AND (d='all' OR decision=d) ORDER BY impact DESC,ord"
   ],
   "grain": "Одна строка на показатель",
   "dateRole": "Фиксированный срез исследования: 2025, сравнение с 2024. Общий период не применяется.",
   "filters": [],
-  "limitation": "Решения и точные сценарии C60 взяты из проверенного реестра Zetflix-Audit(1).ipynb, 16.12.2026, main 8433b2a4. Это зафиксированный результат исследования, независимые сценарии не являются прогнозом и не складываются.",
+  "limitation": "Зафиксированные решения и оценка C60 из Zetflix-Audit(1).ipynb, 16.12.2026. Каждый сценарий оценивает изменение только одной метрики до 20% в благоприятную сторону при прочих равных, с ограничениями модели. Эффекты не складываются и не являются прогнозом. Решение также учитывает управляемость, данные и независимость.",
   "fields": {
-    "short_name": {
-      "label": "Метрика",
-      "unit": "text"
-    },
-    "branch": {
-      "label": "Ветка",
+    "metric": {
+      "label": "Полное название",
       "unit": "text"
     },
     "decision": {
       "label": "Решение",
       "unit": "text"
     },
-    "metric": {
-      "label": "Полное название",
+    "impact": {
+      "label": "Условный прирост, ₽",
+      "unit": "rub"
+    },
+    "branch": {
+      "label": "Направление",
       "unit": "text"
     },
     "reason": {
-      "label": "Обоснование",
+      "label": "Почему принято решение",
       "unit": "text"
     },
-    "chosen": {
-      "label": "Выбрано",
-      "unit": "rub"
-    },
-    "reserve": {
-      "label": "Резерв",
-      "unit": "rub"
+    "metric_label": {
+      "label": "Метрика",
+      "unit": "text"
     }
   },
   "localFilters": [
@@ -101,7 +118,7 @@ export default {
       "options": [
         {
           "value": "all",
-          "label": "Все"
+          "label": "Все направления"
         },
         {
           "value": "SVOD",
@@ -127,11 +144,11 @@ export default {
       "options": [
         {
           "value": "all",
-          "label": "Все"
+          "label": "Все решения"
         },
         {
           "value": "Пул",
-          "label": "Выбрано"
+          "label": "В десятке"
         },
         {
           "value": "Резерв",
