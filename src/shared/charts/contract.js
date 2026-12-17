@@ -47,6 +47,7 @@ export function validateChart(raw, catalog = datasets) {
     'series',
     'columns',
     'columnBars',
+    'detailFields',
     'pointLabel',
     'localFilters',
     'totals',
@@ -83,6 +84,15 @@ export function validateChart(raw, catalog = datasets) {
     throw new Error('Некорректные локальные фильтры');
   availableLocalFilters(raw, catalog);
   const validField = (f) => typeof f === 'string' && Object.hasOwn(fields, f);
+  if (
+    raw.detailFields !== undefined &&
+    (!['bar', 'line', 'pie'].includes(raw.template) ||
+      !Array.isArray(raw.detailFields) ||
+      raw.detailFields.length > 24 ||
+      new Set(raw.detailFields).size !== raw.detailFields.length ||
+      raw.detailFields.some((field) => !validField(field)))
+  )
+    throw new Error('Некорректные поля детализации графика');
   const extra = extraFields[raw.template];
   if (
     Object.values(extraFields).some((field) => field !== extra && raw[field] !== undefined) ||
@@ -209,6 +219,7 @@ export function tableFields(definition) {
         definition.pointLabel,
         ...extensionFields(definition),
         ...definition.series.map((s) => s.field),
+        ...(definition.detailFields || []),
       ].filter(Boolean),
     ),
   ];
