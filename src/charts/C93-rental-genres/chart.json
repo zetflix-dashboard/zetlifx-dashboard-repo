@@ -1,0 +1,17 @@
+{
+  "id": "C93",
+  "title": "Каталог по жанрам · июль–декабрь 2025",
+  "question": "Есть ли в аренде фильм любимого жанра на первое число месяца?",
+  "dataset": "rentalGenres",
+  "template": "heatmap",
+  "localFilters": [
+    "age"
+  ],
+  "dimension": "mon",
+  "series": [
+    {
+      "field": "coverage"
+    }
+  ],
+  "category": "genre"
+}
