@@ -1,5 +1,5 @@
 export default {
-  "label": "Доход и расходы на тест при разном росте конверсии в аренду, п. п.",
+  "label": "Предельный бюджет рекомендаций в зависимости от числа дополнительных покупателей",
   "sources": [
     "billing_channels.parquet",
     "content_licenses.parquet",
@@ -9,8 +9,7 @@ export default {
     "viewing_daily.parquet"
   ],
   "sql": [
-    "WITH cfg AS (SELECT coalesce(try_cast(? AS INTEGER),5000) AS costRub,",
-    " coalesce(try_cast(? AS INTEGER),50) AS sharePct,coalesce(try_cast(? AS DOUBLE),0) AS lossRub,",
+    "WITH cfg AS (SELECT coalesce(try_cast(? AS INTEGER),100) AS sharePct,coalesce(try_cast(? AS DOUBLE),0) AS lossRub,",
     " coalesce(try_cast(? AS INTEGER),9999) AS ageLimit), views2025 AS (",
     " SELECT v.user_id, v.view_date::DATE AS d,v.title_id,v.plan_id,round(v.hours_watched*100) AS hrs",
     " FROM read_parquet('viewing_daily.parquet') v JOIN read_parquet('users.parquet') u USING(user_id)",
@@ -50,112 +49,65 @@ export default {
     " FROM contacts c JOIN pool p USING(user_id) LEFT JOIN firstBuy b USING(user_id) LEFT JOIN facts m ON p.user_id=m.user_id",
     " GROUP BY 1,2,3,4",
     "), scenario AS (",
-    " SELECT floor(count(*)*sharePct/100.0)::INTEGER AS assigned,avg(firstNet)::DOUBLE AS contribution,",
-    " costRub, costRub+lossRub AS expense FROM people CROSS JOIN cfg GROUP BY sharePct,costRub,lossRub",
-    "), planValues AS (",
-    " SELECT *,ceil(expense/nullif(contribution,0))::INTEGER AS needed,assigned*pp/100.0 AS extraBuyers",
-    " FROM scenario CROSS JOIN (VALUES (0.0),(0.5),(1.0),(1.5),(2.0),(2.5),(3.0)) steps(pp)",
+    " SELECT floor(count(*)*sharePct/100.0)::INTEGER AS assigned,avg(firstNet)::DOUBLE AS contribution, lossRub",
+    " FROM people CROSS JOIN cfg GROUP BY sharePct,lossRub",
+    "), annual AS (",
+    " SELECT count(DISTINCT user_id) AS buyers FROM rentals25 JOIN read_parquet('users.parquet') USING(user_id) WHERE NOT is_test",
     ")",
-    "SELECT pp::DOUBLE AS lift,assigned,extraBuyers::DOUBLE AS added,extraBuyers*contribution AS gross,",
-    " extraBuyers*contribution-expense AS profit,expense::DOUBLE AS cost,needed,replace(printf('%.3f',100.0*needed/nullif(assigned,0)),'.',',') AS threshold, ((SELECT count(DISTINCT user_id) FROM rentals25 JOIN read_parquet('users.parquet') USING(user_id) WHERE NOT is_test)+needed)::INTEGER AS target, greatest(0,extraBuyers*contribution-(expense-costRub)) AS ceilingRub",
-    "FROM planValues ORDER BY pp"
+    "SELECT n AS added, assigned, replace(printf('%.3f',100.0*n/nullif(assigned,0)),'.',',') AS lift, n*contribution AS gross,",
+    " (buyers+n)::INTEGER AS target, CASE WHEN n*contribution>=lossRub THEN n*contribution-lossRub ELSE NULL END AS ceilingRub",
+    "FROM scenario CROSS JOIN annual CROSS JOIN (VALUES (0),(10),(20),(30),(40),(50),(60)) steps(n) ORDER BY n"
   ],
-  "grain": "Один сценарий на строку. Разница конверсий к декабрю относительно обычной витрины",
+  "grain": "Одна строка на сценарий прироста числа покупателей первой аренды за год",
   "dateRole": "Данные за 2025 год. Фильтр периода на эти данные не влияет.",
   "filters": [],
-  "limitation": "Расходы на запуск и обслуживание условны. При 50% охвата из 8 476 человек в тесте 4 238. Считаем одну дополнительную сделку на человека, без повторов. При 5 000 ₽ нужны 43 дополнительных покупателя. При потере одного продления вычитаем 340,16 ₽ один раз. Лимит расходов равен дополнительному вкладу за вычетом потерь, минимум 0 ₽. Если потери выше вклада, даже бесплатный запуск убыточен. Цель за год равна 11 486 плюс минимум покупателей для окупаемости. Доли группы 100% соответствуют полному запуску без контроля.",
+  "limitation": "Учебный датасет БПМ4, T13. Сметы и данных о показах нет. По горизонтали сценарии прироста, а не прогноз. На одного дополнительного покупателя считаем одну аренду со средним вкладом выбранной группы. Лимит на запуск и обслуживание равен приросту вклада за вычетом потерь. Пропуск означает, что даже нулевые расходы не покрывают потери. Одно потерянное продление оценено в 340,16 ₽. Размер группы меняет требуемый рост конверсии в таблице. Полный охват не оставляет контрольной группы. Для проверки связать назначение варианта, показ, открытие и оплату по пользователю, фильму и времени. Сравнить все аренды на участника, продления и рекламу с контролем.",
   "fields": {
-    "lift": {
-      "label": "Рост, п. п.",
-      "unit": "number"
-    },
-    "assigned": {
-      "label": "Размер группы",
-      "unit": "users"
-    },
     "added": {
-      "label": "Прирост, чел.",
-      "unit": "number"
-    },
-    "gross": {
-      "label": "Дополнительный доход от аренды",
-      "unit": "rub"
-    },
-    "profit": {
-      "label": "Результат",
-      "unit": "rub"
-    },
-    "needed": {
-      "label": "Нужно покупателей",
-      "unit": "users"
-    },
-    "threshold": {
-      "label": "Порог, п. п.",
-      "unit": "text"
-    },
-    "cost": {
-      "label": "Расходы и потери",
-      "unit": "rub"
-    },
-    "target": {
-      "label": "За год для окупаемости",
+      "label": "Дополнительные покупатели",
       "unit": "users"
     },
     "ceilingRub": {
-      "label": "Лимит расходов",
+      "label": "Предельный бюджет, ₽",
       "unit": "rub"
+    },
+    "assigned": {
+      "label": "Зрители в группе",
+      "unit": "users"
+    },
+    "lift": {
+      "label": "Рост конверсии, п. п.",
+      "unit": "text"
+    },
+    "gross": {
+      "label": "Вклад до потерь",
+      "unit": "rub"
+    },
+    "target": {
+      "label": "Покупатели за год",
+      "unit": "users"
     }
   },
   "localFilters": [
-    {
-      "id": "spend",
-      "label": "Расходы",
-      "options": [
-        {
-          "value": "all",
-          "label": "5 000 ₽ (пример)"
-        },
-        {
-          "value": "931",
-          "label": "931 ₽"
-        },
-        {
-          "value": "0",
-          "label": "0 ₽"
-        },
-        {
-          "value": "1000",
-          "label": "1 000 ₽"
-        },
-        {
-          "value": "10000",
-          "label": "10 000 ₽"
-        },
-        {
-          "value": "20000",
-          "label": "20 000 ₽"
-        }
-      ]
-    },
     {
       "id": "share",
       "label": "Размер группы",
       "options": [
         {
           "value": "all",
-          "label": "50%"
+          "label": "100% аудитории"
         },
         {
           "value": "25",
-          "label": "25%"
+          "label": "25% аудитории"
+        },
+        {
+          "value": "50",
+          "label": "50% аудитории"
         },
         {
           "value": "75",
-          "label": "75%"
-        },
-        {
-          "value": "100",
-          "label": "100%"
+          "label": "75% аудитории"
         }
       ]
     },
@@ -165,11 +117,11 @@ export default {
       "options": [
         {
           "value": "all",
-          "label": "Нет"
+          "label": "Без потерь"
         },
         {
           "value": "340.16",
-          "label": "1 продление"
+          "label": "Потеря 1 продления"
         }
       ]
     },
