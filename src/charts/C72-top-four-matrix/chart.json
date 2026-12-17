@@ -1,0 +1,13 @@
+{
+  "id": "C72",
+  "title": "Почему выбрали эти четыре метрики",
+  "question": "Что стало решающим для каждой из десяти метрик C59?",
+  "dataset": "topFourMatrix",
+  "template": "table",
+  "columns": [
+    "decision",
+    "metric",
+    "reason",
+    "code"
+  ]
+}

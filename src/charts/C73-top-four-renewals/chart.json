@@ -1,0 +1,13 @@
+{
+  "id": "C73",
+  "title": "Разрыв в оплатах за первые полгода · месяцы",
+  "question": "Сколько из 747 месяцев разрыва приходится на каждый стартовый тариф?",
+  "dataset": "topFourRenewals",
+  "template": "pie",
+  "dimension": "tariff",
+  "series": [
+    {
+      "field": "gap"
+    }
+  ]
+}

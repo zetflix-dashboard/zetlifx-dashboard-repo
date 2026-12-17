@@ -1,0 +1,19 @@
+{
+  "id": "C74",
+  "title": "Премиум · месяцы оплаты на нового клиента",
+  "question": "Повторяется ли снижение у клиентов PL2 по каналам и кварталам?",
+  "dataset": "topFourChannels",
+  "template": "bar",
+  "dimension": "segment",
+  "series": [
+    {
+      "field": "prior"
+    },
+    {
+      "field": "currentValue"
+    }
+  ],
+  "presentation": {
+    "labels": true
+  }
+}

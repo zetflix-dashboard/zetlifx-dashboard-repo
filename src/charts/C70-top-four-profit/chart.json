@@ -1,0 +1,14 @@
+{
+  "id": "C70",
+  "title": "От убытка к прибыли · млн ₽",
+  "question": "За счёт чего операционная прибыль выросла на 4,397 млн ₽?",
+  "dataset": "topFourProfit",
+  "template": "waterfall",
+  "dimension": "stage",
+  "stepType": "kind",
+  "series": [
+    {
+      "field": "millions"
+    }
+  ]
+}

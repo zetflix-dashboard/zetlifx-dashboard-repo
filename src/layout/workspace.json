@@ -547,6 +547,139 @@
           "h": 8
         }
       ]
+    },
+    {
+      "id": "top-four-selection-2025",
+      "title": "ТОП-4 из 10",
+      "widgets": [
+        {
+          "type": "heading",
+          "title": "ТОП-4   /   Отбор 10 → 4   ·   Фиксированный период 2024–2025",
+          "instanceId": "top4-heading-0",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "top4-c70",
+          "chartId": "C70",
+          "x": 0,
+          "y": 1,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "instanceId": "top4-c71",
+          "chartId": "C71",
+          "x": 6,
+          "y": 1,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "instanceId": "top4-c72",
+          "chartId": "C72",
+          "x": 0,
+          "y": 7,
+          "w": 12,
+          "h": 9
+        },
+        {
+          "type": "heading",
+          "title": "01   Продления   /   На Премиум приходится 569 из 747 недостающих месяцев",
+          "instanceId": "top4-heading-16",
+          "x": 0,
+          "y": 16,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "top4-c73",
+          "chartId": "C73",
+          "x": 0,
+          "y": 17,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "instanceId": "top4-c74",
+          "chartId": "C74",
+          "x": 6,
+          "y": 17,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "type": "heading",
+          "title": "02   Смена тарифа   /   В марте 2025 года на PL1 перешли 264 из 4 766 клиентов",
+          "instanceId": "top4-heading-23",
+          "x": 0,
+          "y": 23,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "top4-c75",
+          "chartId": "C75",
+          "x": 0,
+          "y": 24,
+          "w": 12,
+          "h": 7
+        },
+        {
+          "type": "heading",
+          "title": "03   Первая оплата   /   После отказа 485 из 728 клиентов всё же заплатили",
+          "instanceId": "top4-heading-31",
+          "x": 0,
+          "y": 31,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "top4-c76",
+          "chartId": "C76",
+          "x": 0,
+          "y": 32,
+          "w": 12,
+          "h": 6
+        },
+        {
+          "type": "heading",
+          "title": "04   Аренда   /   Разница −0,59 п.п.   ·   95% интервал от −1,34 до +0,17 п.п. включает ноль",
+          "instanceId": "top4-heading-38",
+          "x": 0,
+          "y": 38,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "top4-c77",
+          "chartId": "C77",
+          "x": 0,
+          "y": 39,
+          "w": 12,
+          "h": 6
+        },
+        {
+          "type": "heading",
+          "title": "Сценарий   /   Что изменится, если устранить 10% разрыва или отказов",
+          "instanceId": "top4-heading-45",
+          "x": 0,
+          "y": 45,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "top4-c78",
+          "chartId": "C78",
+          "x": 0,
+          "y": 46,
+          "w": 12,
+          "h": 5
+        }
+      ],
+      "color": "purple"
     }
   ],
   "removedCharts": ["C03", "C14", "C15", "C20", "C62"]

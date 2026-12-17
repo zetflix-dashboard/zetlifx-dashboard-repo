@@ -1,0 +1,16 @@
+{
+  "id": "C71",
+  "title": "Из 10 кандидатов в работу перешли 4",
+  "question": "Какие направления дали два приоритета и две гипотезы?",
+  "dataset": "topFourSelection",
+  "template": "sankey",
+  "sourceTitle": "Направление",
+  "targetTitle": "Решение",
+  "dimension": "branch",
+  "target": "decision",
+  "series": [
+    {
+      "field": "qty"
+    }
+  ]
+}

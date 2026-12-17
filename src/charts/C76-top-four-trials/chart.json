@@ -1,0 +1,16 @@
+{
+  "id": "C76",
+  "title": "После первого отказа · оплата в течение 30 дней",
+  "question": "После каких отказов стоит напомнить о списании или предложить смену карты?",
+  "dataset": "topFourTrials",
+  "template": "sankey",
+  "sourceTitle": "Причина отказа",
+  "targetTitle": "В течение 30 дней",
+  "dimension": "reason",
+  "target": "outcome",
+  "series": [
+    {
+      "field": "clients"
+    }
+  ]
+}

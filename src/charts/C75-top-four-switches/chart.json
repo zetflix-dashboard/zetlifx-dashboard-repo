@@ -1,0 +1,19 @@
+{
+  "id": "C75",
+  "title": "Доля первых переходов с Премиума на Базовый · по месяцам",
+  "question": "Как изменились переходы после повышения цен 1 марта 2025 года?",
+  "dataset": "topFourSwitches",
+  "template": "bar",
+  "dimension": "mo",
+  "series": [
+    {
+      "field": "prior"
+    },
+    {
+      "field": "currentValue"
+    }
+  ],
+  "presentation": {
+    "labels": true
+  }
+}
