@@ -1,5 +1,5 @@
 export default {
-  "label": "Аренда · Каталог по жанрам · июль–декабрь 2025",
+  "label": "Доступность фильмов для аренды по жанрам и месяцам во втором полугодии 2025 года",
   "sources": [
     "content_licenses.parquet",
     "content_titles.parquet",
@@ -39,8 +39,8 @@ export default {
     " max(CASE WHEN dt BETWEEN starts AND ends AND dt>=released AND dt-released<=ageLimit THEN 100 ELSE 0 END) AS coverage",
     "FROM snapshots s LEFT JOIN rights r USING(genre) CROSS JOIN cfg GROUP BY dt,s.genre ORDER BY dt,s.genre"
   ],
-  "grain": "Месяц × любимый жанр по часам просмотра за январь–июнь",
-  "dateRole": "Фиксированные срезы 2024–2025 гг. Общий фильтр периода не применяется.",
+  "grain": "Месяц и любимый жанр по часам просмотра за первое полугодие",
+  "dateRole": "Данные за 2025 год. Фильтр периода на эти данные не влияет.",
   "filters": [],
   "limitation": "На начало месяца исключены уже купившие. Внутри жанра права общие, поэтому доля составляет 0 или 100%. Выберите любой срок, чтобы увидеть весь каталог.",
   "fields": {
@@ -60,7 +60,7 @@ export default {
   "localFilters": [
     {
       "id": "age",
-      "label": "После релиза",
+      "label": "Срок с даты релиза",
       "options": [
         {
           "value": "all",

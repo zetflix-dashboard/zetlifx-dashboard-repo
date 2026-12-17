@@ -1,5 +1,5 @@
 export default {
-  "label": "Аренда · Вклад аренды по сегментам · второе полугодие 2025",
+  "label": "Доход от аренды на покупателя и на зрителя во втором полугодии 2025 года",
   "sources": [
     "billing_channels.parquet",
     "content_licenses.parquet",
@@ -48,22 +48,22 @@ export default {
     " FROM contacts c JOIN pool p USING(user_id) LEFT JOIN firstBuy b USING(user_id) LEFT JOIN facts m ON p.user_id=m.user_id",
     " GROUP BY 1,2,3,4",
     ")",
-    "SELECT coalesce(tariff||' · '||['<5 ч','5–<20 ч','20+ ч'][bucket],'Все') AS segment,",
+    "SELECT coalesce(tariff||', '||['<5 ч','5 ч и более, но меньше 20 ч','от 20 ч'][bucket],'Все') AS segment,",
     " count(*)::INTEGER AS reach,count(firstNet)::INTEGER AS buyers,100.0*count(firstNet)/count(*) AS conversion,",
     " avg(firstNet)::DOUBLE AS firstMargin,avg(net)::DOUBLE AS perViewer,0.01*count(*)*avg(firstNet)::DOUBLE AS budget",
     "FROM people GROUP BY GROUPING SETS ((tariff,bucket),()) ORDER BY tariff NULLS FIRST,bucket"
   ],
   "grain": "Первый возможный контакт до покупки. Основной тариф и часы просмотра до июля",
-  "dateRole": "Фиксированные срезы 2024–2025 гг. Общий фильтр периода не применяется.",
+  "dateRole": "Данные за 2025 год. Фильтр периода на эти данные не влияет.",
   "filters": [],
-  "limitation": "Первая сделка — средний вклад на покупателя. Все сделки — вклад всех аренд на зрителя с учётом нулей. Контакты оценены по просмотрам, фактическое влияние неизвестно.",
+  "limitation": "Из оплаты вычли долю студии и комиссии. Доход от первой аренды делим на число покупателей, доход от всех аренд делим на всех зрителей группы.",
   "fields": {
     "segment": {
       "label": "Сегмент",
       "unit": "text"
     },
     "reach": {
-      "label": "Охват",
+      "label": "Могли получить рекомендацию",
       "unit": "users"
     },
     "buyers": {
@@ -75,22 +75,22 @@ export default {
       "unit": "percent"
     },
     "firstMargin": {
-      "label": "Первая сделка",
+      "label": "Доход с первой аренды",
       "unit": "rub"
     },
     "perViewer": {
-      "label": "Все на зрителя",
+      "label": "Доход на зрителя",
       "unit": "rub"
     },
     "budget": {
-      "label": "Вклад при +1 п. п.",
+      "label": "Доход при росте на 1 п. п.",
       "unit": "rub"
     }
   },
   "localFilters": [
     {
       "id": "age",
-      "label": "После релиза",
+      "label": "Срок с даты релиза",
       "options": [
         {
           "value": "all",

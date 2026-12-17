@@ -1,5 +1,5 @@
 export default {
-  "label": "Аренда · От зрителей подписки до возможного показа · 2025",
+  "label": "Скольким подписчикам можно было предложить аренду фильма любимого жанра в 2025 году",
   "sources": [
     "content_licenses.parquet",
     "content_titles.parquet",
@@ -40,15 +40,15 @@ export default {
     " WHERE p.bought IS NULL OR v.d<p.bought GROUP BY p.user_id",
     ")",
     "SELECT stage,n::INTEGER AS viewers FROM (",
-    " SELECT 1 AS pos,'Без аренды' AS stage,count(*) AS n FROM pool",
-    " UNION ALL SELECT 2,'Есть фильм за полугодие',count(*) FROM pool WHERE genre IN (SELECT genre FROM days)",
-    " UNION ALL SELECT 3,'Возможен показ',count(*) FROM contacts",
+    " SELECT 1 AS pos,'Не арендовали в первом полугодии' AS stage,count(*) AS n FROM pool",
+    " UNION ALL SELECT 2,'В аренде был фильм любимого жанра',count(*) FROM pool WHERE genre IN (SELECT genre FROM days)",
+    " UNION ALL SELECT 3,'Фильм доступен в день просмотра',count(*) FROM contacts",
     ") ORDER BY pos"
   ],
-  "grain": "Уникальные зрители PL1 и PL2 без аренды за январь–июнь",
-  "dateRole": "Фиксированные срезы 2024–2025 гг. Общий фильтр периода не применяется.",
+  "grain": "Уникальные зрители PL1 и PL2 без аренды за первое полугодие",
+  "dateRole": "Данные за 2025 год. Фильтр периода на эти данные не влияет.",
   "filters": [],
-  "limitation": "Фильм любимого жанра должен быть доступен по лицензии. Возможность показа оценена по дню просмотра подписки строго до первой аренды. Фактических показов нет.",
+  "limitation": "Для каждого подписчика определили любимый жанр по времени просмотра за первое полугодие. Затем проверили, был ли фильм этого жанра доступен в аренду в день просмотра по подписке во втором полугодии до первой аренды. Данных о показах рекомендаций нет.",
   "fields": {
     "stage": {
       "label": "Этап",
@@ -62,7 +62,7 @@ export default {
   "localFilters": [
     {
       "id": "age",
-      "label": "После релиза",
+      "label": "Срок с даты релиза",
       "options": [
         {
           "value": "all",
