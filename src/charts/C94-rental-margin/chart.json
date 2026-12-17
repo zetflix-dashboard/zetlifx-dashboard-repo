@@ -1,0 +1,31 @@
+{
+  "id": "C94",
+  "title": "Вклад аренды по сегментам · второе полугодие 2025",
+  "question": "Сколько остаётся после выплат студии и комиссий на покупателя и на зрителя?",
+  "dataset": "rentalMargin",
+  "template": "table",
+  "localFilters": [
+    "age"
+  ],
+  "columns": [
+    "segment",
+    "reach",
+    "buyers",
+    "conversion",
+    "firstMargin",
+    "perViewer",
+    "budget"
+  ],
+  "tableOptions": {
+    "precision": {
+      "conversion": 2,
+      "perViewer": 2,
+      "firstMargin": 2
+    },
+    "format": {
+      "reach": {
+        "type": "bar"
+      }
+    }
+  }
+}
