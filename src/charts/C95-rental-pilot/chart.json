@@ -1,31 +1,27 @@
 {
   "id": "C95",
-  "title": "Доход и расходы на тест при разном росте конверсии в аренду, п. п.",
-  "question": "При каком росте конверсии дополнительный доход от первой аренды покроет расходы на тест и потери от отмены продлений?",
+  "title": "Предельный бюджет рекомендаций в зависимости от числа дополнительных покупателей",
+  "question": "Сколько можно потратить на рекомендации без скидки при заданном приросте числа покупателей первой аренды в году?",
   "dataset": "rentalPilot",
   "template": "line",
   "localFilters": [
-    "spend",
     "share",
     "loss",
     "age"
   ],
-  "dimension": "lift",
+  "dimension": "added",
   "series": [
     {
-      "field": "gross"
-    },
-    {
-      "field": "cost"
+      "field": "ceilingRub"
     }
   ],
   "detailFields": [
     "assigned",
-    "added",
-    "profit",
-    "needed",
-    "threshold",
-    "target",
-    "ceilingRub"
-  ]
+    "lift",
+    "gross",
+    "target"
+  ],
+  "presentation": {
+    "labels": true
+  }
 }
