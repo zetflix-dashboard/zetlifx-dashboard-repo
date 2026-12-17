@@ -19,10 +19,15 @@
   },
   "detailFields": [
     "base24",
+    "buyers24",
     "pct24",
     "base25",
+    "actual",
     "pct25",
     "expected",
-    "actual"
+    "orders24",
+    "orders25",
+    "net24",
+    "net25"
   ]
 }
