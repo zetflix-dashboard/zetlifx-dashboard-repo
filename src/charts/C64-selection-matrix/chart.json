@@ -1,7 +1,7 @@
 {
   "id": "C64",
   "title": "Матрица решений по 48 метрикам",
-  "question": "Почему каждый из 48 узлов выбран, оставлен в резерве или исключён?",
+  "question": "Почему каждая метрика выбрана, в резерве или исключена? Условный прирост операционной прибыли - эффект улучшения одной метрики до 20% при прочих равных, не прогноз. Полные обоснования доступны через «Столбцы», затем наведите на ячейку.",
   "dataset": "selectionMatrix",
   "template": "table",
   "columns": [
@@ -15,6 +15,8 @@
     "independent",
     "fact",
     "reason",
+    "metric_full",
+    "reason_full",
     "metric_id"
   ],
   "localFilters": ["branch", "decision", "quality"],
@@ -23,8 +25,8 @@
     "search": true,
     "count": true,
     "columnVisibility": true,
-    "sticky": 1,
-    "defaultHiddenColumns": ["metric_id"],
+    "sticky": 0,
+    "defaultHiddenColumns": ["metric_full", "reason_full", "metric_id"],
     "format": {
       "impact": {
         "type": "bar"
