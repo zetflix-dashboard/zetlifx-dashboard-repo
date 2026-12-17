@@ -1,0 +1,19 @@
+{
+  "id": "C75",
+  "title": "Первая наблюдаемая аренда · доля зрителей по часам просмотра",
+  "question": "Как часто зрители подписки арендовали фильм в июле–декабре?",
+  "dataset": "topFourRentals",
+  "template": "bar",
+  "dimension": "segment",
+  "series": [
+    {
+      "field": "prior"
+    },
+    {
+      "field": "currentValue"
+    }
+  ],
+  "presentation": {
+    "labels": true
+  }
+}

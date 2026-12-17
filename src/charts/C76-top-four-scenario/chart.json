@@ -1,0 +1,24 @@
+{
+  "id": "C76",
+  "title": "Сценарий 10% · как изменятся годовые показатели",
+  "question": "Что изменится, если устранить десятую часть каждого разрыва или отказов?",
+  "dataset": "topFourScenario",
+  "template": "table",
+  "columns": [
+    "metric",
+    "changeText",
+    "baseline",
+    "goal",
+    "growth"
+  ],
+  "columnBars": [
+    "growth"
+  ],
+  "tableOptions": {
+    "precision": {
+      "baseline": 5,
+      "goal": 5,
+      "growth": 3
+    }
+  }
+}
