@@ -1,3 +1,5 @@
+import { attachScreening } from './screening.js';
+import './screening.css';
 import * as echarts from 'echarts/core';
 import './template-styles.css';
 import {
@@ -72,7 +74,10 @@ export class ChartManager {
     overlay.className = 'widget-overlay';
     overlay.setAttribute('role', 'status');
     container.append(node, overlay);
+    const screening = attachScreening(container, definition);
+    if (screening && definition.id === 'C80') node.classList.add('screening-steps');
     const session = {
+      screening,
       definition,
       localFilters: validateLocalFilters(definition, localFilters, this.catalog),
       node,
@@ -308,6 +313,7 @@ export class ChartManager {
     s.chart = null;
     s.node.replaceChildren();
     s.rows = null;
+    s.screening?.([]);
     try {
       const rows = validateRows(
         await this.sources.query(s.definition.dataset, this.filters.get(), s.localFilters, {
@@ -318,7 +324,7 @@ export class ChartManager {
         this.catalog,
       );
       if (this.sessions.get(id) !== s || request !== s.request) return;
-      s.rows = rows;
+      s.rows = s.screening ? s.screening(rows) : rows;
       if (
         s.definition.template === 'sankey' &&
         s.focusSource !== null &&

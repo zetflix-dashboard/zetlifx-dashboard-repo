@@ -287,6 +287,9 @@ export function renderAnalyticalTable(
   const body = table.createTBody();
   for (const entry of entries.slice(state.page * pageSize, (state.page + 1) * pageSize)) {
     const tr = body.insertRow();
+    const screening = d.ref?.startsWith('screening-');
+    if (screening && entry.values.decision)
+      tr.dataset.pick = entry.values.decision === 'В десятке' ? 'yes' : 'no';
     if (entry.hasChildren) tr.className = 'analytics-parent';
     const rowExtent =
       pivot && d.pivot.heat === 'row'
@@ -296,6 +299,8 @@ export function renderAnalyticalTable(
       const cell = tr.insertCell(),
         value = entry.values[c.id];
       pin(cell, i);
+      if (screening && c.id === 'reason') cell.classList.add('screening-reason');
+      if (screening && c.id === 'decision') cell.classList.add('screening-decision');
       cell.textContent =
         value == null && t.nullText?.[c.id]
           ? entry.values[t.nullText[c.id]] || '—'

@@ -1,0 +1,38 @@
+{
+  "id": "C81",
+  "title": "21 кандидат · условный прирост операционной прибыли за 2025 год",
+  "question": "На сколько изменилась бы прибыль, если одну метрику улучшить до 20% при прочих равных? Сравните эффект и решение: высокий эффект сам по себе не означает выбор метрики.",
+  "dataset": "selectionSensitivity",
+  "template": "table",
+  "columns": [
+    "metric_label",
+    "decision",
+    "impact",
+    "reason",
+    "branch",
+    "metric"
+  ],
+  "localFilters": [
+    "branch",
+    "decision"
+  ],
+  "tableOptions": {
+    "pageSize": 25,
+    "search": true,
+    "count": true,
+    "columnVisibility": true,
+    "sticky": 0,
+    "defaultHiddenColumns": [
+      "branch",
+      "metric"
+    ],
+    "format": {
+      "impact": {
+        "type": "bar"
+      }
+    },
+    "barMax": {
+      "impact": 9694596.69
+    }
+  }
+}

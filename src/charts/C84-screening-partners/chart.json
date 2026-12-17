@@ -1,0 +1,19 @@
+{
+  "id": "C84",
+  "title": "Сколько месяцев даст удержание абонентов PL3?",
+  "question": "Сравнение фактических месяцев начисления на абонента, максимума без отключений при тех же датах входа и заданного роста. Если сценарий выше максимума, он невозможен только за счёт удержания.",
+  "dataset": "selectionPartnerCapacity",
+  "template": "bar",
+  "dimension": "metric",
+  "series": [
+    {
+      "field": "avg_months"
+    }
+  ],
+  "localFilters": [
+    "scenario"
+  ],
+  "presentation": {
+    "labels": true
+  }
+}

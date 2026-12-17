@@ -680,6 +680,131 @@
         }
       ],
       "color": "purple"
+    },
+    {
+      "id": "screening-48-to-10",
+      "title": "Первичный отбор · 48 → 10",
+      "color": "green",
+      "widgets": [
+        {
+          "type": "heading",
+          "title": "01   Как выбрать рычаги роста операционной прибыли из 48 показателей?",
+          "instanceId": "screening-heading-0",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "screening-80",
+          "chartId": "C80",
+          "x": 0,
+          "y": 1,
+          "w": 12,
+          "h": 5
+        },
+        {
+          "type": "heading",
+          "title": "02   Как изменится прибыль, если улучшить один показатель?",
+          "instanceId": "screening-heading-6",
+          "x": 0,
+          "y": 6,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "screening-81",
+          "chartId": "C81",
+          "x": 0,
+          "y": 7,
+          "w": 12,
+          "h": 11
+        },
+        {
+          "type": "heading",
+          "title": "03   Сохраняется ли вывод при сопоставимых условиях?",
+          "instanceId": "screening-heading-18",
+          "x": 0,
+          "y": 18,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "screening-82",
+          "chartId": "C82",
+          "x": 0,
+          "y": 19,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "instanceId": "screening-83",
+          "chartId": "C83",
+          "x": 6,
+          "y": 19,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "type": "heading",
+          "title": "04   Какой рост возможен при текущих ограничениях?",
+          "instanceId": "screening-heading-25",
+          "x": 0,
+          "y": 25,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "screening-84",
+          "chartId": "C84",
+          "x": 0,
+          "y": 26,
+          "w": 5,
+          "h": 7
+        },
+        {
+          "instanceId": "screening-85",
+          "chartId": "C85",
+          "x": 5,
+          "y": 26,
+          "w": 7,
+          "h": 7
+        },
+        {
+          "type": "heading",
+          "title": "05   Какие 10 метрик передаём на следующий этап?",
+          "instanceId": "screening-heading-33",
+          "x": 0,
+          "y": 33,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "screening-86",
+          "chartId": "C86",
+          "x": 0,
+          "y": 34,
+          "w": 12,
+          "h": 7
+        },
+        {
+          "type": "heading",
+          "title": "Справочно   /   Как принимали решение по каждому показателю",
+          "instanceId": "screening-heading-41",
+          "x": 0,
+          "y": 41,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "screening-87",
+          "chartId": "C87",
+          "x": 0,
+          "y": 42,
+          "w": 12,
+          "h": 9
+        }
+      ]
     }
   ],
   "removedCharts": ["C03", "C14", "C15", "C20", "C62"]

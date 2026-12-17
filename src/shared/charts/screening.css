@@ -1,0 +1,64 @@
+.screening-plot {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.screening-plot .widget-chart {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+.screening-guide, .screening-note {
+  padding: 3px 9px;
+  font-size: 13px;
+  line-height: 1.48;
+  color: var(--chart-text);
+  max-height: 25%;
+  overflow: auto;
+}
+.screening-note {
+  padding: 10px 13px;
+  border-inline-start: 3px solid var(--table-bar-0);
+  background: color-mix(in srgb, var(--table-bar-0) 9%, transparent);
+  color: var(--ink);
+  border-radius: 0 6px 6px 0;
+}
+.screening-note:empty { display: none; }
+.screening-plot .analytical-table {
+  table-layout: auto;
+  width: 100%;
+}
+.screening-plot .analytical-table :is(td, th) {
+  min-width: 116px;
+  max-width: 345px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.screening-plot .analytical-table td {
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.screening-plot .analytical-table td:first-child { min-width: 195px; }
+.screening-plot .analytical-table td.numeric { white-space: nowrap; }
+.screening-plot .analytical-table .screening-reason { min-width: 265px; max-width: 560px; }
+.screening-plot .analytical-table tr[data-pick='yes'] .cell-bar { --bar-color: #379d7b; }
+.screening-plot .analytical-table tr[data-pick='no'] .cell-bar { --bar-color: #899399; }
+.screening-plot tr[data-pick] .screening-decision { font-weight: 600; }
+.screening-plot tr[data-pick] .screening-decision::before {
+  content: '';
+  display: inline-block;
+  background: #899399;
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  margin-right: 7px;
+}
+.screening-plot tr[data-pick='yes'] .screening-decision::before { background: #379d7b; }
+@media (max-width: 760px) {
+  .screening-plot { gap: 3px; }
+  .screening-guide, .screening-note { font-size: 12px; padding: 5px 7px; }
+  .screening-plot:has(.screening-steps) { overflow-x: auto; }
+  .screening-plot .screening-steps:not(.table-view) { min-width: 740px; }
+}

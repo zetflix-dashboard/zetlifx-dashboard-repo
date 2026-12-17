@@ -1,0 +1,19 @@
+{
+  "id": "C83",
+  "title": "Как выбор базы меняет долю вернувшихся?",
+  "question": "Какая доля неактивных на 1 января бывших плательщиков вернулась за год? Сравним исходную базу C59 и клиентов, чья история уже была известна на 1 января.",
+  "dataset": "selectionReactivation",
+  "template": "bar",
+  "dimension": "metric",
+  "series": [
+    {
+      "field": "pct24"
+    },
+    {
+      "field": "pct25"
+    }
+  ],
+  "presentation": {
+    "labels": true
+  }
+}

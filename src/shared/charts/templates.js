@@ -1,3 +1,4 @@
+import { styleScreening } from './screening.js';
 import { stackedOption, bubbleOption } from './analyticalOptions.js';
 import { renderAnalyticalTable } from './analyticalTable.js';
 import { datasets } from '../data/datasets.js';
@@ -156,7 +157,7 @@ export function buildOption(
       ],
     };
   }
-  return {
+  const option = {
     backgroundColor: 'transparent',
     color: theme.palette,
     animation: !reducedMotion,
@@ -248,6 +249,9 @@ export function buildOption(
       };
     }),
   };
+  return definition.ref?.startsWith('screening-')
+    ? styleScreening(option, definition.id, rows, theme)
+    : option;
 }
 const collator = new Intl.Collator('ru', { numeric: true });
 

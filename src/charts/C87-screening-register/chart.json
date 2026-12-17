@@ -1,0 +1,48 @@
+{
+  "id": "C87",
+  "title": "Все 48 показателей дерева прибыли · критерии и обоснования",
+  "question": "Почему каждая метрика выбрана, в резерве или исключена? Условный прирост операционной прибыли - эффект улучшения одной метрики до 20% при прочих равных, не прогноз. Полные обоснования доступны через «Столбцы», затем наведите на ячейку.",
+  "dataset": "selectionMatrix",
+  "template": "table",
+  "columns": [
+    "metric",
+    "branch",
+    "fact",
+    "impact",
+    "decision",
+    "reason",
+    "control",
+    "concrete",
+    "quality",
+    "independent",
+    "metric_full",
+    "reason_full",
+    "metric_id"
+  ],
+  "localFilters": [
+    "branch",
+    "decision",
+    "quality"
+  ],
+  "tableOptions": {
+    "pageSize": 50,
+    "search": true,
+    "count": true,
+    "columnVisibility": true,
+    "sticky": 0,
+    "defaultHiddenColumns": [
+      "control",
+      "concrete",
+      "quality",
+      "independent",
+      "metric_full",
+      "reason_full",
+      "metric_id"
+    ],
+    "format": {
+      "impact": {
+        "type": "bar"
+      }
+    }
+  }
+}
