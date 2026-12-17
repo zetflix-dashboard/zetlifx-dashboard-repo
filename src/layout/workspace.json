@@ -529,6 +529,22 @@
           "y": 68,
           "w": 12,
           "h": 9
+        },
+        {
+          "instanceId": "metric-selection-c68",
+          "chartId": "C68",
+          "x": 0,
+          "y": 77,
+          "w": 12,
+          "h": 8
+        },
+        {
+          "instanceId": "metric-selection-c69",
+          "chartId": "C69",
+          "x": 0,
+          "y": 85,
+          "w": 12,
+          "h": 8
         }
       ]
     }
