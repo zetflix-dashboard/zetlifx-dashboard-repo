@@ -155,6 +155,7 @@ export function analyticalLines(d, rows) {
       return value == null
         ? null
         : {
+            type: line.type,
             name: line.label || names[line.type] + ' ' + line.axis.toUpperCase(),
             [line.axis + 'Axis']: value,
             label: { formatter: '{b}: {c}' },
@@ -225,16 +226,26 @@ export function bubbleOption(base, d, rows, fields, theme, view = {}) {
   }));
   const lines = analyticalLines(d, rows);
   if (lines.length) {
-    const xs = points
-      .map((p) => p.x)
-      .concat(lines.filter((l) => l.xAxis !== undefined).map((l) => l.xAxis));
-    const ys = points
-      .map((p) => p.y)
-      .concat(lines.filter((l) => l.yAxis !== undefined).map((l) => l.yAxis));
-    const minX = Math.min(0, ...xs),
-      maxX = Math.max(0, ...xs) || 1;
-    const minY = Math.min(0, ...ys),
-      maxY = Math.max(0, ...ys) || 1;
+    const bounds = (axis) => {
+      const key = axis + 'Axis';
+      const values = points.map((p) => p[axis]);
+      const center = lines.find((line) => line.type === 'median' && line[key] != null)?.[key];
+      if (Number.isFinite(center)) {
+        // Keep the median centered without stretching a narrow slice to include zero.
+        const spread = values.reduce((r, v) => Math.max(r, Math.abs(v - center)), 0);
+        const radius = spread * 1.15 || Math.abs(center) * 0.1 || 1;
+        return [center - radius, center + radius];
+      }
+      const extent = values.concat(lines.filter((l) => l[key] != null).map((l) => l[key]));
+      return [Math.min(0, ...extent), Math.max(0, ...extent) || 1];
+    };
+    const [minX, maxX] = bounds('x');
+    const [minY, maxY] = bounds('y');
+    const visibleLines = lines.filter((line) =>
+      line.xAxis != null
+        ? line.xAxis >= minX && line.xAxis <= maxX
+        : line.yAxis >= minY && line.yAxis <= maxY,
+    );
     base.xAxis.min = minX;
     base.xAxis.max = maxX;
     base.yAxis[0].min = minY;
@@ -251,7 +262,7 @@ export function bubbleOption(base, d, rows, fields, theme, view = {}) {
         silent: true,
         lineStyle: { color: theme.axis },
         label: { position: 'insideEndTop', color: theme.text, textBorderWidth: 0 },
-        data: lines.map((line) => [
+        data: visibleLines.map((line) => [
           {
             name: line.name,
             coord: line.xAxis !== undefined ? [line.xAxis, minY] : [minX, line.yAxis],
