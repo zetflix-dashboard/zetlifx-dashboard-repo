@@ -24,6 +24,8 @@
     "added",
     "profit",
     "needed",
-    "threshold"
+    "threshold",
+    "target",
+    "ceilingRub"
   ]
 }
