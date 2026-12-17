@@ -1,5 +1,5 @@
 export default {
-  "label": "Скольким подписчикам можно было предложить аренду фильма любимого жанра в 2025 году",
+  "label": "Могли ли подписчики арендовать фильм любимого жанра во втором полугодии 2025 года?",
   "sources": [
     "content_licenses.parquet",
     "content_titles.parquet",
@@ -39,24 +39,34 @@ export default {
     " JOIN days ON days.genre=p.genre AND days.availableDay=v.d",
     " WHERE p.bought IS NULL OR v.d<p.bought GROUP BY p.user_id",
     ")",
-    "SELECT stage,n::INTEGER AS viewers FROM (",
-    " SELECT 1 AS pos,'Не арендовали в первом полугодии' AS stage,count(*) AS n FROM pool",
-    " UNION ALL SELECT 2,'В аренде был фильм любимого жанра',count(*) FROM pool WHERE genre IN (SELECT genre FROM days)",
-    " UNION ALL SELECT 3,'Фильм доступен в день просмотра',count(*) FROM contacts",
-    ") ORDER BY pos"
+    ", totals AS (",
+    " SELECT count(*) AS audience, count(*) FILTER (WHERE genre IN (SELECT genre FROM days)) AS matched,",
+    " (SELECT count(*) FROM contacts) AS eligible FROM pool",
+    ")",
+    "SELECT stage, n::INTEGER AS viewers, 100.0*n/nullif(audience,0) AS pct FROM totals",
+    "CROSS JOIN LATERAL (VALUES",
+    " (1, 'Фильм доступен в день просмотра', eligible),",
+    " (2, 'Фильм был доступен в другие дни', matched - eligible),",
+    " (3, 'В жанре нет доступных фильмов', audience - matched),",
+    " (4, 'Всего без аренды до июля', audience)",
+    ") AS groups_by_access(pos,stage,n) ORDER BY pos"
   ],
   "grain": "Уникальные зрители PL1 и PL2 без аренды за первое полугодие",
   "dateRole": "Данные за 2025 год. Фильтр периода на эти данные не влияет.",
   "filters": [],
-  "limitation": "Для каждого подписчика определили любимый жанр по времени просмотра за первое полугодие. Затем проверили, был ли фильм этого жанра доступен в аренду в день просмотра по подписке во втором полугодии до первой аренды. Данных о показах рекомендаций нет.",
+  "limitation": "Любимый жанр определили по времени просмотра в первом полугодии. В первой группе фильм был доступен в день просмотра по подписке до первой аренды. Во второй группе фильм был в каталоге, но такого совпадения не было. В третьей группе подходящих фильмов не было за все полугодие. Данных о показах рекомендаций нет.",
   "fields": {
     "stage": {
-      "label": "Этап",
+      "label": "До первой аренды в году",
       "unit": "text"
     },
     "viewers": {
       "label": "Зрители",
       "unit": "users"
+    },
+    "pct": {
+      "label": "Доля зрителей",
+      "unit": "percent"
     }
   },
   "localFilters": [
