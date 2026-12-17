@@ -55,33 +55,28 @@ export default {
     "('avg_billed_months','Пул')",
     ") AS t(metric_id,decision))",
     ", counts AS (SELECT count(*) n,count(*) FILTER(WHERE decision='Нет') uncontrolled,count(*) FILTER(WHERE decision='Свод') aggregate_count,count(*) FILTER(WHERE decision='Связь') linked,count(*) FILTER(WHERE decision='Резерв') reserve,count(*) FILTER(WHERE decision='Пул') selected FROM audit)",
-    "SELECT step||chr(10)||CASE WHEN kind='delta' AND amount>0 THEN '+' ELSE '' END||CAST(amount AS VARCHAR) step,kind,CAST(amount AS DOUBLE) amount FROM counts, LATERAL (VALUES",
-    "(1,'Исходные узлы','total',n),",
-    "(2,'Управляемость','delta',-uncontrolled),",
-    "(3,'Конкретность','delta',-aggregate_count),",
-    "(4,'Измеримость','delta',0),",
-    "(5,'Экономика','delta',0),",
-    "(6,'Самост. метрики','delta',-linked),",
-    "(7,'Кандидаты','total',selected+reserve),",
-    "(8,'В резерв','delta',-reserve),",
-    "(9,'Выбрано','total',selected)",
-    ") v(pos,step,kind,amount) ORDER BY pos"
+    "SELECT step||CASE WHEN pos=1 THEN '' ELSE chr(10)||CASE WHEN excluded>0 THEN '-' ELSE '' END||CAST(excluded AS VARCHAR) END step,",
+    "CAST(remaining AS DOUBLE) remaining FROM counts, LATERAL (VALUES",
+    "(1,'Старт',0,n),",
+    "(2,'Есть рычаг',uncontrolled,n-uncontrolled),",
+    "(3,'Конкретика',aggregate_count,n-uncontrolled-aggregate_count),",
+    "(4,'Измерение',0,n-uncontrolled-aggregate_count),",
+    "(5,'Экономика',0,n-uncontrolled-aggregate_count),",
+    "(6,'Без дублей',linked,selected+reserve),",
+    "(7,'В резерв',reserve,selected)",
+    ") v(pos,step,excluded,remaining) ORDER BY pos"
   ],
-  "grain": "Одна строка на показатель",
+  "grain": "Одна строка на этап отбора",
   "dateRole": "Фиксированный срез исследования: 2025, сравнение с 2024. Общий период не применяется.",
   "filters": [],
-  "limitation": "Решения и точные сценарии C60 взяты из проверенного реестра Zetflix-Audit(1).ipynb, 16.12.2026, main 8433b2a4. Это зафиксированный результат исследования, независимые сценарии не являются прогнозом и не складываются.",
+  "limitation": "Реестр 48 узлов из Zetflix-Audit(1).ipynb, 16.12.2026. Сначала исключены неуправляемые показатели, затем агрегаты и зависимости. Измеримость и экономическая направленность не исключили дополнительных узлов. После 4 зависимых осталось 21, из них 11 в резерве и 10 в исследовательском пуле.",
   "fields": {
     "step": {
-      "label": "Этап",
+      "label": "Этап и число исключённых",
       "unit": "text"
     },
-    "kind": {
-      "label": "Тип шага",
-      "unit": "text"
-    },
-    "amount": {
-      "label": "Число метрик",
+    "remaining": {
+      "label": "Осталось метрик",
       "unit": "number"
     }
   }

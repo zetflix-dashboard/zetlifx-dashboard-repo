@@ -1,0 +1,112 @@
+export default {
+  "label": "Проверка S12: сравнение баз реактивации",
+  "sources": [
+    "users.parquet",
+    "subscriptions.parquet",
+    "billing_events.parquet",
+    "refunds.parquet",
+    "rentals.parquet",
+    "trials.parquet"
+  ],
+  "sql": [
+    "WITH y24 AS (WITH reactivation AS (WITH bounds AS (SELECT greatest(DATE '2024-01-01',DATE '2024-01-01') lo, least(last_day(DATE '2024-12-01'),DATE '2025-12-31') hi),",
+    "months AS (SELECT CAST(m AS DATE) period FROM bounds, UNNEST(generate_series(lo,date_trunc('month',hi),INTERVAL 1 MONTH)) t(m)),",
+    "clean_users AS (SELECT * FROM read_parquet('users.parquet') WHERE NOT is_test),",
+    "direct_subs AS (SELECT s.* FROM read_parquet('subscriptions.parquet') s JOIN clean_users u USING(user_id) WHERE u.account_type='Прямой пользователь' AND s.plan_id IN ('PL1','PL2')),",
+    "paid AS (SELECT b.*,s.billing_period,s.trial_id,s.start_reason FROM read_parquet('billing_events.parquet') b JOIN direct_subs s ON b.subscription_id=s.subscription_id AND b.user_id=s.user_id AND b.plan_id=s.plan_id WHERE NOT b.is_test AND b.event_status='Успешно'),",
+    "recognized_all AS (SELECT p.event_id,p.user_id,p.plan_id,p.billing_period,p.event_date,CAST(m AS DATE) period,CAST(round(p.charged_amount/12,2) AS DECIMAL(18,2)) revenue FROM paid p,UNNEST(generate_series(date_trunc('month',service_period_start),date_trunc('month',service_period_start)+INTERVAL 11 MONTH,INTERVAL 1 MONTH)) t(m) WHERE billing_period='Год'",
+    "UNION ALL SELECT event_id,user_id,plan_id,billing_period,event_date,CAST(date_trunc('month',event_date) AS DATE),charged_amount FROM paid WHERE billing_period='Месяц'),",
+    "recognized AS (SELECT r.* FROM recognized_all r CROSS JOIN bounds WHERE period BETWEEN lo AND hi),",
+    "refund AS (SELECT r.* FROM read_parquet('refunds.parquet') r JOIN paid p USING(event_id) CROSS JOIN bounds WHERE refund_date BETWEEN lo AND hi),",
+    "rental AS (SELECT r.* FROM read_parquet('rentals.parquet') r JOIN clean_users u USING(user_id) CROSS JOIN bounds WHERE CAST(rental_datetime AS DATE) BETWEEN lo AND hi),",
+    "retail AS (SELECT event_id transaction_id,event_date dt,billing_channel_id,charged_amount amount,store_commission FROM paid CROSS JOIN bounds WHERE event_date BETWEEN lo AND hi UNION ALL SELECT rental_id,CAST(rental_datetime AS DATE),billing_channel_id,price,store_commission FROM rental),",
+    "first_paid AS (SELECT * FROM paid QUALIFY row_number() OVER(PARTITION BY user_id ORDER BY event_date,event_id)=1),",
+    "first_sub AS (SELECT * FROM direct_subs QUALIFY row_number() OVER(PARTITION BY user_id ORDER BY start_date,subscription_id)=1),",
+    "history AS (SELECT u.user_id,",
+    "EXISTS(SELECT 1 FROM direct_subs s WHERE s.user_id=u.user_id AND s.start_date<lo AND (s.end_date IS NULL OR s.end_date>=lo-INTERVAL 1 DAY)) OR EXISTS(SELECT 1 FROM recognized r WHERE r.user_id=u.user_id AND r.event_date<lo) is_existing,",
+    "EXISTS(SELECT 1 FROM paid p WHERE p.user_id=u.user_id AND p.event_date<lo) OR EXISTS(SELECT 1 FROM direct_subs s WHERE s.user_id=u.user_id AND s.start_date<lo) OR EXISTS(SELECT 1 FROM first_sub s WHERE s.user_id=u.user_id AND s.start_reason IN ('Возврат после оттока','Действующая подписка на начало истории')) has_history",
+    "FROM clean_users u CROSS JOIN bounds WHERE u.account_type='Прямой пользователь'),",
+    "payer_groups AS (SELECT h.*,CASE WHEN is_existing THEN 'existing' WHEN has_history THEN 'returned' ELSE 'new' END payer_group,",
+    "f.trial_id, f.trial_id IS NOT NULL AND t.user_id=f.user_id AND t.subscription_id=f.subscription_id AND t.is_converted AND f.start_reason='Конверсия пробного периода' AND f.event_date>=t.trial_end_date converted_trial",
+    "FROM history h JOIN (SELECT DISTINCT user_id FROM recognized) n USING(user_id) LEFT JOIN first_paid f USING(user_id) LEFT JOIN read_parquet('trials.parquet') t ON f.trial_id=t.trial_id)",
+    "SELECT",
+    "    EXISTS(SELECT 1 FROM direct_subs s WHERE s.user_id=h.user_id AND s.start_date<lo)",
+    "    OR EXISTS(SELECT 1 FROM paid p WHERE p.user_id=h.user_id AND p.event_date<lo)",
+    "    AS known_before,",
+    "    count(*) AS base,count(p.user_id) AS returned,100*count(p.user_id)/count(*) AS rate_pct,",
+    "    count(*) FILTER(WHERE f.start_date>hi) AS first_after_year,",
+    "    count(*) FILTER(WHERE f.start_date>=lo AND f.start_date<=hi) AS first_in_year",
+    "FROM history h LEFT JOIN payer_groups p USING(user_id)",
+    "LEFT JOIN first_sub f USING(user_id) CROSS JOIN bounds",
+    "WHERE h.has_history AND NOT h.is_existing GROUP BY 1 ORDER BY 1",
+    ")",
+    "SELECT 4 pos,'Вся база C59'||chr(10)||'(известна задним числом)' metric,100.0*sum(returned)/nullif(sum(base),0) pct,sum(base) population FROM reactivation",
+    "UNION ALL SELECT 5,'История известна'||chr(10)||'на 1 января',rate_pct,base FROM reactivation WHERE known_before),",
+    "y25 AS (WITH reactivation AS (WITH bounds AS (SELECT greatest(DATE '2025-01-01',DATE '2024-01-01') lo, least(last_day(DATE '2025-12-01'),DATE '2025-12-31') hi),",
+    "months AS (SELECT CAST(m AS DATE) period FROM bounds, UNNEST(generate_series(lo,date_trunc('month',hi),INTERVAL 1 MONTH)) t(m)),",
+    "clean_users AS (SELECT * FROM read_parquet('users.parquet') WHERE NOT is_test),",
+    "direct_subs AS (SELECT s.* FROM read_parquet('subscriptions.parquet') s JOIN clean_users u USING(user_id) WHERE u.account_type='Прямой пользователь' AND s.plan_id IN ('PL1','PL2')),",
+    "paid AS (SELECT b.*,s.billing_period,s.trial_id,s.start_reason FROM read_parquet('billing_events.parquet') b JOIN direct_subs s ON b.subscription_id=s.subscription_id AND b.user_id=s.user_id AND b.plan_id=s.plan_id WHERE NOT b.is_test AND b.event_status='Успешно'),",
+    "recognized_all AS (SELECT p.event_id,p.user_id,p.plan_id,p.billing_period,p.event_date,CAST(m AS DATE) period,CAST(round(p.charged_amount/12,2) AS DECIMAL(18,2)) revenue FROM paid p,UNNEST(generate_series(date_trunc('month',service_period_start),date_trunc('month',service_period_start)+INTERVAL 11 MONTH,INTERVAL 1 MONTH)) t(m) WHERE billing_period='Год'",
+    "UNION ALL SELECT event_id,user_id,plan_id,billing_period,event_date,CAST(date_trunc('month',event_date) AS DATE),charged_amount FROM paid WHERE billing_period='Месяц'),",
+    "recognized AS (SELECT r.* FROM recognized_all r CROSS JOIN bounds WHERE period BETWEEN lo AND hi),",
+    "refund AS (SELECT r.* FROM read_parquet('refunds.parquet') r JOIN paid p USING(event_id) CROSS JOIN bounds WHERE refund_date BETWEEN lo AND hi),",
+    "rental AS (SELECT r.* FROM read_parquet('rentals.parquet') r JOIN clean_users u USING(user_id) CROSS JOIN bounds WHERE CAST(rental_datetime AS DATE) BETWEEN lo AND hi),",
+    "retail AS (SELECT event_id transaction_id,event_date dt,billing_channel_id,charged_amount amount,store_commission FROM paid CROSS JOIN bounds WHERE event_date BETWEEN lo AND hi UNION ALL SELECT rental_id,CAST(rental_datetime AS DATE),billing_channel_id,price,store_commission FROM rental),",
+    "first_paid AS (SELECT * FROM paid QUALIFY row_number() OVER(PARTITION BY user_id ORDER BY event_date,event_id)=1),",
+    "first_sub AS (SELECT * FROM direct_subs QUALIFY row_number() OVER(PARTITION BY user_id ORDER BY start_date,subscription_id)=1),",
+    "history AS (SELECT u.user_id,",
+    "EXISTS(SELECT 1 FROM direct_subs s WHERE s.user_id=u.user_id AND s.start_date<lo AND (s.end_date IS NULL OR s.end_date>=lo-INTERVAL 1 DAY)) OR EXISTS(SELECT 1 FROM recognized r WHERE r.user_id=u.user_id AND r.event_date<lo) is_existing,",
+    "EXISTS(SELECT 1 FROM paid p WHERE p.user_id=u.user_id AND p.event_date<lo) OR EXISTS(SELECT 1 FROM direct_subs s WHERE s.user_id=u.user_id AND s.start_date<lo) OR EXISTS(SELECT 1 FROM first_sub s WHERE s.user_id=u.user_id AND s.start_reason IN ('Возврат после оттока','Действующая подписка на начало истории')) has_history",
+    "FROM clean_users u CROSS JOIN bounds WHERE u.account_type='Прямой пользователь'),",
+    "payer_groups AS (SELECT h.*,CASE WHEN is_existing THEN 'existing' WHEN has_history THEN 'returned' ELSE 'new' END payer_group,",
+    "f.trial_id, f.trial_id IS NOT NULL AND t.user_id=f.user_id AND t.subscription_id=f.subscription_id AND t.is_converted AND f.start_reason='Конверсия пробного периода' AND f.event_date>=t.trial_end_date converted_trial",
+    "FROM history h JOIN (SELECT DISTINCT user_id FROM recognized) n USING(user_id) LEFT JOIN first_paid f USING(user_id) LEFT JOIN read_parquet('trials.parquet') t ON f.trial_id=t.trial_id)",
+    "SELECT",
+    "    EXISTS(SELECT 1 FROM direct_subs s WHERE s.user_id=h.user_id AND s.start_date<lo)",
+    "    OR EXISTS(SELECT 1 FROM paid p WHERE p.user_id=h.user_id AND p.event_date<lo)",
+    "    AS known_before,",
+    "    count(*) AS base,count(p.user_id) AS returned,100*count(p.user_id)/count(*) AS rate_pct,",
+    "    count(*) FILTER(WHERE f.start_date>hi) AS first_after_year,",
+    "    count(*) FILTER(WHERE f.start_date>=lo AND f.start_date<=hi) AS first_in_year",
+    "FROM history h LEFT JOIN payer_groups p USING(user_id)",
+    "LEFT JOIN first_sub f USING(user_id) CROSS JOIN bounds",
+    "WHERE h.has_history AND NOT h.is_existing GROUP BY 1 ORDER BY 1",
+    ")",
+    "SELECT 4 pos,'Вся база C59'||chr(10)||'(известна задним числом)' metric,100.0*sum(returned)/nullif(sum(base),0) pct,sum(base) population FROM reactivation",
+    "UNION ALL SELECT 5,'История известна'||chr(10)||'на 1 января',rate_pct,base FROM reactivation WHERE known_before)",
+    "SELECT y24.metric, CAST(y24.pct AS DOUBLE) AS pct24, CAST(y25.pct AS DOUBLE) AS pct25,",
+    " CAST(y25.pct-y24.pct AS DOUBLE) AS delta_pp,CAST(y24.population AS DOUBLE) AS n24,CAST(y25.population AS DOUBLE) AS n25",
+    " FROM y24 JOIN y25 USING(pos) ORDER BY pos"
+  ],
+  "grain": "Одна строка на определение базы неактивных клиентов",
+  "dateRole": "Фиксированный срез исследования: 2025, сравнение с 2024. Общий период не применяется.",
+  "filters": [],
+  "limitation": "Доля вернувшихся за год среди ранее плативших и неактивных на начало года. База C59 включает историю, определяемую задним числом; вторая база ограничена подписками или оплатами, уже видимыми до 1 января. История 2024 короче. Сравнение только внутри одинакового определения базы.",
+  "fields": {
+    "metric": {
+      "label": "Как определена неактивная база",
+      "unit": "text"
+    },
+    "pct24": {
+      "label": "2024",
+      "unit": "percent"
+    },
+    "pct25": {
+      "label": "2025",
+      "unit": "percent"
+    },
+    "delta_pp": {
+      "label": "Изменение, п.п.",
+      "unit": "number"
+    },
+    "n24": {
+      "label": "База 2024",
+      "unit": "users"
+    },
+    "n25": {
+      "label": "База 2025",
+      "unit": "users"
+    }
+  }
+};
