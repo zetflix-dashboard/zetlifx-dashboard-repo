@@ -1,0 +1,19 @@
+{
+  "id": "C67",
+  "title": "Предел сценарного роста: PL3 и рекламные места",
+  "question": "Где условный рост нарушает физическую границу при фиксированной аудитории или рекламной ёмкости?",
+  "dataset": "selectionCapacity",
+  "template": "combo",
+  "dimension": "metric",
+  "series": [
+    {
+      "field": "max_growth",
+      "type": "bar"
+    },
+    {
+      "field": "requested",
+      "type": "line"
+    }
+  ],
+  "localFilters": ["scenario"]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "C64",
+  "title": "Матрица решений по 48 метрикам",
+  "question": "Почему каждый из 48 узлов выбран, оставлен в резерве или исключён?",
+  "dataset": "selectionMatrix",
+  "template": "table",
+  "columns": [
+    "metric",
+    "decision",
+    "branch",
+    "control",
+    "concrete",
+    "quality",
+    "impact",
+    "independent",
+    "fact",
+    "reason",
+    "metric_id"
+  ],
+  "localFilters": ["branch", "decision", "quality"],
+  "tableOptions": {
+    "pageSize": 50,
+    "search": true,
+    "count": true,
+    "columnVisibility": true,
+    "sticky": 1,
+    "defaultHiddenColumns": ["metric_id"],
+    "format": {
+      "impact": {
+        "type": "bar"
+      }
+    }
+  }
+}

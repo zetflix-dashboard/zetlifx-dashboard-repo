@@ -1,0 +1,14 @@
+{
+  "id": "C63",
+  "title": "Отбор метрик: от 48 узлов к 10 кандидатам",
+  "question": "Какие критерии сократили перечень и сколько самостоятельных кандидатов осталось?",
+  "dataset": "selectionStages",
+  "template": "waterfall",
+  "dimension": "step",
+  "stepType": "kind",
+  "series": [
+    {
+      "field": "amount"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "C66",
+  "title": "Сопоставимость данных: оплаченная активность и реактивация",
+  "question": "Почему снижение оплаченной активности подтверждается, а тренд реактивации меняет знак?",
+  "dataset": "selectionComparability",
+  "template": "bar",
+  "dimension": "metric",
+  "series": [
+    {
+      "field": "pct24"
+    },
+    {
+      "field": "pct25"
+    }
+  ],
+  "presentation": {
+    "labels": true
+  }
+}
