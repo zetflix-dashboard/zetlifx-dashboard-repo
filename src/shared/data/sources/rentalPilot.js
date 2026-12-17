@@ -51,30 +51,30 @@ export default {
     " GROUP BY 1,2,3,4",
     "), scenario AS (",
     " SELECT floor(count(*)*sharePct/100.0)::INTEGER AS assigned,avg(firstNet)::DOUBLE AS contribution,",
-    " costRub+lossRub AS expense FROM people CROSS JOIN cfg GROUP BY sharePct,costRub,lossRub",
+    " costRub, costRub+lossRub AS expense FROM people CROSS JOIN cfg GROUP BY sharePct,costRub,lossRub",
     "), planValues AS (",
     " SELECT *,ceil(expense/nullif(contribution,0))::INTEGER AS needed,assigned*pp/100.0 AS extraBuyers",
     " FROM scenario CROSS JOIN (VALUES (0.0),(0.5),(1.0),(1.5),(2.0),(2.5),(3.0)) steps(pp)",
     ")",
     "SELECT pp::DOUBLE AS lift,assigned,extraBuyers::DOUBLE AS added,extraBuyers*contribution AS gross,",
-    " extraBuyers*contribution-expense AS profit,expense::DOUBLE AS cost,needed,replace(printf('%.3f',100.0*needed/nullif(assigned,0)),'.',',') AS threshold",
+    " extraBuyers*contribution-expense AS profit,expense::DOUBLE AS cost,needed,replace(printf('%.3f',100.0*needed/nullif(assigned,0)),'.',',') AS threshold, ((SELECT count(DISTINCT user_id) FROM rentals25 JOIN read_parquet('users.parquet') USING(user_id) WHERE NOT is_test)+needed)::INTEGER AS target, greatest(0,extraBuyers*contribution-(expense-costRub)) AS ceilingRub",
     "FROM planValues ORDER BY pp"
   ],
   "grain": "Один сценарий на строку. Разница конверсий к декабрю относительно обычной витрины",
   "dateRole": "Данные за 2025 год. Фильтр периода на эти данные не влияет.",
   "filters": [],
-  "limitation": "Затраты условные, включая запуск и обслуживание. Потеря одного месячного продления оценена в 340,16 ₽. Модель одной покупки без повторов. Для расчета порога окупаемости число покупателей округляем вверх. Число новых покупателей в сценарии может быть дробным, так как это прогноз. В базовом сценарии в группе 4 238 зрителей. При расходах 5 000 ₽ без потери продлений нужны 43 новых покупателя.",
+  "limitation": "Расходы на запуск и обслуживание условны. При 50% охвата из 8 476 человек в тесте 4 238. Считаем одну дополнительную сделку на человека, без повторов. При 5 000 ₽ нужны 43 дополнительных покупателя. При потере одного продления вычитаем 340,16 ₽ один раз. Лимит расходов равен дополнительному вкладу за вычетом потерь, минимум 0 ₽. Если потери выше вклада, даже бесплатный запуск убыточен. Цель за год равна 11 486 плюс минимум покупателей для окупаемости. Доли группы 100% соответствуют полному запуску без контроля.",
   "fields": {
     "lift": {
       "label": "Рост, п. п.",
       "unit": "number"
     },
     "assigned": {
-      "label": "Зрители в тесте",
+      "label": "Размер группы",
       "unit": "users"
     },
     "added": {
-      "label": "Новые покупатели",
+      "label": "Прирост, чел.",
       "unit": "number"
     },
     "gross": {
@@ -82,19 +82,27 @@ export default {
       "unit": "rub"
     },
     "profit": {
-      "label": "Доход за вычетом затрат",
+      "label": "Результат",
       "unit": "rub"
     },
     "needed": {
-      "label": "Для окупаемости, чел.",
+      "label": "Нужно покупателей",
       "unit": "users"
     },
     "threshold": {
-      "label": "Рост для окупаемости, п. п.",
+      "label": "Порог, п. п.",
       "unit": "text"
     },
     "cost": {
-      "label": "Расходы и потери от отмены продлений",
+      "label": "Расходы и потери",
+      "unit": "rub"
+    },
+    "target": {
+      "label": "За год для окупаемости",
+      "unit": "users"
+    },
+    "ceilingRub": {
+      "label": "Лимит расходов",
       "unit": "rub"
     }
   },
@@ -105,7 +113,11 @@ export default {
       "options": [
         {
           "value": "all",
-          "label": "5 000 ₽"
+          "label": "5 000 ₽ (пример)"
+        },
+        {
+          "value": "931",
+          "label": "931 ₽"
         },
         {
           "value": "0",
@@ -127,7 +139,7 @@ export default {
     },
     {
       "id": "share",
-      "label": "Группа",
+      "label": "Размер группы",
       "options": [
         {
           "value": "all",
