@@ -1,5 +1,5 @@
 export default {
-  "label": "При каком росте конверсии в аренду окупится тест рекомендаций",
+  "label": "Доход и расходы на тест при разном росте конверсии в аренду, п. п.",
   "sources": [
     "billing_channels.parquet",
     "content_licenses.parquet",
@@ -57,13 +57,13 @@ export default {
     " FROM scenario CROSS JOIN (VALUES (0.0),(0.5),(1.0),(1.5),(2.0),(2.5),(3.0)) steps(pp)",
     ")",
     "SELECT pp::DOUBLE AS lift,assigned,extraBuyers::DOUBLE AS added,extraBuyers*contribution AS gross,",
-    " extraBuyers*contribution-expense AS profit,needed,100.0*needed/nullif(assigned,0) AS threshold",
+    " extraBuyers*contribution-expense AS profit,expense::DOUBLE AS cost,needed,100.0*needed/nullif(assigned,0) AS threshold",
     "FROM planValues ORDER BY pp"
   ],
   "grain": "Один сценарий на строку. Разница конверсий к декабрю относительно обычной витрины",
   "dateRole": "Данные за 2025 год. Фильтр периода на эти данные не влияет.",
   "filters": [],
-  "limitation": "Затраты условные, включая запуск и обслуживание. Потеря одного месячного продления оценена в 340,16 ₽. Модель одной покупки без повторов. Для расчета порога окупаемости число покупателей округляем вверх. Число новых покупателей в сценарии может быть дробным, так как это прогноз.",
+  "limitation": "Затраты условные, включая запуск и обслуживание. Потеря одного месячного продления оценена в 340,16 ₽. Модель одной покупки без повторов. Для расчета порога окупаемости число покупателей округляем вверх. Число новых покупателей в сценарии может быть дробным, так как это прогноз. В базовом сценарии в группе 4 238 зрителей. При расходах 5 000 ₽ без потери продлений нужны 43 новых покупателя.",
   "fields": {
     "lift": {
       "label": "Рост, п. п.",
@@ -78,7 +78,7 @@ export default {
       "unit": "number"
     },
     "gross": {
-      "label": "Доход до затрат на тест",
+      "label": "Дополнительный доход от аренды",
       "unit": "rub"
     },
     "profit": {
@@ -92,6 +92,10 @@ export default {
     "threshold": {
       "label": "Минимальный рост, п. п.",
       "unit": "number"
+    },
+    "cost": {
+      "label": "Расходы и потери от отмены продлений",
+      "unit": "rub"
     }
   },
   "localFilters": [
