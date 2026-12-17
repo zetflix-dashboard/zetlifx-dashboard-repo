@@ -1,0 +1,19 @@
+{
+  "id": "C90",
+  "title": "Первая аренда года по месяцам",
+  "question": "В какие месяцы зрители впервые за год берут фильм в аренду?",
+  "dataset": "rentalSeason",
+  "template": "bar",
+  "localFilters": [
+    "history"
+  ],
+  "dimension": "mon",
+  "series": [
+    {
+      "field": "prior"
+    },
+    {
+      "field": "currentValue"
+    }
+  ]
+}
