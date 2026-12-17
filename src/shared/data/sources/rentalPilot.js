@@ -57,7 +57,7 @@ export default {
     " FROM scenario CROSS JOIN (VALUES (0.0),(0.5),(1.0),(1.5),(2.0),(2.5),(3.0)) steps(pp)",
     ")",
     "SELECT pp::DOUBLE AS lift,assigned,extraBuyers::DOUBLE AS added,extraBuyers*contribution AS gross,",
-    " extraBuyers*contribution-expense AS profit,expense::DOUBLE AS cost,needed,100.0*needed/nullif(assigned,0) AS threshold",
+    " extraBuyers*contribution-expense AS profit,expense::DOUBLE AS cost,needed,replace(printf('%.3f',100.0*needed/nullif(assigned,0)),'.',',') AS threshold",
     "FROM planValues ORDER BY pp"
   ],
   "grain": "Один сценарий на строку. Разница конверсий к декабрю относительно обычной витрины",
@@ -90,8 +90,8 @@ export default {
       "unit": "users"
     },
     "threshold": {
-      "label": "Минимальный рост, п. п.",
-      "unit": "number"
+      "label": "Рост для окупаемости, п. п.",
+      "unit": "text"
     },
     "cost": {
       "label": "Расходы и потери от отмены продлений",
