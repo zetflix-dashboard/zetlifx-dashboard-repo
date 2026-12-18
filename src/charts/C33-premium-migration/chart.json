@@ -1,0 +1,22 @@
+{
+  "id": "C33",
+  "title": "Смена тарифа между соседними месяцами",
+  "question": "Сколько клиентов сменили тариф в каждом направлении? Отрицательные значения означают переход на Базовый.",
+  "dataset": "premiumMigration",
+  "template": "combo",
+  "dimension": "period",
+  "series": [
+    {
+      "field": "upward",
+      "type": "bar"
+    },
+    {
+      "field": "downward",
+      "type": "bar"
+    },
+    {
+      "field": "balance",
+      "type": "line"
+    }
+  ]
+}

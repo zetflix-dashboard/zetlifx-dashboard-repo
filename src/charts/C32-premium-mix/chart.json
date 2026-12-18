@@ -1,0 +1,22 @@
+{
+  "id": "C32",
+  "title": "Премиум в оплаченных месяцах прямых подписок",
+  "question": "Как менялась доля Премиума и сколько месяцев оплатили на каждом тарифе?",
+  "dataset": "premiumMix",
+  "template": "combo",
+  "dimension": "period",
+  "series": [
+    {
+      "field": "low",
+      "type": "bar"
+    },
+    {
+      "field": "high",
+      "type": "bar"
+    },
+    {
+      "field": "pct",
+      "type": "line"
+    }
+  ]
+}

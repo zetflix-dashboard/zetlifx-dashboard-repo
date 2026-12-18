@@ -1,0 +1,27 @@
+{
+  "id": "C89",
+  "title": "Окупаемость рассылки по месяцам 2025 года",
+  "question": "Когда накопленный вклад превысит бюджет? Переключите сценарий запуска и проверьте остаток после расходов.",
+  "dataset": "premiumPayback",
+  "template": "combo",
+  "localFilters": ["launch", "lift", "budget", "stress"],
+  "dimension": "period",
+  "series": [
+    {
+      "field": "amount",
+      "type": "bar"
+    },
+    {
+      "field": "running",
+      "type": "line"
+    },
+    {
+      "field": "budget",
+      "type": "line"
+    },
+    {
+      "field": "net",
+      "type": "line"
+    }
+  ]
+}

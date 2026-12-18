@@ -38,6 +38,7 @@ export function chartTheme() {
 }
 
 const specializedOptions = {
+  gantt: ganttOption,
   tree: treeOption,
   waterfall: waterfallOption,
   funnel: funnelOption,
@@ -164,7 +165,13 @@ export function buildOption(
     animationDuration: 200,
     textStyle: { fontFamily: 'Inter, system-ui, sans-serif', fontSize: 12, color: theme.text },
     aria: { enabled: true, description: definition.question, decal: { show: true } },
-    grid: { left: 12, right: 16, top: definition.presentation?.wrapLegend ? 76 : 50, bottom: 12, containLabel: true },
+    grid: {
+      left: 12,
+      right: 16,
+      top: definition.presentation?.wrapLegend ? 76 : 50,
+      bottom: 12,
+      containLabel: true,
+    },
     legend: {
       type: definition.presentation?.wrapLegend ? 'plain' : 'scroll',
       top: 0,
@@ -232,8 +239,15 @@ export function buildOption(
         connectNulls: definition.presentation?.connectNulls === true,
         showSymbol: rows.length <= 12,
         symbolSize: scatter ? 9 : 5,
-        lineStyle: { width: 2, type: !definition.presentation?.solidLines && i % 2 ? 'dashed' : 'solid' },
-        label: { show: definition.presentation?.labels === true, position: 'top', formatter: (p) => formatValue(p.value, unit, true) },
+        lineStyle: {
+          width: 2,
+          type: !definition.presentation?.solidLines && i % 2 ? 'dashed' : 'solid',
+        },
+        label: {
+          show: definition.presentation?.labels === true,
+          position: 'top',
+          formatter: (p) => formatValue(p.value, unit, true),
+        },
         barMaxWidth: 24,
         emphasis: { focus: 'series' },
         tooltip: {
@@ -394,4 +408,62 @@ export function renderIndicator(container, definition, rows, catalog = datasets)
   output.textContent = value;
   output.setAttribute('aria-label', fields[metric].label + ': ' + value);
   container.replaceChildren(output);
+}
+
+function ganttOption(def, rows, fields, theme) {
+  const [start, length] = def.series.map((s) => s.field);
+  const labels = rows.map((r) => r[def.dimension]);
+  return {
+    grid: { left: 10, right: 24, top: 35, bottom: 15, containLabel: true },
+    xAxis: {
+      type: 'value',
+      min: 0,
+      max: Math.max(1, ...rows.map((r) => Number(r[start]) + Number(r[length]))),
+      position: 'top',
+      minInterval: 1,
+      axisLabel: { color: theme.axis, formatter: '{value} нед.' },
+      splitLine: { lineStyle: { color: theme.grid } },
+    },
+    yAxis: {
+      type: 'category',
+      inverse: true,
+      data: labels,
+      axisLabel: { color: theme.text, interval: 0 },
+    },
+    tooltip: {
+      formatter: ({ dataIndex: i }) => {
+        const r = rows[i];
+        return [
+          labels[i],
+          'Недели ' + (Number(r[start]) + 1) + ' - ' + (Number(r[start]) + Number(r[length])),
+          ...(def.detailFields || []).map(
+            (k) =>
+              fields[k].label +
+              ' · ' +
+              String(r[k])
+                .replace(/(.{1,32})( +|$)/g, '$1\n')
+                .trim(),
+          ),
+        ].join('\n');
+      },
+    },
+    series: [
+      {
+        type: 'bar',
+        stack: 'weeks',
+        silent: true,
+        itemStyle: { color: 'transparent' },
+        emphasis: { disabled: true },
+        tooltip: { show: false },
+        data: rows.map((r) => r[start]),
+      },
+      {
+        type: 'bar',
+        stack: 'weeks',
+        barMaxWidth: 22,
+        itemStyle: { color: theme.palette[1], borderRadius: 4 },
+        data: rows.map((r) => r[length]),
+      },
+    ],
+  };
 }
