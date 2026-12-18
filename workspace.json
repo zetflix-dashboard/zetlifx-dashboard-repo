@@ -589,8 +589,8 @@
       "widgets": [
         {
           "type": "heading",
-          "title": "01   Как выбрать рычаги роста операционной прибыли из 48 показателей?",
           "instanceId": "screening-heading-0",
+          "title": "01   Как выбрать рычаги роста операционной прибыли из 48 показателей?",
           "x": 0,
           "y": 0,
           "w": 12,
@@ -606,8 +606,8 @@
         },
         {
           "type": "heading",
-          "title": "02   Как изменится прибыль, если улучшить один показатель?",
           "instanceId": "screening-heading-6",
+          "title": "02   Как изменится прибыль, если улучшить один показатель?",
           "x": 0,
           "y": 6,
           "w": 12,
@@ -623,8 +623,8 @@
         },
         {
           "type": "heading",
-          "title": "03   Сохраняется ли вывод при сопоставимых условиях?",
           "instanceId": "screening-heading-18",
+          "title": "03   Сохраняется ли вывод при сопоставимых условиях?",
           "x": 0,
           "y": 18,
           "w": 12,
@@ -648,8 +648,8 @@
         },
         {
           "type": "heading",
-          "title": "04   Какой рост возможен при текущих ограничениях?",
           "instanceId": "screening-heading-25",
+          "title": "04   Какой рост возможен при текущих ограничениях?",
           "x": 0,
           "y": 25,
           "w": 12,
@@ -673,8 +673,8 @@
         },
         {
           "type": "heading",
-          "title": "05   Какие 10 метрик передаём на следующий этап?",
           "instanceId": "screening-heading-33",
+          "title": "05   Какие 10 метрик передаём на следующий этап?",
           "x": 0,
           "y": 33,
           "w": 12,
@@ -690,8 +690,8 @@
         },
         {
           "type": "heading",
-          "title": "Справочно   /   Как принимали решение по каждому показателю",
           "instanceId": "screening-heading-41",
+          "title": "Справочно   /   Как принимали решение по каждому показателю",
           "x": 0,
           "y": 41,
           "w": 12,
@@ -955,42 +955,10 @@
       "color": "orange",
       "widgets": [
         {
-          "instanceId": "trial-period-c96",
-          "chartId": "C96",
-          "x": 0,
-          "y": 0,
-          "w": 5,
-          "h": 6
-        },
-        {
-          "instanceId": "trial-period-c97",
-          "chartId": "C97",
-          "x": 5,
-          "y": 0,
-          "w": 7,
-          "h": 6
-        },
-        {
-          "instanceId": "trial-period-c98",
-          "chartId": "C98",
-          "x": 0,
-          "y": 6,
-          "w": 12,
-          "h": 6
-        },
-        {
-          "instanceId": "trial-period-c99",
-          "chartId": "C99",
-          "x": 0,
-          "y": 12,
-          "w": 12,
-          "h": 9
-        },
-        {
           "instanceId": "trial-period-c100",
           "chartId": "C100",
           "x": 0,
-          "y": 21,
+          "y": 0,
           "w": 6,
           "h": 6
         },
@@ -998,7 +966,7 @@
           "instanceId": "trial-period-c101",
           "chartId": "C101",
           "x": 6,
-          "y": 21,
+          "y": 0,
           "w": 6,
           "h": 6
         },
@@ -1007,7 +975,7 @@
           "instanceId": "trial-period-section-1",
           "title": "Повторные попытки списаний",
           "x": 0,
-          "y": 27,
+          "y": 6,
           "w": 12,
           "h": 1
         },
@@ -1015,7 +983,7 @@
           "instanceId": "trial-period-c102",
           "chartId": "C102",
           "x": 0,
-          "y": 28,
+          "y": 7,
           "w": 12,
           "h": 8
         },
@@ -1023,7 +991,7 @@
           "instanceId": "trial-period-c103",
           "chartId": "C103",
           "x": 0,
-          "y": 36,
+          "y": 15,
           "w": 12,
           "h": 8
         },
@@ -1031,7 +999,7 @@
           "instanceId": "trial-period-c104",
           "chartId": "C104",
           "x": 0,
-          "y": 44,
+          "y": 23,
           "w": 12,
           "h": 6
         },
@@ -1040,7 +1008,7 @@
           "instanceId": "trial-period-section-2",
           "title": "Связь продолжительности просмотров с конверсией",
           "x": 0,
-          "y": 50,
+          "y": 29,
           "w": 12,
           "h": 1
         },
@@ -1048,7 +1016,7 @@
           "instanceId": "trial-period-c105",
           "chartId": "C105",
           "x": 0,
-          "y": 51,
+          "y": 30,
           "w": 5,
           "h": 6
         },
@@ -1056,7 +1024,7 @@
           "instanceId": "trial-period-c106",
           "chartId": "C106",
           "x": 5,
-          "y": 51,
+          "y": 30,
           "w": 7,
           "h": 6
         },
@@ -1064,7 +1032,7 @@
           "instanceId": "trial-period-c107",
           "chartId": "C107",
           "x": 0,
-          "y": 57,
+          "y": 36,
           "w": 12,
           "h": 6
         },
@@ -1072,7 +1040,7 @@
           "instanceId": "trial-period-c108",
           "chartId": "C108",
           "x": 0,
-          "y": 63,
+          "y": 42,
           "w": 12,
           "h": 6
         },
@@ -1081,7 +1049,7 @@
           "instanceId": "trial-period-section-3",
           "title": "Пользователи без действий после регистрации",
           "x": 0,
-          "y": 69,
+          "y": 48,
           "w": 12,
           "h": 1
         },
@@ -1089,7 +1057,7 @@
           "instanceId": "trial-period-c109",
           "chartId": "C109",
           "x": 0,
-          "y": 70,
+          "y": 49,
           "w": 12,
           "h": 9
         }
