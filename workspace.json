@@ -948,6 +948,152 @@
           "h": 1
         }
       ]
+    },
+    {
+      "id": "trial-period",
+      "title": "Пробный период",
+      "color": "orange",
+      "widgets": [
+        {
+          "instanceId": "trial-period-c96",
+          "chartId": "C96",
+          "x": 0,
+          "y": 0,
+          "w": 5,
+          "h": 6
+        },
+        {
+          "instanceId": "trial-period-c97",
+          "chartId": "C97",
+          "x": 5,
+          "y": 0,
+          "w": 7,
+          "h": 6
+        },
+        {
+          "instanceId": "trial-period-c98",
+          "chartId": "C98",
+          "x": 0,
+          "y": 6,
+          "w": 12,
+          "h": 6
+        },
+        {
+          "instanceId": "trial-period-c99",
+          "chartId": "C99",
+          "x": 0,
+          "y": 12,
+          "w": 12,
+          "h": 9
+        },
+        {
+          "instanceId": "trial-period-c100",
+          "chartId": "C100",
+          "x": 0,
+          "y": 21,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "instanceId": "trial-period-c101",
+          "chartId": "C101",
+          "x": 6,
+          "y": 21,
+          "w": 6,
+          "h": 6
+        },
+        {
+          "type": "heading",
+          "instanceId": "trial-period-section-1",
+          "title": "Повторные попытки списаний",
+          "x": 0,
+          "y": 27,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "trial-period-c102",
+          "chartId": "C102",
+          "x": 0,
+          "y": 28,
+          "w": 12,
+          "h": 8
+        },
+        {
+          "instanceId": "trial-period-c103",
+          "chartId": "C103",
+          "x": 0,
+          "y": 36,
+          "w": 12,
+          "h": 8
+        },
+        {
+          "instanceId": "trial-period-c104",
+          "chartId": "C104",
+          "x": 0,
+          "y": 44,
+          "w": 12,
+          "h": 6
+        },
+        {
+          "type": "heading",
+          "instanceId": "trial-period-section-2",
+          "title": "Связь продолжительности просмотров с конверсией",
+          "x": 0,
+          "y": 50,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "trial-period-c105",
+          "chartId": "C105",
+          "x": 0,
+          "y": 51,
+          "w": 5,
+          "h": 6
+        },
+        {
+          "instanceId": "trial-period-c106",
+          "chartId": "C106",
+          "x": 5,
+          "y": 51,
+          "w": 7,
+          "h": 6
+        },
+        {
+          "instanceId": "trial-period-c107",
+          "chartId": "C107",
+          "x": 0,
+          "y": 57,
+          "w": 12,
+          "h": 6
+        },
+        {
+          "instanceId": "trial-period-c108",
+          "chartId": "C108",
+          "x": 0,
+          "y": 63,
+          "w": 12,
+          "h": 6
+        },
+        {
+          "type": "heading",
+          "instanceId": "trial-period-section-3",
+          "title": "Пользователи без действий после регистрации",
+          "x": 0,
+          "y": 69,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "trial-period-c109",
+          "chartId": "C109",
+          "x": 0,
+          "y": 70,
+          "w": 12,
+          "h": 9
+        }
+      ]
     }
   ],
   "removedCharts": [
