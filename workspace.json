@@ -953,7 +953,7 @@
     {
       "id": "trial-period",
       "title": "Пробный период",
-      "color": "orange",
+      "color": "red",
       "widgets": [
         {
           "instanceId": "trial-period-c100",
@@ -1061,6 +1061,69 @@
           "y": 49,
           "w": 12,
           "h": 9
+        }
+      ]
+    },
+    {
+      "id": "c43fc4f2-99e5-4ec4-a9b6-e6b68be79c54",
+      "title": "Доля Премиум подписок",
+      "color": "red",
+      "widgets": [
+        {
+          "instanceId": "85ab7547-6593-4106-9eae-19ccb0ecb423",
+          "chartId": "C32",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "instanceId": "f540bac3-7ec7-4fc3-ac7a-5d46d10c0bc1",
+          "chartId": "C33",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "instanceId": "7ec026fd-5646-4927-821b-281d05509fc5",
+          "chartId": "C35",
+          "x": 0,
+          "y": 5,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "instanceId": "e52083e2-d5ea-44b7-ac34-0fdfac013bb2",
+          "chartId": "C36",
+          "x": 6,
+          "y": 5,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "instanceId": "4d8ad8ac-2f5c-4842-89c2-0b66521e5c3d",
+          "chartId": "C37",
+          "x": 0,
+          "y": 10,
+          "w": 12,
+          "h": 1
+        },
+        {
+          "instanceId": "ab1a6448-87e5-414d-9013-0bf3a87918ef",
+          "chartId": "C88",
+          "x": 0,
+          "y": 14,
+          "w": 6,
+          "h": 5
+        },
+        {
+          "instanceId": "08cdb211-d84f-4865-8019-0f7f383f5e80",
+          "chartId": "C89",
+          "x": 6,
+          "y": 14,
+          "w": 6,
+          "h": 5
         }
       ]
     }
