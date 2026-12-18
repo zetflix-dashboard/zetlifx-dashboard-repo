@@ -1,6 +1,6 @@
 export default {
   "label": "Окупаемость рассылки по месяцам 2025 года",
-  "grain": "Когда накопленный вклад превысит бюджет? Переключите сценарий запуска и проверьте остаток после расходов.",
+  "grain": "Одна строка на месяц 2025 года.",
   "dateRole": "Фиксированный период исследования 2024-2025. Общий фильтр дат не применяется.",
   "filters": [],
   "sources": [
@@ -61,7 +61,7 @@ export default {
     "from candidates c left join switches w using(user_id,subscription_id)",
     "),",
     "cfg as (",
-    "select coalesce(try_cast(? as int),0) pilot,coalesce(try_cast(? as double),5) lift,coalesce(try_cast(? as int),250000) budget,coalesce(try_cast(? as int),0) stress",
+    "select coalesce(try_cast(? as int),0) pilot,coalesce(try_cast(? as double),2) lift,coalesce(try_cast(? as int),95000) budget,coalesce(try_cast(? as int),0) stress",
     "),",
     "rollout as (",
     "select user_id,subscription_id,sent contact,due,if(month(sent)=1,'pilot','later') grp from mail where yr=2025",
@@ -86,7 +86,7 @@ export default {
     "monthlyflow as (select m,budget,sum((if(j<=if(stress=3,3,if(stress=1,1,12)),gain*lift,0)-loss*if(stress=2,0.2,0.05))*weight/100*if(stress in (80,90),stress/100,1)*if(pilot=0,1,case when month(contact)=1 then 0.5 when month(contact)>=6 then 1 else 0 end)) amount from movements cross join factors cross join cfg group by m,budget)",
     "select lpad(m::varchar,2,'0') period,amount,sum(amount) over(order by m) running,budget,running-budget net from monthlyflow order by m"
   ],
-  "limitation": "Модель на исторических оплатах, бюджет резервируется сразу. По умолчанию замена всех платежей до декабря и рост ухода 0,05 п.п. Пилот: половина январской волны, расширение с июня только на новые волны. Потери рекламы, комиссии и возвраты учтены. Ограничения проверяются по одному.",
+  "limitation": "Сценарий полного запуска на 6 434 клиентах: конверсия с 0,60% до 2,60%, уход +0,05 п.п., замена всех оставшихся оплат до декабря. Бюджет 95 000 ₽ резервируется сразу. Пилот охватывает половину январской группы, с июня добавляются только новые группы. Комиссии, потери рекламы и возвраты учтены. Сценарии не являются результатами эксперимента.",
   "fields": {
     "period": {
       "label": "Месяц",
@@ -116,11 +116,11 @@ export default {
       "options": [
         {
           "value": "all",
-          "label": "Все волны"
+          "label": "Полный с января"
         },
         {
           "value": "1",
-          "label": "Пилот и расширение"
+          "label": "Пилот, расширение с июня"
         }
       ]
     },
@@ -130,19 +130,39 @@ export default {
       "options": [
         {
           "value": "all",
-          "label": "+5 п.п."
+          "label": "+2 п.п."
         },
         {
           "value": "0",
           "label": "0 п.п."
         },
         {
+          "value": "0.5",
+          "label": "+0,5 п.п."
+        },
+        {
           "value": "1",
           "label": "+1 п.п."
         },
         {
+          "value": "1.5",
+          "label": "+1,5 п.п."
+        },
+        {
+          "value": "1.65",
+          "label": "+1,65 п.п."
+        },
+        {
+          "value": "2.5",
+          "label": "+2,5 п.п."
+        },
+        {
           "value": "3",
           "label": "+3 п.п."
+        },
+        {
+          "value": "5",
+          "label": "+5 п.п."
         }
       ]
     },
@@ -152,7 +172,23 @@ export default {
       "options": [
         {
           "value": "all",
-          "label": "250 тыс. ₽"
+          "label": "95 тыс. ₽"
+        },
+        {
+          "value": "80000",
+          "label": "80 тыс. ₽"
+        },
+        {
+          "value": "90000",
+          "label": "90 тыс. ₽"
+        },
+        {
+          "value": "100000",
+          "label": "100 тыс. ₽"
+        },
+        {
+          "value": "115000",
+          "label": "115 тыс. ₽"
         },
         {
           "value": "150000",
@@ -161,6 +197,10 @@ export default {
         {
           "value": "200000",
           "label": "200 тыс. ₽"
+        },
+        {
+          "value": "250000",
+          "label": "250 тыс. ₽"
         },
         {
           "value": "300000",
