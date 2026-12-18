@@ -27,7 +27,7 @@ export default {
     ")",
     ", cohort as (select a.user_id,a.dt from m a join m b on a.user_id=b.user_id and a.dt=b.dt+interval 1 month where a.plan_id='PL1' and b.plan_id='PL2' and a.dt=make_date(2025,coalesce(try_cast(? as int),3),1)),",
     "status as (select c.user_id,case when bool_or(plan_id='PL2') then 'Вернулись на Премиум' when max(a.dt)<date '2025-12-01' then 'Без оплаты в декабре' when count(*)<13-month(c.dt) then 'Базовый с перерывом' else 'Базовый без перерыва' end outcome from cohort c join m a using(user_id) where a.dt between c.dt and '2025-12-01' group by c.user_id,c.dt)",
-    "select 'На Базовый' origin,outcome,count(*) people from status group by outcome order by 3 desc"
+    "select 'На Базовый' origin,outcome,count(*)::int people from status group by outcome order by 3 desc"
   ],
   "limitation": "Приоритет у любого возврата на Премиум. У оставшихся проверяем декабрь и пропуски месяцев. Поздние когорты наблюдаются меньше времени.",
   "fields": {

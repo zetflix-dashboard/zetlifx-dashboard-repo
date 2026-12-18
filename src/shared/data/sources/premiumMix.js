@@ -31,7 +31,7 @@ export default {
     "mix as (",
     "select *,100*(monthly+annual)/(m1+monthly+annual) pct from base",
     ")",
-    "select strftime(dt,'%Y-%m') period,m1 low,monthly+annual high,pct from mix order by dt"
+    "select strftime(dt,'%Y-%m') period,m1::int low,(monthly+annual)::int high,pct from mix order by dt"
   ],
   "limitation": "Годовую оплату делим на 12 месяцев. Доля = месяцы Премиума / все оплаченные месяцы прямых подписок. Изменение цен в марте 2025 года не доказывает причину спада.",
   "fields": {

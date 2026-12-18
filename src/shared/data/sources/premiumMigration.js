@@ -26,7 +26,7 @@ export default {
     "select *,date_trunc('month',if(k=1,event_date,service_period_start+i*interval 1 month))::date dt,round(charged_amount/k,2) rev from (select *,if(billing_period='Год',12,1) k from pay),lateral range(k) t(i)",
     ")",
     ", flow as (select dt,plan_id,lead(dt) over w d,lead(plan_id) over w nxt from m window w as(partition by user_id order by dt))",
-    "select strftime(d,'%Y-%m') period,countif(plan_id='PL1' and nxt='PL2') upward,-countif(plan_id='PL2' and nxt='PL1') downward,upward+downward balance from flow where datediff('month',dt,d)=1 and d between '2024-02-01' and '2025-12-01' group by 1 order by 1"
+    "select strftime(d,'%Y-%m') period,countif(plan_id='PL1' and nxt='PL2')::int upward,-countif(plan_id='PL2' and nxt='PL1')::int downward,upward+downward balance from flow where datediff('month',dt,d)=1 and d between '2024-02-01' and '2025-12-01' group by 1 order by 1"
   ],
   "limitation": "Сравниваем только пользователей с оплатой в обоих месяцах. Новые клиенты и полный уход не входят в баланс.",
   "fields": {

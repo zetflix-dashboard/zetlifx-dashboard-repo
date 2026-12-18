@@ -9,7 +9,7 @@
   "dimension": "segment",
   "series": [
     {
-      "field": "prior"
+      "field": "previousYear"
     },
     {
       "field": "recent"

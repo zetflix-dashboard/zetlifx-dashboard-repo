@@ -58,11 +58,11 @@ export default {
     "select c.*,if(w.nd=c.due and w.firstpaid between c.due and c.due+7,1,0) nowup,if(w.firstpaid between c.due and c.due+89,1,0) laterup",
     "from candidates c left join switches w using(user_id,subscription_id)",
     ")",
-    "select 'Оплачивали Базовый' stage,count(distinct user_id) people from m where year(dt)=2025 and plan_id='PL1'",
+    "select stage,people::int people from (select 'Оплачивали Базовый' stage,count(distinct user_id) people from m where year(dt)=2025 and plan_id='PL1'",
     "union all select 'Две оплаты и ≥3 дней',count(distinct user_id) from cm where yr=2025",
     "union all select 'Смотрели с рекламой',count(*) from mail where yr=2025",
     "union all select 'Полное окно +7 дней',count(*) from mail where yr=2025 and due+7<='2025-12-31'",
-    "union all select 'Оплатили Премиум',sum(nowup) from mail where yr=2025 and due+7<='2025-12-31' order by 2 desc"
+    "union all select 'Оплатили Премиум',sum(nowup) from mail where yr=2025 and due+7<='2025-12-31') order by 2 desc"
   ],
   "limitation": "На 1-е число отбираем помесячный Базовый с двумя оплатами и минимум тремя днями до продления. Рекламные места за 30 дней. Один клиент один раз за год. Доступность контактов неизвестна.",
   "fields": {

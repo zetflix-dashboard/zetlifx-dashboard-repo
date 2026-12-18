@@ -61,7 +61,7 @@ export default {
     ", cfg as (select coalesce(try_cast(? as int),7) horizon),",
     "groupset as (select yr,case when horizon=7 then if(exists(select 1 from pay p where p.user_id=a.user_id and p.plan_id='PL2' and p.event_date<a.sent),'Был Премиум','Без Премиума') else case when ads30<30 then '1-29' when ads30<60 then '30-59' when ads30<90 then '60-89' else '90+' end end segment,if(horizon=7,nowup,laterup) hit from mail a cross join cfg where due+if(horizon=7,7,89)<=date '2025-12-31'),",
     "rates as (select yr,segment,count(*) n,sum(hit) h,h/n r,(r+1.9208/n)/(1+3.8416/n) mid,1.96*sqrt(r*(1-r)/n+0.9604/n/n)/(1+3.8416/n) halfwidth,concat(h,' / ',n,printf(' (%.2f–%.2f%%)',100*(mid-halfwidth),100*(mid+halfwidth))) sampleinfo from groupset group by yr,segment)",
-    "select segment,100*a.r prior,100*b.r recent,a.sampleinfo sampleOld,b.sampleinfo sampleNew from rates a join rates b using(segment) where a.yr=2024 and b.yr=2025 order by segment"
+    "select segment,100*a.r previousYear,100*b.r recent,a.sampleinfo sampleOld,b.sampleinfo sampleNew from rates a join rates b using(segment) where a.yr=2024 and b.yr=2025 order by segment"
   ],
   "limitation": "История оплат до отбора и переход при продлении с окном +7 дней. Для рекламных мест за 30 дней оцениваем переходы за 90 дней. Только полные окна. Интервалы Уилсона.",
   "fields": {
@@ -69,7 +69,7 @@ export default {
       "label": "Сегмент",
       "unit": "text"
     },
-    "prior": {
+    "previousYear": {
       "label": "2024",
       "unit": "percent"
     },
