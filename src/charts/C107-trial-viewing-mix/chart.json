@@ -1,0 +1,30 @@
+{
+  "id": "C107",
+  "title": "Состав каналов внутри групп просмотра",
+  "question": "Меняется ли структура каналов привлечения с ростом часов просмотра?",
+  "dataset": "trialViewingMix",
+  "template": "stackedBar",
+  "dimension": "category",
+  "series": [
+    {
+      "field": "clients"
+    }
+  ],
+  "stack": {
+    "segment": "segment",
+    "modes": [
+      "percent",
+      "absolute"
+    ],
+    "defaultMode": "percent",
+    "labels": false,
+    "categories": [
+      "0 ч",
+      "До 1 ч",
+      "1–3 ч",
+      "3–5 ч",
+      "5–10 ч",
+      "10+ ч"
+    ]
+  }
+}

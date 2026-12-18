@@ -1,0 +1,16 @@
+{
+  "id": "C97",
+  "title": "Возраст, доля пользователей",
+  "question": "Как распределены нетестовые пользователи по возрасту?",
+  "dataset": "trialAgeProfile",
+  "template": "bar",
+  "dimension": "category",
+  "series": [
+    {
+      "field": "pct"
+    }
+  ],
+  "detailFields": [
+    "clients"
+  ]
+}

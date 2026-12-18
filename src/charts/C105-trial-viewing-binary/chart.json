@@ -1,0 +1,17 @@
+{
+  "id": "C105",
+  "title": "Первая оплата: смотрели или нет",
+  "question": "Различается ли конверсия в оплату у смотревших и не смотревших в пробу?",
+  "dataset": "trialViewingBinary",
+  "template": "bar",
+  "dimension": "category",
+  "series": [
+    {
+      "field": "pct"
+    }
+  ],
+  "detailFields": [
+    "trials",
+    "paid"
+  ]
+}

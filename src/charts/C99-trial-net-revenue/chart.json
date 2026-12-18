@@ -1,0 +1,22 @@
+{
+  "id": "C99",
+  "title": "Источники чистой выручки в 2025 году",
+  "question": "Как формируется чистая выручка и какие цены действовали с марта?",
+  "dataset": "trialRevenueTree",
+  "template": "tree",
+  "dimension": "node",
+  "parent": "parent",
+  "pointLabel": "label",
+  "series": [
+    {
+      "field": "value"
+    }
+  ],
+  "dependency": {
+    "order": "node_order",
+    "description": "description",
+    "initialDepth": 2,
+    "unit": "unit",
+    "category": "category"
+  }
+}

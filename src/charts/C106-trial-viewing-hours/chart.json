@@ -1,0 +1,17 @@
+{
+  "id": "C106",
+  "title": "Первая оплата по часам просмотра",
+  "question": "Как конверсия связана с длительностью просмотров в пробный период?",
+  "dataset": "trialViewingHours",
+  "template": "bar",
+  "dimension": "category",
+  "series": [
+    {
+      "field": "pct"
+    }
+  ],
+  "detailFields": [
+    "trials",
+    "paid"
+  ]
+}

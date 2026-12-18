@@ -215,7 +215,13 @@ export class ChartManager {
         targetTitle.textContent =
           session.definition.targetTitle ||
           this.catalog[session.definition.dataset].fields[session.definition.target].label;
-        stageLabels.append(sourceTitle, targetTitle);
+        stageLabels.append(sourceTitle);
+        if (session.definition.middleTitle) {
+          const middleTitle = document.createElement('span');
+          middleTitle.textContent = session.definition.middleTitle;
+          stageLabels.append(middleTitle);
+        }
+        stageLabels.append(targetTitle);
         plot = document.createElement('div');
         plot.className = 'sankey-plot';
         session.node.append(controls, stageLabels, plot);

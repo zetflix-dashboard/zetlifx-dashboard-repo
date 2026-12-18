@@ -1,0 +1,20 @@
+{
+  "id": "C102",
+  "title": "Исходы первого отказа после пробы",
+  "question": "Сколько клиентов восстанавливается после второй и третьей попытки списания?",
+  "dataset": "trialRetryTree",
+  "template": "tree",
+  "dimension": "node",
+  "parent": "parent",
+  "pointLabel": "label",
+  "series": [
+    {
+      "field": "value"
+    }
+  ],
+  "dependency": {
+    "order": "node_order",
+    "description": "description",
+    "initialDepth": 2
+  }
+}

@@ -263,6 +263,16 @@ export function buildOption(
       };
     }),
   };
+  if (definition.presentation?.horizontal) {
+    // Keep the existing bar/theme/tooltip contract; swap category and value axes.
+    const categoryAxis = option.xAxis;
+    option.xAxis = option.yAxis[0];
+    option.yAxis = { ...categoryAxis, inverse: true, axisLabel: { ...categoryAxis.axisLabel, hideOverlap: false, interval: 0 } };
+    for (const item of option.series) {
+      delete item.yAxisIndex;
+      item.label.position = 'right';
+    }
+  }
   return definition.ref?.startsWith('screening-')
     ? styleScreening(option, definition.id, rows, theme)
     : option;

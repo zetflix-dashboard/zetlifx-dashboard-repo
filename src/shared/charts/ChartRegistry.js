@@ -34,5 +34,5 @@ for (const [path, raw] of Object.entries(imports)) {
 export const ChartRegistry = {
   get: (id) => definitions.get(id),
   has: (id) => definitions.has(id),
-  list: () => [...definitions.values()].sort((a, b) => a.id.localeCompare(b.id)),
+  list: () => [...definitions.values()].sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1))),
 };

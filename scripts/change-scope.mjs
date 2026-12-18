@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-const FILE = /^src\/charts\/(C\d{2})-[a-z0-9][a-z0-9-]*\/(chart\.json|README\.md)$/;
+const FILE = /^src\/charts\/(C(?:\d{2}|[1-9]\d{2}))-[a-z0-9][a-z0-9-]*\/(chart\.json|README\.md)$/;
 const SOURCE = /^src\/shared\/data\/sources\/[a-z][a-zA-Z0-9_]*\.js$/;
 export function normalizeMode(raw) {
   if (typeof raw !== 'string') return null;
@@ -39,7 +39,7 @@ export function parseScope(body = '') {
     .filter(Boolean)
     .map((v) => v.toUpperCase());
   if (
-    charts.some((v) => !/^C\d{2}$/.test(v)) ||
+    charts.some((v) => !/^C(?:\d{2}|[1-9]\d{2})$/.test(v)) ||
     new Set(charts).size !== charts.length ||
     (mode === 'admin' && charts.length)
   )

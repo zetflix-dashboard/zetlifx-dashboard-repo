@@ -1,0 +1,13 @@
+{
+  "id": "C100",
+  "title": "Новые плательщики с пробой и без пробы",
+  "question": "Какая доля новых плательщиков впервые оплатила после пробы?",
+  "dataset": "trialFirstPayers",
+  "template": "pie",
+  "dimension": "route",
+  "series": [
+    {
+      "field": "clients"
+    }
+  ]
+}

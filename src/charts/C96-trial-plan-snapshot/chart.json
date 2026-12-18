@@ -1,0 +1,13 @@
+{
+  "id": "C96",
+  "title": "Активные подписчики по тарифам",
+  "question": "Как распределена клиентская база между тарифами на конец 2025 года?",
+  "dataset": "trialPlanSnapshot",
+  "template": "pie",
+  "dimension": "plan",
+  "series": [
+    {
+      "field": "clients"
+    }
+  ]
+}

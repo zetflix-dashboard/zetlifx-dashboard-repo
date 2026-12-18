@@ -54,6 +54,7 @@ export function validateChart(raw, catalog = datasets) {
     'totals',
     'aggregation',
     'sourceTitle',
+    'middleTitle',
     'targetTitle',
     'stack',
     'bubble',
@@ -63,16 +64,18 @@ export function validateChart(raw, catalog = datasets) {
     'presentation',
     ...Object.values(extraFields),
   ]);
-  if (!/^C\d{2}$/.test(raw.id) || !text(raw.title, 90) || !text(raw.question, 300))
+  if (!/^C(?:\d{2}|[1-9]\d{2})$/.test(raw.id) || !text(raw.title, 90) || !text(raw.question, 300))
     throw new Error('Нужны C-ID, заголовок и вопрос');
   if (!Object.hasOwn(catalog, raw.dataset))
     throw new Error('Источник не найден: создайте или исправьте отдельный источник данных');
   if (!TEMPLATES.includes(raw.template))
     throw new Error('Шаблон не поддерживается: предложите таблицу или отдельную ADMIN-задачу');
   if (raw.presentation !== undefined) {
-    keys(raw.presentation, ['connectNulls', 'solidLines', 'wrapLegend', 'labels']);
+    keys(raw.presentation, ['connectNulls', 'solidLines', 'wrapLegend', 'labels', 'horizontal']);
     if (!Object.values(raw.presentation).every((v) => typeof v === 'boolean'))
       throw new Error('Параметры оформления должны быть логическими');
+    if (raw.presentation.horizontal && raw.template !== 'bar')
+      throw new Error('Горизонтальная ориентация доступна только bar');
   }
   const fields = catalog[raw.dataset].fields;
   if (
@@ -104,8 +107,9 @@ export function validateChart(raw, catalog = datasets) {
     throw new Error('Некорректные поля шаблона');
   if (
     (raw.template !== 'sankey' &&
-      (raw.sourceTitle !== undefined || raw.targetTitle !== undefined)) ||
+      (raw.sourceTitle !== undefined || raw.middleTitle !== undefined || raw.targetTitle !== undefined)) ||
     (raw.sourceTitle !== undefined && !text(raw.sourceTitle, 60)) ||
+    (raw.middleTitle !== undefined && !text(raw.middleTitle, 60)) ||
     (raw.targetTitle !== undefined && !text(raw.targetTitle, 60))
   )
     throw new Error('Заголовки сторон доступны только Sankey');
@@ -191,6 +195,8 @@ export function validateChart(raw, catalog = datasets) {
     }
     if (new Set(raw.series.map((s) => fields[s.field].unit)).size > 2)
       throw new Error('Допускаются максимум две единицы измерения');
+    if (raw.presentation?.horizontal && new Set(raw.series.map((s) => fields[s.field].unit)).size !== 1)
+      throw new Error('Горизонтальный bar требует одну единицу измерения');
     if (singleSeries.includes(raw.template) && raw.series.length !== 1)
       throw new Error('Шаблон требует одну числовую серию');
     if (
@@ -231,6 +237,32 @@ export function tableFields(definition) {
   ];
 }
 
+// In a three-column Sankey, identical intermediate labels denote one node.
+export function sankeyDepths(rows, definition) {
+  const edges = new Map(), incoming = new Map(), depths = new Map();
+  for (const row of rows) {
+    const from = String(row[definition.dimension]), to = String(row[definition.target]);
+    for (const name of [from, to]) {
+      if (!edges.has(name)) edges.set(name, []);
+      if (!incoming.has(name)) incoming.set(name, 0);
+    }
+    edges.get(from).push(to);
+    incoming.set(to, incoming.get(to) + 1);
+  }
+  const queue = [...incoming].filter(([, count]) => count === 0).map(([name]) => name);
+  for (const name of queue) depths.set(name, 0);
+  for (const name of queue) {
+    for (const next of edges.get(name)) {
+      depths.set(next, Math.max(depths.get(next) ?? 0, depths.get(name) + 1));
+      incoming.set(next, incoming.get(next) - 1);
+      if (incoming.get(next) === 0) queue.push(next);
+    }
+  }
+  if (queue.length !== edges.size || [...depths.values()].some((depth) => depth > 2))
+    throw new Error('Трёхэтапный Sankey: допустимы только ациклические потоки через три этапа');
+  return depths;
+}
+
 function validateStructure(rows, definition, fields) {
   const { template, dimension, parent, category, stepType, target } = definition;
   if (template === 'indicator') {
@@ -266,6 +298,16 @@ function validateStructure(rows, definition, fields) {
       throw new Error('Sankey: максимум 100 связей и 12 сегментов на каждой стороне');
     if (rows.some((row) => row[metric] == null || row[metric] === '' || Number(row[metric]) < 0))
       throw new Error('Sankey требует неотрицательные числовые значения потоков');
+    if (definition.middleTitle) {
+      sankeyDepths(rows, definition);
+      for (const node of sources) {
+        if (!targets.has(node)) continue;
+        const input = rows.reduce((total, row) => total + (String(row[target]) === node ? Number(row[metric]) : 0), 0);
+        const output = rows.reduce((total, row) => total + (String(row[dimension]) === node ? Number(row[metric]) : 0), 0);
+        if (Math.abs(input - output) > 1e-8 * Math.max(1, input, output))
+          throw new Error('Трёхэтапный Sankey: вход и выход промежуточного узла должны совпадать');
+      }
+    }
   }
 
   if (template === 'tree') {

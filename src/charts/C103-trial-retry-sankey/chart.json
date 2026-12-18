@@ -1,0 +1,17 @@
+{
+  "id": "C103",
+  "title": "Переходы после первого отказа",
+  "question": "Как причины первого отказа связаны с исходами второй и третьей попытки?",
+  "dataset": "trialRetryFlows",
+  "template": "sankey",
+  "dimension": "from",
+  "target": "to",
+  "series": [
+    {
+      "field": "clients"
+    }
+  ],
+  "sourceTitle": "1-я попытка · первый отказ",
+  "middleTitle": "2-я попытка · через 3 дня",
+  "targetTitle": "3-я попытка · через 7 дней"
+}

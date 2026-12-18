@@ -1,0 +1,20 @@
+{
+  "id": "C109",
+  "title": "Путь после регистрации в 2025 году",
+  "question": "Сколько зарегистрированных не начали пробу и не оформили подписку?",
+  "dataset": "trialRegistrationTree",
+  "template": "tree",
+  "dimension": "node",
+  "parent": "parent",
+  "pointLabel": "label",
+  "series": [
+    {
+      "field": "value"
+    }
+  ],
+  "dependency": {
+    "order": "node_order",
+    "description": "description",
+    "initialDepth": 2
+  }
+}

@@ -1,9 +1,27 @@
 import { transformContracts } from './transformContracts.js';
 import { datasetQueryParams } from '../filters/LocalFilters.js';
+import {
+  trialConversionFunnel,
+  trialViewingBinary,
+  trialViewingHours,
+  trialViewingMix,
+  trialViewingChannels,
+  trialRetryTree,
+  trialRetryFlows,
+  trialRetryForecast,
+} from './models/trialPeriod.js';
 import { profitTreeSensitivity } from './models/profitTreeSensitivity.js';
 
 const transforms = Object.freeze({
   profitTreeSensitivityV1: profitTreeSensitivity,
+  trialConversionFunnelV1: trialConversionFunnel,
+  trialViewingBinaryV1: trialViewingBinary,
+  trialViewingHoursV1: trialViewingHours,
+  trialViewingMixV1: trialViewingMix,
+  trialViewingChannelsV1: trialViewingChannels,
+  trialRetryTreeV1: trialRetryTree,
+  trialRetryFlowsV1: trialRetryFlows,
+  trialRetryForecastV1: trialRetryForecast,
 });
 const current = (signal) => {
   if (signal?.aborted) throw new DOMException('Query superseded', 'AbortError');

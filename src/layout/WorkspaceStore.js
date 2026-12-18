@@ -40,7 +40,7 @@ export function validateWorkspace(raw, known, catalog) {
   if (
     !Array.isArray(removed) ||
     removed.length > 100 ||
-    removed.some((id) => typeof id !== 'string' || !/^C\d{2}$/.test(id))
+    removed.some((id) => typeof id !== 'string' || !/^C(?:\d{2}|[1-9]\d{2})$/.test(id))
   )
     throw new Error('Некорректный список удалённых графиков');
   const removedCharts = [...new Set(removed)].sort();
@@ -52,7 +52,7 @@ export function validateWorkspace(raw, known, catalog) {
     titleEntries.length > 100 ||
     titleEntries.some(
       ([id, title]) =>
-        !/^C\d{2}$/.test(id) ||
+        !/^C(?:\d{2}|[1-9]\d{2})$/.test(id) ||
         typeof title !== 'string' ||
         !title.trim() ||
         title.trim().length > 160,

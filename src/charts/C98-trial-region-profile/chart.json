@@ -1,0 +1,17 @@
+{
+  "id": "C98",
+  "title": "Регионы, доля пользователей",
+  "question": "Из каких регионов зарегистрированные пользователи?",
+  "dataset": "trialRegionProfile",
+  "template": "bar",
+  "dimension": "category",
+  "series": [
+    {
+      "field": "pct"
+    }
+  ],
+  "presentation": { "horizontal": true },
+  "detailFields": [
+    "clients"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "C104",
+  "title": "Оплата после отказа: факт и прогноз",
+  "question": "Какой эффект могут дать четвёртая и пятая попытки после нехватки средств?",
+  "dataset": "trialRetryForecast",
+  "template": "bar",
+  "dimension": "attempt",
+  "series": [
+    {
+      "field": "fact"
+    },
+    {
+      "field": "forecast"
+    }
+  ],
+  "detailFields": [
+    "eligible",
+    "recovered",
+    "extraTotal",
+    "extraShare"
+  ]
+}

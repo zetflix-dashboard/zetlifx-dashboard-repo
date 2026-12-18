@@ -1,5 +1,5 @@
 import { fittedTreeOption } from './fittedTree.js';
-import { isNumeric } from './contract.js';
+import { isNumeric, sankeyDepths } from './contract.js';
 import { formatValue } from '../ui/format.js';
 
 export function treeOption(definition, rows, fields, theme, view = {}) {
@@ -225,7 +225,16 @@ export function sankeyOption(definition, rows, fields, theme, selectedSource = n
   const totals = (field, name) =>
     rows.reduce((total, row) => total + (String(row[field]) === name ? Number(row[metric]) : 0), 0);
   const active = selectedSource !== null && sources.includes(selectedSource);
-  const nodes = [
+  const chain = Boolean(definition.middleTitle);
+  const depths = chain ? sankeyDepths(rows, definition) : null;
+  const nodes = chain ? categories.map((name) => ({
+    name,
+    display: name,
+    value: Math.max(totals(sourceField, name), totals(targetField, name)),
+    depth: depths.get(name),
+    itemStyle: { color: color(name), opacity: active && sources.includes(name) && selectedSource !== name ? 0.28 : 1 },
+    label: { position: depths.get(name) === 0 ? 'left' : 'right' },
+  })) : [
     ...sources.map((name) => ({
       name: 'source:' + name,
       display: name,
@@ -247,8 +256,8 @@ export function sankeyOption(definition, rows, fields, theme, selectedSource = n
     const from = String(row[sourceField]);
     const to = String(row[targetField]);
     return {
-      source: 'source:' + from,
-      target: 'target:' + to,
+      source: chain ? from : 'source:' + from,
+      target: chain ? to : 'target:' + to,
       from,
       to,
       value: Number(row[metric]),
@@ -272,13 +281,13 @@ export function sankeyOption(definition, rows, fields, theme, selectedSource = n
         type: 'sankey',
         name: fields[metric].label,
         orient: 'horizontal',
-        nodeAlign: 'justify',
+        nodeAlign: chain ? 'left' : 'justify',
         nodeWidth: 15,
         nodeGap: 12,
         layoutIterations: 32,
         draggable: false,
-        left: '23%',
-        right: '23%',
+        left: chain ? '19%' : '23%',
+        right: chain ? '19%' : '23%',
         top: 16,
         bottom: 12,
         data: nodes,
@@ -288,7 +297,7 @@ export function sankeyOption(definition, rows, fields, theme, selectedSource = n
           color: theme.text,
           fontSize: 11,
           overflow: 'truncate',
-          width: 125,
+          width: chain ? 154 : 125,
           formatter: (params) => params.data.display,
         },
         lineStyle: { curveness: 0.45 },

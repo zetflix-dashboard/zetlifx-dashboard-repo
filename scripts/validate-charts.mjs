@@ -6,7 +6,7 @@ const ids = new Set();
 const refs = new Set();
 for (const entry of readdirSync(root, { withFileTypes: true })) {
   if (entry.isFile() && entry.name === 'AGENTS.md') continue;
-  if (!entry.isDirectory() || !/^C\d{2}-[a-z0-9][a-z0-9-]*$/.test(entry.name))
+  if (!entry.isDirectory() || !/^C(?:\d{2}|[1-9]\d{2})-[a-z0-9][a-z0-9-]*$/.test(entry.name))
     throw new Error('Invalid chart directory: ' + entry.name);
   for (const name of readdirSync(resolve(root, entry.name))) {
     const stat = lstatSync(resolve(root, entry.name, name));

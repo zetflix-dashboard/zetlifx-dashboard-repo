@@ -1,0 +1,13 @@
+{
+  "id": "C101",
+  "title": "Конверсия участников пробы",
+  "question": "Какая доля начавших пробу оформила и оплатила подписку?",
+  "dataset": "trialConversionFunnel",
+  "template": "funnel",
+  "dimension": "stage",
+  "series": [
+    {
+      "field": "pct"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "C108",
+  "title": "Первая оплата внутри каждого канала",
+  "question": "Сохраняется ли разница конверсии при сравнении пользователей внутри канала?",
+  "dataset": "trialViewingChannels",
+  "template": "bar",
+  "dimension": "channel",
+  "series": [
+    {
+      "field": "notWatched"
+    },
+    {
+      "field": "watched"
+    }
+  ],
+  "detailFields": [
+    "baseNotWatched",
+    "baseWatched",
+    "paidNotWatched",
+    "paidWatched"
+  ]
+}
