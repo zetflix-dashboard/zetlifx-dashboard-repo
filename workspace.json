@@ -479,6 +479,7 @@
     {
       "id": "eda4c4ed-e665-42ce-9d0b-6e457563a466",
       "title": "Первычный отбор метрик",
+      "color": "blue",
       "widgets": [
         {
           "instanceId": "d56a1b9b-cc59-42f6-b0b7-f7e5b2382304",
