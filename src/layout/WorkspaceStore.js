@@ -13,11 +13,12 @@ export const SPACE_COLORS = Object.freeze([
 
 export class WorkspaceCapacityError extends Error {}
 
-export function makeSpace(title, id, widgets = [], color = 'default') {
+export function makeSpace(title, id, widgets = [], color = 'default', hidden = false) {
   return {
     id,
     title,
     ...(color === 'default' || color === undefined ? {} : { color }),
+    ...(hidden ? { hidden: true } : {}),
     widgets: structuredClone(widgets),
   };
 }
@@ -74,14 +75,17 @@ export function validateWorkspace(raw, known, catalog) {
       throw new Error('Название: от 1 до 80 символов');
     if (space.color !== undefined && !SPACE_COLORS.includes(space.color))
       throw new Error('Недопустимый цвет пространства');
+    if (space.hidden !== undefined && typeof space.hidden !== 'boolean')
+      throw new Error('Некорректная видимость пространства');
     const layout = validateLayout(
       { version: 1, dashboardId: space.id, widgets: space.widgets },
       known,
       catalog,
     );
-    return makeSpace(space.title.trim(), space.id, layout.widgets, space.color);
+    return makeSpace(space.title.trim(), space.id, layout.widgets, space.color, space.hidden);
   });
-  if (spaces.length ? !ids.has(raw.activeId) : raw.activeId !== null)
+  const visible = spaces.filter((space) => !space.hidden);
+  if (visible.length ? !visible.some((space) => space.id === raw.activeId) : raw.activeId !== null)
     throw new Error('Активное пространство не найдено');
   return {
     version: Math.max(raw.version, titleEntries.length ? 4 : removedCharts.length ? 3 : 2),
@@ -166,7 +170,8 @@ export class WorkspaceStore {
     return this.commit(state);
   }
   select(id) {
-    if (!this.state.spaces.some((s) => s.id === id)) throw new Error('Пространство не найдено');
+    if (!this.state.spaces.some((s) => !s.hidden && s.id === id))
+      throw new Error('Пространство не найдено');
     this.state.activeId = id;
   }
   create(title, id, color = 'default') {
@@ -178,7 +183,7 @@ export class WorkspaceStore {
   removeActive() {
     const next = this.current();
     next.spaces = next.spaces.filter((s) => s.id !== next.activeId);
-    next.activeId = next.spaces[0]?.id ?? null;
+    next.activeId = next.spaces.find((space) => !space.hidden)?.id ?? null;
     this.commit(next);
   }
   undo() {

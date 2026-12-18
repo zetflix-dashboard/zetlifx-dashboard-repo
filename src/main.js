@@ -206,6 +206,7 @@ function renderTabs() {
   const tabs = byId('space-tabs');
   tabs.replaceChildren();
   for (const space of store.state.spaces) {
+    if (space.hidden) continue;
     const button = document.createElement('button');
     button.type = 'button';
     button.role = 'tab';

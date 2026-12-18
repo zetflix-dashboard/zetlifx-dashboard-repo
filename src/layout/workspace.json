@@ -5,6 +5,7 @@
       "id": "homework",
       "title": "ДЗ",
       "color": "blue",
+      "hidden": true,
       "widgets": [
         {
           "type": "heading",

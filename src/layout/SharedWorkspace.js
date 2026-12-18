@@ -16,9 +16,9 @@ const LEGACY_DRAFT_KEY = 'zetflix.workspace-draft.v1';
 
 export function validateSharedWorkspace(raw, known, activeId) {
   const spaces = raw?.spaces;
-  const selected = spaces?.some?.((space) => space?.id === activeId)
+  const selected = spaces?.some?.((space) => !space?.hidden && space?.id === activeId)
     ? activeId
-    : (spaces?.[0]?.id ?? null);
+    : (spaces?.find?.((space) => space && !space.hidden)?.id ?? null);
   return validateWorkspace(
     {
       version: raw?.version,
@@ -91,6 +91,7 @@ function mergeSpace(base, local, remote) {
     base.id,
     widgets,
     mergeValue(base.color, local.color, remote.color),
+    mergeValue(base.hidden, local.hidden, remote.hidden),
   );
 }
 
@@ -140,7 +141,7 @@ export function mergeWorkspace(
       }
       const suffix = ' · Копия';
       const title = mine.title.slice(0, 80 - suffix.length).trimEnd() + suffix;
-      spaces.push(makeSpace(title, copyId, mine.widgets, 'gray'));
+      spaces.push(makeSpace(title, copyId, mine.widgets, 'gray', mine.hidden));
       report.copies.push(copyId);
       if (activeId === id) activeId = copyId;
     }
