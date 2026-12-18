@@ -15,6 +15,7 @@ export const TEMPLATES = Object.freeze([
   'waterfall',
   'funnel',
   'heatmap',
+  'gantt',
   'indicator',
   'sankey',
 ]);
@@ -86,7 +87,7 @@ export function validateChart(raw, catalog = datasets) {
   const validField = (f) => typeof f === 'string' && Object.hasOwn(fields, f);
   if (
     raw.detailFields !== undefined &&
-    (!['bar', 'line', 'pie'].includes(raw.template) ||
+    (!['bar', 'line', 'pie', 'gantt'].includes(raw.template) ||
       !Array.isArray(raw.detailFields) ||
       raw.detailFields.length > 24 ||
       new Set(raw.detailFields).size !== raw.detailFields.length ||
@@ -197,6 +198,11 @@ export function validateChart(raw, catalog = datasets) {
       fields[raw.dimension].unit !== 'text'
     )
       throw new Error('Шаблон требует текстовую категорию');
+    if (
+      raw.template === 'gantt' &&
+      (raw.series.length !== 2 || fields[raw.dimension].unit !== 'text')
+    )
+      throw new Error('Гант требует этап, смещение и длительность');
     if (raw.template === 'sankey' && fields[raw.target].unit !== 'text')
       throw new Error('Sankey требует текстовое поле целевого сегмента');
     if (raw.template === 'scatter' && !isNumeric(fields[raw.dimension].unit))

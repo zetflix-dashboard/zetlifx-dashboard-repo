@@ -1,0 +1,9 @@
+{
+  "id": "C11",
+  "title": "Что приносит один переход на Премиум",
+  "question": "Почему сначала проверяем письмо без скидки? Сравнение механик на аудитории плеера за 2025 год.",
+  "dataset": "premiumOffers",
+  "template": "table",
+  "columns": ["offer", "gain", "cost", "risk"],
+  "columnBars": ["gain"]
+}

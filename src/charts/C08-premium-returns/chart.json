@@ -1,0 +1,15 @@
+{
+  "id": "C08",
+  "title": "Куда уходят подписчики после перехода на Базовый",
+  "question": "Кто снова оплатил Премиум до декабря 2025 года? Выберите месяц перехода с Премиума.",
+  "dataset": "premiumReturns",
+  "template": "sankey",
+  "target": "outcome",
+  "localFilters": ["cohort"],
+  "dimension": "origin",
+  "series": [
+    {
+      "field": "people"
+    }
+  ]
+}

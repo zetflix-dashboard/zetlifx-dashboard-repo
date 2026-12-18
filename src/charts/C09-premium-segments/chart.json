@@ -1,0 +1,18 @@
+{
+  "id": "C09",
+  "title": "Как часто зрители Базового переходят на Премиум",
+  "question": "Есть ли устойчивое преимущество сегмента в обоих годах? Размеры групп и интервалы доступны в таблице.",
+  "dataset": "premiumSegments",
+  "template": "bar",
+  "detailFields": ["sampleOld", "sampleNew"],
+  "localFilters": ["segment"],
+  "dimension": "segment",
+  "series": [
+    {
+      "field": "prior"
+    },
+    {
+      "field": "recent"
+    }
+  ]
+}
